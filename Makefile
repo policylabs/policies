@@ -52,3 +52,11 @@ $(1)README.md: $(foreach s,$(POLICY_SOURCES),$(if $(filter $(1),$(dir $(s))),$(s
 	$$(POLICYCTL) doc index --title "$(patsubst %/,%,$(1))" -o $$@ $$^
 endef
 $(foreach d,$(POLICY_DIRS),$(eval $(call INDEX_RULE,$(d))))
+
+# The index catalogs every policy material of the repository for the
+# applications that search it. It is printed unless INDEX_FLAGS says
+# otherwise: make index INDEX_FLAGS="--sign --push ghcr.io/org/policies/index"
+# The excluded sources are left out of it together with their twins.
+.PHONY: index
+index: ## Build the index of the policy materials in the repository
+	$(POLICYCTL) index build $(foreach e,$(EXCLUDE),--exclude '$(basename $(e)).*') $(INDEX_FLAGS)

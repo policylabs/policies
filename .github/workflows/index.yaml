@@ -1,0 +1,53 @@
+name: Policy index
+
+# Builds the index of the policy materials in the repository and stores it
+# in the container registry, as an artifact and not an image, for the
+# applications that search the policies: ghcr.io/<owner>/<repository>/index,
+# tagged with the commit and, for the head of main, with latest.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# One at a time and in order, so that an older commit never takes the
+# latest tag back from a newer one.
+concurrency:
+  group: policy-index
+  cancel-in-progress: false
+
+jobs:
+  index:
+    name: Build and publish the index
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # push the index to ghcr.io
+      id-token: write # sign the index with sigstore
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The released binary, as in the tests workflow. Keep the version in
+      # step with the one pinned in go.mod.
+      - name: Install policyctl
+        uses: carabiner-dev/actions/install/policyctl@2f56fd66c5ef961f72bca3dbacbbfbd9acc717ee # v1.3.2
+        with:
+          version: v0.1.4
+
+      - name: Log in to the registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_ACTOR: ${{ github.actor }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io --username "$GH_ACTOR" --password-stdin
+
+      # The index describes the commit checked out and is signed with the
+      # identity of this workflow. policyctl tags it with the commit and
+      # moves latest only when the commit is the head of main.
+      - name: Build, sign and push the index
+        env:
+          POLICYCTL: policyctl
+          INDEX_REPOSITORY: ghcr.io/${{ github.repository }}/index
+        run: make index INDEX_FLAGS="--sign --push $INDEX_REPOSITORY"
