@@ -1,14 +1,14 @@
 {
   "id": "PROTOBOM-AUTHOR",
   "meta": {
-    "description": "Checks that the SBOM names the **author of the SBOM data**: the entity that created the SBOM, which is not necessarily the author of the software it describes.\n\n**Fails** when the SBOM names no author.\n\nWith the context value `requireContact` set, a name is not enough: at least one author has to carry an **email address or a URL**, as guidelines such as BSI TR-03183 ask. Reading an author's URL needs AMPEL v1.5.1 or newer.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
+    "description": "Checks that the SBOM names the **author of the SBOM data**: the entity that created the SBOM, which is not necessarily the author of the software it describes.\n\n**Fails** when the SBOM names no author.\n\nWith the context value `requireContact` set, a name is not enough: at least one author has to carry an **email address or a URL**, its own or that of one of its contacts, as guidelines such as BSI TR-03183 ask. Reading an author's contact needs AMPEL v1.5.1 or newer.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike: the author is a creator of an SPDX document and an author or the manufacturer of a CycloneDX one.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-author.hjson",
       "digest": {
-        "sha256": "f1fe8161317189a6c3a1488510743abbbba058b77e5879781a44c0108603a0c3",
-        "sha512": "75e28f6d6e945aa416993e355ced4316fa55d8a4181414a1ce88957e31e1ce6768a35131f015a0feebc5f0ff71f5973163eb1e8da9b40badd41237c6bcd3b76c"
+        "sha256": "e2e45e3b79cb36016a5e29af273a42956e7d8fcb52c6c19ff23907bafde993fa",
+        "sha512": "1805a80eab3efa191580750609ed74356fe6a188dd65e7570602927f6a398bb00f083e01ac0d023ff337853b622f4c83bc07f22cd4f1f8dec8ba15e5f3858c0e"
       }
     },
     "name": "SBOM Author"
@@ -17,7 +17,7 @@
     "requireContact": {
       "type": "bool",
       "default": false,
-      "description": "Whether an author must be reachable: when true, at least one author has to carry an email address or a URL, not only a name."
+      "description": "Whether an author must be reachable: when true, at least one author has to carry an email address or a URL, its own or a contact's, not only a name."
     }
   },
   "predicates": {
@@ -35,12 +35,12 @@
           "code": "size(sboms) > 0 ? sboms[0].get_authors() : []"
         },
         "reachable": {
-          "code": "size(sboms) > 0 && context.requireContact && sboms[0].get_metadata().authors.exists(a, a.email != \"\" || a.url != \"\")"
+          "code": "size(sboms) > 0 && context.requireContact && sboms[0].get_authors().exists(a, a.email != \"\" || a.url != \"\" || a.contacts.exists(c, c.email != \"\" || c.url != \"\"))"
         }
       },
       "error": {
         "message": "The SBOM names no author of its data, or none that can be reached",
-        "guidance": "Record who created the SBOM in its metadata: the creators of an SPDX document (`creationInfo.creators`, a `Person` or an `Organization`), or `metadata.authors` in CycloneDX. Where a contact is required, give the author an email address or a URL: in SPDX, `Organization: ACME (sbom@acme.example)`."
+        "guidance": "Record who created the SBOM in its metadata: the creators of an SPDX document (`creationInfo.creators`, a `Person` or an `Organization`), or `metadata.authors` or `metadata.manufacturer` in CycloneDX. Where a contact is required, give the author an email address or a URL: in SPDX, `Organization: ACME (sbom@acme.example)`; in CycloneDX, the manufacturer's `url` or a contact's `email`."
       },
       "assessment": {
         "message": "The SBOM names the author of its data"

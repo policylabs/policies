@@ -13,6 +13,14 @@
 #                      address
 #   spdx-transitive-incomplete - spdx-complete whose dependency has a
 #                      dependency that carries a name and nothing else
+#   cdx-bsi          - CycloneDX 1.6 SBOM of an application and one
+#                      dependency, each field where BSI TR-03183-2 maps
+#                      it: creators as manufacturers, with a URL and a
+#                      contact's email
+#   cdx-bsi-no-contact - cdx-bsi whose SBOM manufacturer and whose
+#                      dependency's carry a name and nothing else
+#   spdx3-bsi        - the same SBOM as SPDX 3.0.1, where the guideline
+#                      puts the file's fields on a distribution artifact
 #   cdx-complete     - CycloneDX 1.6 SBOM carrying every minimum element
 #   cdx-minimal      - CycloneDX 1.6 SBOM without serialNumber, version or
 #                      lifecycles
@@ -555,4 +563,108 @@ tests:
     context:
       - name: requireContact
         value: true
+    ampel-version: v1.5.1-0
+
+  # Creators, as BSI TR-03183-2 asks for them: reachable by an email or a
+  # URL. A CycloneDX document names them as manufacturers, read since the
+  # engine of v1.5.1, with the email on a contact; an SPDX 3 one as agents
+  # with external identifiers.
+  - name: author-contact-passes-with-cyclonedx-manufacturer
+    policy: protobom-sbom-author.hjson
+    expect: PASS
+    subject: "sha256:b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5"
+    attestations:
+      - ../testdata/protobom/cdx-bsi.intoto.json
+    context:
+      - name: requireContact
+        value: true
+    ampel-version: v1.5.1-0
+  - name: author-contact-passes-with-spdx3-agent
+    policy: protobom-sbom-author.hjson
+    expect: PASS
+    subject: "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi.intoto.json
+    context:
+      - name: requireContact
+        value: true
+    ampel-version: v1.5.1-0
+  - name: author-contact-fails-with-a-bare-manufacturer
+    policy: protobom-sbom-author.hjson
+    expect: FAIL
+    subject: "sha256:b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7"
+    attestations:
+      - ../testdata/protobom/cdx-bsi-no-contact.intoto.json
+    context:
+      - name: requireContact
+        value: true
+    ampel-version: v1.5.1-0
+  - name: author-passes-with-a-bare-manufacturer
+    policy: protobom-sbom-author.hjson
+    expect: PASS
+    subject: "sha256:b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7"
+    attestations:
+      - ../testdata/protobom/cdx-bsi-no-contact.intoto.json
+    ampel-version: v1.5.1-0
+
+  # Component Creators
+  - name: originators-pass-with-cyclonedx-manufacturers
+    policy: protobom-sbom-originators.hjson
+    expect: PASS
+    subject: "sha256:b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5"
+    attestations:
+      - ../testdata/protobom/cdx-bsi.intoto.json
+    context:
+      - name: requireContact
+        value: true
+      - name: depth
+        value: -1
+    ampel-version: v1.5.1-0
+  - name: originators-pass-with-spdx3-agents
+    policy: protobom-sbom-originators.hjson
+    expect: PASS
+    subject: "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi.intoto.json
+    context:
+      - name: requireContact
+        value: true
+      - name: depth
+        value: -1
+    ampel-version: v1.5.1-0
+  - name: originators-pass-with-a-bare-manufacturer
+    policy: protobom-sbom-originators.hjson
+    expect: PASS
+    subject: "sha256:b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7"
+    attestations:
+      - ../testdata/protobom/cdx-bsi-no-contact.intoto.json
+    ampel-version: v1.5.1-0
+  - name: originators-contact-fails-with-a-bare-manufacturer
+    policy: protobom-sbom-originators.hjson
+    expect: FAIL
+    subject: "sha256:b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7"
+    attestations:
+      - ../testdata/protobom/cdx-bsi-no-contact.intoto.json
+    context:
+      - name: requireContact
+        value: true
+    ampel-version: v1.5.1-0
+  - name: originators-contact-passes-on-the-software-alone
+    policy: protobom-sbom-originators.hjson
+    expect: PASS
+    subject: "sha256:b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7"
+    attestations:
+      - ../testdata/protobom/cdx-bsi-no-contact.intoto.json
+    context:
+      - name: requireContact
+        value: true
+      - name: depth
+        value: 0
+    ampel-version: v1.5.1-0
+  - name: originators-fail-without-creators
+    policy: protobom-sbom-originators.hjson
+    expect: FAIL
+    subject: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    attestations:
+      - ../testdata/protobom/spdx-incomplete.intoto.json
     ampel-version: v1.5.1-0

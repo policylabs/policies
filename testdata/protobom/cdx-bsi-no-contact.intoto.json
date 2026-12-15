@@ -1,0 +1,178 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "acme-app-1.2.3.tgz",
+      "digest": {
+        "sha256": "b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7"
+      }
+    }
+  ],
+  "predicateType": "https://cyclonedx.org/bom",
+  "predicate": {
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.6",
+    "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+    "version": 1,
+    "metadata": {
+      "timestamp": "2026-07-01T12:00:00Z",
+      "manufacturer": {
+        "name": "ACME Software Inc"
+      },
+      "tools": {
+        "components": [
+          {
+            "type": "application",
+            "name": "syft",
+            "version": "1.28.0"
+          }
+        ]
+      },
+      "lifecycles": [
+        {
+          "phase": "build"
+        }
+      ],
+      "component": {
+        "type": "application",
+        "bom-ref": "pkg:generic/acme/acme-app@1.2.3",
+        "name": "acme-app",
+        "version": "1.2.3",
+        "purl": "pkg:generic/acme/acme-app@1.2.3",
+        "manufacturer": {
+          "name": "Acme-app Project",
+          "url": [
+            "https://acme-app.example"
+          ],
+          "contact": [
+            {
+              "name": "Security",
+              "email": "security@acme-app.example"
+            }
+          ]
+        },
+        "licenses": [
+          {
+            "expression": "Apache-2.0",
+            "acknowledgement": "concluded"
+          },
+          {
+            "expression": "Apache-2.0",
+            "acknowledgement": "declared"
+          }
+        ],
+        "externalReferences": [
+          {
+            "type": "distribution",
+            "url": "https://dl.acme-app.example/acme-app-1.2.3.tgz",
+            "hashes": [
+              {
+                "alg": "SHA-512",
+                "content": "8fed4f4ed05ddbc4cd6af6958045133327536c170f741cb4c4d9303a05efcd34b1ea5eb3847bf860e22d2254986a5fb1664d289a47110bdf4f9591ef48e90972"
+              }
+            ]
+          },
+          {
+            "type": "source-distribution",
+            "url": "https://src.acme-app.example/acme-app-1.2.3.tar.gz"
+          }
+        ],
+        "properties": [
+          {
+            "name": "bsi:component:filename",
+            "value": "acme-app-1.2.3.tgz"
+          },
+          {
+            "name": "bsi:component:executable",
+            "value": "executable"
+          },
+          {
+            "name": "bsi:component:archive",
+            "value": "archive"
+          },
+          {
+            "name": "bsi:component:structured",
+            "value": "structured"
+          }
+        ]
+      }
+    },
+    "components": [
+      {
+        "type": "library",
+        "bom-ref": "pkg:generic/libfoo/libfoo@2.0.1",
+        "name": "libfoo",
+        "version": "2.0.1",
+        "purl": "pkg:generic/libfoo/libfoo@2.0.1",
+        "manufacturer": {
+          "name": "Libfoo Project"
+        },
+        "licenses": [
+          {
+            "expression": "Apache-2.0",
+            "acknowledgement": "concluded"
+          },
+          {
+            "expression": "Apache-2.0",
+            "acknowledgement": "declared"
+          }
+        ],
+        "externalReferences": [
+          {
+            "type": "distribution",
+            "url": "https://dl.libfoo.example/libfoo-2.0.1.tgz",
+            "hashes": [
+              {
+                "alg": "SHA-512",
+                "content": "dbe7e8317fc74944239851e9d6046ce8b3d4661a6f7219abccbb7d2f60c6c405a2ce1fbaa9312bee5eba4d85c18ccbaa00c2bdf30255ed05a862c181fc277b28"
+              }
+            ]
+          },
+          {
+            "type": "source-distribution",
+            "url": "https://src.libfoo.example/libfoo-2.0.1.tar.gz"
+          }
+        ],
+        "properties": [
+          {
+            "name": "bsi:component:filename",
+            "value": "libfoo-2.0.1.tgz"
+          },
+          {
+            "name": "bsi:component:executable",
+            "value": "executable"
+          },
+          {
+            "name": "bsi:component:archive",
+            "value": "archive"
+          },
+          {
+            "name": "bsi:component:structured",
+            "value": "structured"
+          }
+        ]
+      }
+    ],
+    "dependencies": [
+      {
+        "ref": "pkg:generic/acme/acme-app@1.2.3",
+        "dependsOn": [
+          "pkg:generic/libfoo/libfoo@2.0.1"
+        ]
+      },
+      {
+        "ref": "pkg:generic/libfoo/libfoo@2.0.1",
+        "dependsOn": []
+      }
+    ],
+    "compositions": [
+      {
+        "aggregate": "complete",
+        "dependencies": [
+          "pkg:generic/acme/acme-app@1.2.3",
+          "pkg:generic/libfoo/libfoo@2.0.1"
+        ]
+      }
+    ]
+  }
+}
