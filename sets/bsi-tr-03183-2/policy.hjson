@@ -1,0 +1,307 @@
+{
+    id: "BSI-TR03183-2"
+    meta: {
+        name: "BSI TR-03183-2: Software Bill of Materials"
+        description:
+            '''
+            Checks a Software Bill of Materials against Part 2 of the Technical Guideline [TR-03183](https://bsi.bund.de/dok/TR-03183-en), *Cyber Resilience Requirements for Manufacturers and Products*, of the German Federal Office for Information Security (BSI), version 2.1.0: the format of the SBOM, that it carries no vulnerability information, and the **data fields** it has to record about itself and about each of its components.
+
+            The component fields are checked on **every component** the SBOM lists. The guideline asks less of a component that is only identified or only referenced from another BOM, which cannot be told apart here: an SBOM that uses them will see failures on those components.
+
+            The fields the guideline requires are enforced. Those it asks for **if they exist** (the SBOM-URI, the source code URI, the URI of the deployable form and the original licences) are **advisory**: a failure is reported and does not fail the set.
+
+            **Two formats, two shapes.** The guideline maps what it asks of the file a component is delivered as (its filename, its hash, whether it is executable, an archive or structured) to properties of the component in CycloneDX and to a separate file, the package's *distribution artifact*, in SPDX 3. The policies accept either.
+
+            **Not checked**: that an SBOM is made per software version, that it holds what the build knew, how deep the dependencies are resolved and that their enumeration is marked as complete, that licences are named by SPDX identifiers, and the instances of a component. None of them can be told from one document as it is read here.
+
+            Each policy references the framework-agnostic policy under `protobom/` that does the check and lays the control it answers over it. The guideline names no control: the identifiers are those of the framework as the Carabiner platform ships it.
+            '''
+        // The policies read a component's properties, references and
+        // manufacturer, which the protobom plugin exposes since v1, and the
+        // set references its policies from its own repository: an engine
+        // that has protobom v1 supports both.
+        runtime: "cel@v1?plugin:protobom=v1"
+        version: 1
+        frameworks: [
+            {
+                id: "BSI-TR03183"
+                name: "BSI TR-03183-2: Software Bill of Materials (SBOM), version 2.1.0"
+                definition: { uri: "https://bsi.bund.de/dok/TR-03183-en" }
+            }
+        ]
+    }
+    policies: [
+        // The SBOM as a document (sections 3.1 and 4).
+        {
+            id: "BSI-TR03183-FORMAT"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-format.hjson" }
+            }
+            meta: {
+                name: "SBOM format"
+                description: "Checks that the SBOM is in one of the formats the guideline accepts, in a version it accepts: *CycloneDX, version 1.6 or higher; System Package Data Exchange (SPDX), version 3.0.1 or higher*."
+                controls: [ { framework: "BSI-TR03183", id: "FORMAT", item: "01" } ]
+            }
+            context: {
+                minCycloneDX: { value: "1.6" }
+                minSPDX: { value: "3.0.1" }
+            }
+        }
+        {
+            id: "BSI-TR03183-NO-VULNERABILITIES"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-no-vulnerabilities.hjson" }
+            }
+            meta: {
+                name: "No vulnerability information"
+                description: "Checks that the SBOM lists no vulnerabilities. The guideline: *An SBOM MUST NOT contain vulnerability information, because SBOM data is static with respect to software that is not changing.*"
+                controls: [ { framework: "BSI-TR03183", id: "NO-VULNERABILITIES", item: "01" } ]
+            }
+        }
+        // Data fields for the SBOM itself (sections 5.2.1 and 5.2.3).
+        {
+            id: "BSI-TR03183-SBOM-CREATOR"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-author.hjson" }
+            }
+            meta: {
+                name: "Creator of the SBOM"
+                description: "Checks that the SBOM names its **creator** and how to reach it. The guideline defines the field as: *Email address of the entity that created the SBOM. If no email address is available this MUST be a \"Uniform Resource Locator (URL)\", e.g. the creator's home page or the project's web page.*"
+                controls: [ { framework: "BSI-TR03183", id: "SBOM-CREATOR", item: "01" } ]
+            }
+            context: {
+                requireContact: { value: true }
+            }
+        }
+        {
+            id: "BSI-TR03183-TIMESTAMP"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-timestamp.hjson" }
+            }
+            meta: {
+                name: "Timestamp"
+                description: "Checks that the SBOM records **when its data was compiled**. The guideline defines the field as: *Date and time of the SBOM data compilation according to the specification of the formats.*"
+                controls: [ { framework: "BSI-TR03183", id: "TIMESTAMP", item: "01" } ]
+            }
+        }
+        {
+            id: "BSI-TR03183-SBOM-URI"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-uri.hjson" }
+            }
+            meta: {
+                name: "SBOM-URI"
+                description: "Checks that the SBOM carries its own **URI**. The guideline defines the field as: *\"Uniform Resource Identifier (URI)\" of this SBOM.* The guideline asks for this field only **if it exists**, and whether it does cannot be told from the SBOM, so a failure here is **advisory**."
+                enforce: "OFF"
+                controls: [ { framework: "BSI-TR03183", id: "SBOM-URI", item: "01" } ]
+            }
+        }
+        // Required data fields for each component (section 5.2.2).
+        {
+            id: "BSI-TR03183-COMPONENT-CREATOR"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-originators.hjson" }
+            }
+            meta: {
+                name: "Component creator"
+                description: "Checks that every component the SBOM lists names its **creator** and how to reach it. The guideline defines the field as: *Email address of the entity that created and, if applicable, maintains the respective component. If no email address is available this MUST be a \"Uniform Resource Locator (URL)\", e.g. the creator's home page or the project's web page.*"
+                controls: [ { framework: "BSI-TR03183", id: "COMPONENT-CREATOR", item: "01" } ]
+            }
+            context: {
+                depth: { value: -1 }
+                requireContact: { value: true }
+            }
+        }
+        {
+            id: "BSI-TR03183-COMPONENT-NAME"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-names.hjson" }
+            }
+            meta: {
+                name: "Component name"
+                description: "Checks that every component the SBOM lists has a **name**. The guideline defines the field as: *Name assigned to the component by the component creator. If no name is assigned this MUST be the actual filename.*"
+                controls: [ { framework: "BSI-TR03183", id: "COMPONENT-NAME", item: "01" } ]
+            }
+            context: {
+                depth: { value: -1 }
+            }
+        }
+        {
+            id: "BSI-TR03183-COMPONENT-VERSION"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-versions.hjson" }
+            }
+            meta: {
+                name: "Component version"
+                description: "Checks that every component the SBOM lists states its **version**. The guideline defines the field as: *Identifier used by the creator to specify changes in the component to a previously created version.*"
+                controls: [ { framework: "BSI-TR03183", id: "COMPONENT-VERSION", item: "01" } ]
+            }
+            context: {
+                depth: { value: -1 }
+            }
+        }
+        {
+            id: "BSI-TR03183-FILENAME"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-filenames.hjson" }
+            }
+            meta: {
+                name: "Filename of the component"
+                description: "Checks that every component the SBOM lists records its **filename**. The guideline defines the field as: *The actual filename of the component (i.e. not its file system path).* In CycloneDX it is the property `bsi:component:filename`; in SPDX 3, the name of the package's distribution artifact."
+                controls: [ { framework: "BSI-TR03183", id: "FILENAME", item: "01" } ]
+            }
+            context: {
+                depth: { value: -1 }
+            }
+        }
+        {
+            id: "BSI-TR03183-DEPENDENCIES"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-relationships.hjson" }
+            }
+            meta: {
+                name: "Dependencies on other components"
+                description: "Checks that the SBOM records the **dependencies** of the software it describes. The guideline defines the field as: *Enumeration of all components on which this component is directly dependent, or which this component contains.* Whether the enumeration is complete, which the guideline also asks to be stated, is not checked."
+                controls: [ { framework: "BSI-TR03183", id: "DEPENDENCIES", item: "01" } ]
+            }
+        }
+        {
+            id: "BSI-TR03183-DISTRIBUTION-LICENCES"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-concluded-licenses.hjson" }
+            }
+            meta: {
+                name: "Distribution licences"
+                description: "Checks that every component the SBOM lists states its **distribution licence**, which the formats call the concluded licence. The guideline defines the field as: *Distribution licence(s) of the component under which it can be used by a licensee.* That the licence is named by an SPDX identifier is not checked."
+                controls: [ { framework: "BSI-TR03183", id: "DISTRIBUTION-LICENCES", item: "01" } ]
+            }
+            context: {
+                depth: { value: -1 }
+            }
+        }
+        {
+            id: "BSI-TR03183-HASH"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-artifact-hashes.hjson" }
+            }
+            meta: {
+                name: "Hash value of the deployable component"
+                description: "Checks that every component the SBOM lists records the **SHA-512 hash** of the file it is delivered as. The guideline defines the field as: *Cryptographically secure checksum (hash value) of the deployed/deployable component (i.e. as a file on a mass storage device) as SHA-512.*"
+                controls: [ { framework: "BSI-TR03183", id: "HASH", item: "01" } ]
+            }
+            context: {
+                depth: { value: -1 }
+                algorithm: { value: "SHA512" }
+            }
+        }
+        {
+            id: "BSI-TR03183-EXECUTABLE"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-component-property.hjson" }
+            }
+            meta: {
+                name: "Executable property"
+                description: "Checks that every component the SBOM lists says whether it is **executable**. The guideline defines the field as: *Describes whether the component is executable; possible values are \"executable\" and \"non-executable\".* In CycloneDX it is the property `bsi:component:executable`. In SPDX 3 it is a purpose of the distribution artifact, listed only when it holds, so there only the artifact can be asked for."
+                controls: [ { framework: "BSI-TR03183", id: "EXECUTABLE", item: "01" } ]
+            }
+            context: {
+                depth: { value: -1 }
+                property: { value: "bsi:component:executable" }
+                values: { value: "executable,non-executable" }
+            }
+        }
+        {
+            id: "BSI-TR03183-ARCHIVE"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-component-property.hjson" }
+            }
+            meta: {
+                name: "Archive property"
+                description: "Checks that every component the SBOM lists says whether it is an **archive**. The guideline defines the field as: *Describes whether the component is an archive; possible values are \"archive\" and \"no archive\".* In CycloneDX it is the property `bsi:component:archive`. In SPDX 3 it is a purpose of the distribution artifact, listed only when it holds, so there only the artifact can be asked for."
+                controls: [ { framework: "BSI-TR03183", id: "ARCHIVE", item: "01" } ]
+            }
+            context: {
+                depth: { value: -1 }
+                property: { value: "bsi:component:archive" }
+                values: { value: "archive,no archive" }
+            }
+        }
+        {
+            id: "BSI-TR03183-STRUCTURED"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-component-property.hjson" }
+            }
+            meta: {
+                name: "Structured property"
+                description: "Checks that every component the SBOM lists says whether it is a **structured** file. The guideline defines the field as: *Describes whether the component is a structured file, i.e. metadata of the contents is still present; possible values are \"structured\" and \"unstructured\".* In CycloneDX it is the property `bsi:component:structured`. In SPDX 3 it is a purpose of the distribution artifact, listed only when it holds, so there only the artifact can be asked for."
+                controls: [ { framework: "BSI-TR03183", id: "STRUCTURED", item: "01" } ]
+            }
+            context: {
+                depth: { value: -1 }
+                property: { value: "bsi:component:structured" }
+                values: { value: "structured,unstructured" }
+            }
+        }
+        // Additional data fields for each component, due where they exist
+        // (section 5.2.4).
+        {
+            id: "BSI-TR03183-SOURCE-URI"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-source-locations.hjson" }
+            }
+            meta: {
+                name: "Source code URI"
+                description: "Checks that every component the SBOM lists says **where its source code is**. The guideline defines the field as: *\"Uniform Resource Identifier (URI)\" of the source code of the component, e.g. the URL of the utilised source code version in its repository, or if a version cannot be specified the utilised source code repository itself.* The guideline asks for this field only **if it exists**, and whether it does cannot be told from the SBOM, so a failure here is **advisory**."
+                enforce: "OFF"
+                controls: [ { framework: "BSI-TR03183", id: "SOURCE-URI", item: "01" } ]
+            }
+            context: {
+                depth: { value: -1 }
+            }
+        }
+        {
+            id: "BSI-TR03183-DEPLOYABLE-URI"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-download-locations.hjson" }
+            }
+            meta: {
+                name: "URI of the deployable form of the component"
+                description: "Checks that every component the SBOM lists says **where its deployable form can be had**. The guideline defines the field as: *\"Uniform Resource Identifier (URI)\", which points directly to the deployable (e.g. downloadable) form of the component.* The guideline asks for this field only **if it exists**, and whether it does cannot be told from the SBOM, so a failure here is **advisory**."
+                enforce: "OFF"
+                controls: [ { framework: "BSI-TR03183", id: "DEPLOYABLE-URI", item: "01" } ]
+            }
+            context: {
+                depth: { value: -1 }
+            }
+        }
+        {
+            id: "BSI-TR03183-IDENTIFIERS"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-dependency-identifiers.hjson" }
+            }
+            meta: {
+                name: "Other unique identifiers"
+                description: "Checks that the dependencies of the software the SBOM describes carry **unique identifiers**. The guideline defines the field as: *Other identifiers that can be used to identify the component or to look it up in relevant databases, such as Common Platform Enumeration (CPE) or Package URL (purl).* It asks for them only where they exist, so not every dependency has to carry one: the check passes when at least one does, which shows that whoever made the SBOM looked them up."
+                controls: [ { framework: "BSI-TR03183", id: "IDENTIFIERS", item: "01" } ]
+            }
+            context: {
+                depth: { value: -1 }
+            }
+        }
+        {
+            id: "BSI-TR03183-ORIGINAL-LICENCES"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-declared-licenses.hjson" }
+            }
+            meta: {
+                name: "Original licences"
+                description: "Checks that every component the SBOM lists states its **original licences**, which the formats call the declared licences. The guideline defines the field as: *The licence(s) that have been assigned by the creator of the component.* The guideline asks for this field only **if it exists**, and whether it does cannot be told from the SBOM, so a failure here is **advisory**."
+                enforce: "OFF"
+                controls: [ { framework: "BSI-TR03183", id: "ORIGINAL-LICENCES", item: "01" } ]
+            }
+            context: {
+                depth: { value: -1 }
+            }
+        }
+    ]
+}

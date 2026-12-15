@@ -1,0 +1,78 @@
+# Tests for the BSI TR-03183-2 policy set.
+#
+# The set requires the protobom plugin at v1 and references its policies
+# from its own repository ($/), so every case is floored at the first
+# AMPEL with both.
+#
+# Fixtures (in ../../testdata/protobom): see ../../protobom/.ptests.yaml.
+# cdx-bsi and spdx3-bsi are one SBOM in the two formats the guideline
+# accepts, each field where its mapping tables put it.
+tests:
+  - name: bsi-passes-with-cyclonedx
+    policy: policy.hjson
+    expect: PASS
+    subject: "sha256:b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5"
+    attestations:
+      - ../../testdata/protobom/cdx-bsi.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: bsi-passes-with-spdx3
+    policy: policy.hjson
+    expect: PASS
+    subject: "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"
+    attestations:
+      - ../../testdata/protobom/spdx3-bsi.intoto.json
+    ampel-version: v1.5.1-0
+
+  # The creators carry a name and no way to reach them.
+  - name: bsi-fails-when-a-creator-cannot-be-reached
+    policy: policy.hjson
+    expect: FAIL
+    subject: "sha256:b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7"
+    attestations:
+      - ../../testdata/protobom/cdx-bsi-no-contact.intoto.json
+    ampel-version: v1.5.1-0
+
+  # A dependency without filename, with a property of a value that is
+  # not allowed and a SHA-256 hash in place of the SHA-512.
+  - name: bsi-fails-without-the-file-fields
+    policy: policy.hjson
+    expect: FAIL
+    subject: "sha256:b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8"
+    attestations:
+      - ../../testdata/protobom/cdx-bsi-no-file-data.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: bsi-fails-without-a-distribution-artifact
+    policy: policy.hjson
+    expect: FAIL
+    subject: "sha256:b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9"
+    attestations:
+      - ../../testdata/protobom/spdx3-bsi-no-artifact.intoto.json
+    ampel-version: v1.5.1-0
+
+  # A dependency without licences: the distribution licence is required.
+  - name: bsi-fails-without-a-distribution-licence
+    policy: policy.hjson
+    expect: FAIL
+    subject: "sha256:bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc"
+    attestations:
+      - ../../testdata/protobom/cdx-bsi-no-origin.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: bsi-fails-with-vulnerabilities
+    policy: policy.hjson
+    expect: FAIL
+    subject: "sha256:bdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbd"
+    attestations:
+      - ../../testdata/protobom/cdx-bsi-vulnerabilities.intoto.json
+    ampel-version: v1.5.1-0
+
+  # SPDX 2.3 is older than the guideline accepts.
+  - name: bsi-fails-with-spdx-2.3
+    policy: policy.hjson
+    expect: FAIL
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../../testdata/protobom/spdx-complete.intoto.json
+    ampel-version: v1.5.1-0
