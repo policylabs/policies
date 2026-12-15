@@ -1,0 +1,55 @@
+{
+  "id": "release-artifact-current",
+  "meta": {
+    "description": "Passes when the subject artifact is one of the artifacts of a\nrelease as the release now stands, and fails for an artifact no\nrelease lists or one a release has since dropped.\n\nThe subject is the **artifact**, by its sha256. A release is\nattested again each time it changes\n(`https://carabiner.dev/release/v0`): cut, edited, an artifact\nadded or removed. Each statement lists the artifacts the release\nhad then, as subjects and in its predicate, and for one release\n`name` the statement with the latest `modifiedAt` is the\nrelease. Looking the artifact up finds only the statements that\nlist it, never a later one that does not, so what it finds is\nnot judged. The policy takes one hop instead: from the statement\nfound by the artifact to the commit the release was cut at,\nwhich every statement of the release has as a subject. There the\n`latest` transformer keeps the newest statement of each release\nname, and the tenet requires the artifact to be listed in one of\nthem.\n\nA release whose statement names no commit (`revision`) cannot be\nfollowed: the verification ends in an error, not in a verdict.\n\n## Verifying\n\n```\nampel verify --subject-hash sha256:<artifact digest> \\\\\n    -c <collector holding the release attestations> \\\\\n    -p git+https://github.com/policylabs/policies#release/release-artifact-current.json\n```",
+    "assertMode": "AND",
+    "enforce": "ON",
+    "origin": {
+      "name": "release-artifact-current.hjson",
+      "digest": {
+        "sha256": "3c3f5443ff02f3320d5c0ecf5fc6b8684d27d195388b22906a0993c6b0860147",
+        "sha512": "902e90164751959b0a8c13d7d7fa87ea822ec88d9f55414964d6d362dc4972dbb7cabd15eb40c27229f056cc31c416f9eb96dcc464c82ee6efad2cbc2208bdc0"
+      }
+    },
+    "name": "Artifact Belongs to a Release"
+  },
+  "chain": [
+    {
+      "predicate": {
+        "type": "https://carabiner.dev/release/v0",
+        "selector": "\"gitCommit:\" + predicate.data.revision.substring(predicate.data.revision.lastIndexOf(\"@\") + 1)"
+      }
+    }
+  ],
+  "predicates": {
+    "types": [
+      "https://carabiner.dev/release/v0"
+    ]
+  },
+  "transformers": [
+    {
+      "id": "internal:latest",
+      "config": {
+        "keep": 1,
+        "key": "predicate.data.name",
+        "order": "timestamp(predicate.data.modifiedAt)",
+        "types": [
+          "https://carabiner.dev/release/v0"
+        ]
+      }
+    }
+  ],
+  "tenets": [
+    {
+      "id": "listed-in-latest",
+      "code": "predicates.exists(p, p.data.artifacts.exists(a,\n    a.digest.sha256 == chain[0].source.digest.sha256))",
+      "error": {
+        "message": "No release lists the artifact as it now stands",
+        "guidance": "The artifact must be among the artifacts of the latest release attestation of a release cut at the same commit. An artifact a release once listed and no longer does was removed from that release."
+      },
+      "assessment": {
+        "message": "The artifact is listed in the latest statement of a release"
+      }
+    }
+  ]
+}

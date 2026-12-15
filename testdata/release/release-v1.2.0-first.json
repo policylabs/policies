@@ -1,0 +1,78 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "github.com/acme/widgets",
+      "uri": "repository://github.com/acme/widgets",
+      "digest": {
+        "sha256": "f60ecdb16e5e8e829d8346f19a25e2304ed38ace98f1c958ce4fd3792c2e8126"
+      }
+    },
+    {
+      "name": "git+https://github.com/acme/widgets@3f9c0b7e5d2a41c8b6f09e7d1a2c3b4d5e6f7081",
+      "uri": "repository://github.com/acme/widgets",
+      "digest": {
+        "gitCommit": "3f9c0b7e5d2a41c8b6f09e7d1a2c3b4d5e6f7081"
+      }
+    },
+    {
+      "name": "widgets-linux-amd64",
+      "uri": "pkg:github/acme/widgets@v1.2.0#widgets-linux-amd64",
+      "digest": {
+        "sha256": "9b1c7d0e5f3a4b6c8d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c"
+      },
+      "annotations": {
+        "relation": "asset"
+      }
+    },
+    {
+      "name": "widgets-darwin-arm64",
+      "uri": "pkg:github/acme/widgets@v1.2.0#widgets-darwin-arm64",
+      "digest": {
+        "sha256": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809"
+      },
+      "annotations": {
+        "relation": "asset"
+      }
+    }
+  ],
+  "predicateType": "https://carabiner.dev/release/v0",
+  "predicate": {
+    "name": "v1.2.0",
+    "repository": "github.com/acme/widgets",
+    "tag": "v1.2.0",
+    "publishedAt": "2099-01-10T17:03:11Z",
+    "modifiedAt": "2099-01-10T17:03:11Z",
+    "prerelease": false,
+    "url": "https://github.com/acme/widgets/releases/tag/v1.2.0",
+    "purl": "pkg:github/acme/widgets@v1.2.0",
+    "author": "https://github.com/octocat",
+    "system": {
+      "name": "github",
+      "id": "182734"
+    },
+    "artifacts": [
+      {
+        "name": "widgets-linux-amd64",
+        "digest": {
+          "sha256": "9b1c7d0e5f3a4b6c8d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c"
+        },
+        "uri": "pkg:github/acme/widgets@v1.2.0#widgets-linux-amd64",
+        "annotations": {
+          "relation": "asset"
+        }
+      },
+      {
+        "name": "widgets-darwin-arm64",
+        "digest": {
+          "sha256": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809"
+        },
+        "uri": "pkg:github/acme/widgets@v1.2.0#widgets-darwin-arm64",
+        "annotations": {
+          "relation": "asset"
+        }
+      }
+    ],
+    "revision": "git+https://github.com/acme/widgets@3f9c0b7e5d2a41c8b6f09e7d1a2c3b4d5e6f7081"
+  }
+}
