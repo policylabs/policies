@@ -1,14 +1,14 @@
 {
   "id": "PROTOBOM-AUTHOR",
   "meta": {
-    "description": "Checks that the SBOM names the author of the SBOM data. The SBOM is read through protobom, so SPDX and CycloneDX documents are handled alike.",
+    "description": "Checks that the SBOM names the **author of the SBOM data**: the entity that created the SBOM, which is not necessarily the author of the software it describes.\n\n**Fails** when the SBOM names no author.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-author.hjson",
       "digest": {
-        "sha256": "d37a5852e4786588ecceb39fcf33ecf0262f7e5c325355f2226c61e0ab706ee9",
-        "sha512": "852066d6a33c4441d5defa42cf42e45660a33e29435e86ac1700c5b3c75540305060e69d228a9116f6af8301a8c0f70cdac0a609c59a51229dfc4ebb829ccc57"
+        "sha256": "3d1e705568ce980fa6ce87a930cee0d69b2e293ac337ef3535a5c3c15bbb9c96",
+        "sha512": "028370984fc45860706b511f9ee62ada83f0c135b5966ceaa302fabc06e111619c8d3965cf8aa4b7320c8c23dc346e67b428eb7196aaa05c6939e53fc310ea27"
       }
     },
     "name": "SBOM Author"
@@ -28,8 +28,12 @@
           "code": "size(sboms) > 0 ? sboms[0].get_authors() : []"
         }
       },
+      "error": {
+        "message": "The SBOM names no author of its data",
+        "guidance": "Record who created the SBOM in its metadata: the creators of an SPDX document (`creationInfo.creators`, a `Person` or an `Organization`), or `metadata.authors` in CycloneDX."
+      },
       "assessment": {
-        "message": "SBOM author defined"
+        "message": "The SBOM names the author of its data"
       }
     }
   ]

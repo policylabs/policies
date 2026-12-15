@@ -2,7 +2,14 @@
     id: "PROTOBOM-TIMESTAMP"
     meta: {
         name: "SBOM Timestamp"
-        description: "Checks that the SBOM records when it was generated. The SBOM is read through protobom, so SPDX and CycloneDX documents are handled alike."
+        description:
+            '''
+            Checks that the SBOM records its **timestamp**: the date and time its data was assembled.
+
+            **Fails** when the SBOM carries no timestamp.
+
+            The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
+            '''
     }
     predicates: {
         types: [
@@ -15,12 +22,16 @@
         {
             outputs: {
                 date: {
-                    code: "size(sboms) > 0 ? sboms[0].get_metadata().date : null"
+                    code: "size(sboms) > 0 ? int(sboms[0].get_metadata().date) : 0"
                 }
             }
-            code: "int(outputs.date) > 0"
+            code: "outputs.date > 0"
             assessment: {
-                message: "SBOM contains a timestamp"
+                message: "The SBOM records when it was created"
+            }
+            error: {
+                message: "The SBOM does not record when it was created"
+                guidance: "Record the date and time the SBOM was generated in its metadata: `creationInfo.created` in SPDX, or `metadata.timestamp` in CycloneDX."
             }
         }
     ]

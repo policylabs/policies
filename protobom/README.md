@@ -6,9 +6,10 @@
 | ID | Name | Version | Predicate types |
 |----|------|---------|-----------------|
 | [`PROTOBOM-AUTHOR`](protobom-sbom-author.md) | SBOM Author |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
+| [`PROTOBOM-DEPENDENCY-IDENTIFIERS`](protobom-sbom-dependency-identifiers.md) | Dependency Identifiers |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-IDENTIFIERS`](protobom-sbom-identifiers.md) | Component Identifiers |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-NAME`](protobom-sbom-names.md) | Component Names |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
-| [`PROTOBOM-RELATONSHIPS`](protobom-sbom-relationships.md) | Dependency Relationships |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
+| [`PROTOBOM-RELATIONSHIPS`](protobom-sbom-relationships.md) | Dependency Relationships |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-SBOM-DOC-VERSION`](protobom-sbom-doc-version.md) | SBOM Version |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-SBOM-FORMAT-NAME`](protobom-sbom-format-name.md) | SBOM Data Format Name |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-SBOM-FORMAT-VERSION`](protobom-sbom-format-version.md) | SBOM Data Format Version |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |

@@ -1,6 +1,12 @@
 # Component Identifiers
 
-Checks that every top-level component of the SBOM carries at least one software identifier, such as a package URL or a CPE. The SBOM is read through protobom, so SPDX and CycloneDX documents are handled alike.
+Checks that the software the SBOM describes carries at least one **software identifier**, such as a package URL (purl) or a CPE.
+
+Software does not always have one, so the policy is **advisory**: when a top-level component has none, or the SBOM describes no software, it fails softly. A set that requires the identifier turns enforcement on.
+
+The identifiers of its dependencies are checked by `PROTOBOM-DEPENDENCY-IDENTIFIERS`.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
 
 ## Overview
 
@@ -10,7 +16,7 @@ Checks that every top-level component of the SBOM carries at least one software 
 | **ID** | `PROTOBOM-IDENTIFIERS` |
 | **Assert mode** | AND |
 | **Tenets** | 1 |
-| **Enforce** | ON |
+| **Enforce** | OFF |
 
 ## Structure
 
@@ -32,11 +38,14 @@ flowchart TD
 
 **Evaluation:**
 ```cel
-outputs.identifiers.all(s, size(s) > 0)
+size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)
 ```
 
 **Outputs:**
-- `identifiers`: `sboms[0].get_node_list().get_root_nodes().map(n, n.identifiers)`
+- `missing`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].g...`
 
-**On pass:** Top level components have software identifiers
+**On pass:** The software described carries a software identifier
+
+**On fail:** The software described carries no software identifier
+**Guidance:** Give the software the SBOM describes an identifier others can look it up by, such as a package URL (purl) or a CPE: an external reference (`externalRefs`) of an SPDX package, or the `purl` or `cpe` of a CycloneDX component.
 

@@ -1,6 +1,12 @@
 # Component Suppliers
 
-Checks that every top-level component of the SBOM names its supplier. The SBOM is read through protobom, so SPDX and CycloneDX documents are handled alike.
+Checks that the SBOM names the **supplier** of the software it describes and of each of its direct dependencies: the entity that creates, defines and identifies the component.
+
+**Fails** when any of them has no supplier, or when the SBOM describes no software. The components at fault are listed in the `missing` output.
+
+Only packages are looked at, not files.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
 
 ## Overview
 
@@ -32,11 +38,14 @@ flowchart TD
 
 **Evaluation:**
 ```cel
-outputs.suppliers.all(s, size(s) > 0)
+size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)
 ```
 
 **Outputs:**
-- `suppliers`: `sboms[0].get_node_list().get_root_nodes().map(n, n.suppliers)`
+- `missing`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].g...`
 
-**On pass:** All top level components have supplier info
+**On pass:** The software described and its direct dependencies name their supplier
+
+**On fail:** Components of the SBOM name no supplier
+**Guidance:** Record the supplier of each component listed in the `missing` output: the `supplier` of an SPDX package or of a CycloneDX component.
 

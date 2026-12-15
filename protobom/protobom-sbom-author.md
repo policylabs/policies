@@ -1,6 +1,10 @@
 # SBOM Author
 
-Checks that the SBOM names the author of the SBOM data. The SBOM is read through protobom, so SPDX and CycloneDX documents are handled alike.
+Checks that the SBOM names the **author of the SBOM data**: the entity that created the SBOM, which is not necessarily the author of the software it describes.
+
+**Fails** when the SBOM names no author.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
 
 ## Overview
 
@@ -38,5 +42,8 @@ size(outputs.authors) > 0
 **Outputs:**
 - `authors`: `size(sboms) > 0 ? sboms[0].get_authors() : []`
 
-**On pass:** SBOM author defined
+**On pass:** The SBOM names the author of its data
+
+**On fail:** The SBOM names no author of its data
+**Guidance:** Record who created the SBOM in its metadata: the creators of an SPDX document (`creationInfo.creators`, a `Person` or an `Organization`), or `metadata.authors` in CycloneDX.
 

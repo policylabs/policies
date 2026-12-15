@@ -1,0 +1,43 @@
+{
+  "id": "PROTOBOM-DEPENDENCY-IDENTIFIERS",
+  "meta": {
+    "description": "Checks that the direct dependencies of the software the SBOM describes carry **software identifiers**, such as package URLs (purl) or CPEs.\n\nAn identifier may not exist for every component, so not all of them need one: at least one identified dependency is taken as the sign that whoever made the SBOM looked up what could be looked up.\n\n**Fails** when the software has dependencies and none of them carries an identifier, or when the SBOM describes no software. Software with no dependencies passes. The dependencies with no identifier are listed in the `missing` output.\n\nThe identifiers of the software itself are checked by `PROTOBOM-IDENTIFIERS`.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
+    "assertMode": "AND",
+    "enforce": "ON",
+    "origin": {
+      "name": "protobom-sbom-dependency-identifiers.hjson",
+      "digest": {
+        "sha256": "3316a2a667bf2d3caffa314eadc7f63e3eb3638b1890bd65a45166dc3bd07ee0",
+        "sha512": "54d7fe7a8a9ddfd81ad6c77ae262d0df6d67d5964c67130493191835368b80beb4c6306197dc070c9b4003588ef7e2e68782eb14087d1d673e41b1bee68717f8"
+      }
+    },
+    "name": "Dependency Identifiers"
+  },
+  "predicates": {
+    "types": [
+      "https://spdx.dev/Document",
+      "https://spdx.dev/Document/v3",
+      "https://cyclonedx.org/bom"
+    ]
+  },
+  "tenets": [
+    {
+      "code": "size(outputs.counts) > 0 && outputs.counts.all(c, c[0] == 0 || c[1] > 0)",
+      "outputs": {
+        "counts": {
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, [size(sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.id != r.id)), size(sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.id != r.id).filter(n, size(n.identifiers) > 0))]) : []"
+        },
+        "missing": {
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.id != r.id).filter(n, size(n.identifiers) == 0).map(n, n.name != \"\" ? n.name : n.id)) : []"
+        }
+      },
+      "error": {
+        "message": "None of the direct dependencies of the software described carries a software identifier",
+        "guidance": "Record the identifiers of the dependencies that have one, such as a package URL (purl) or a CPE: an external reference (`externalRefs`) of an SPDX package, or the `purl` or `cpe` of a CycloneDX component. Most SBOM generators add them when they know the package ecosystem."
+      },
+      "assessment": {
+        "message": "Direct dependencies of the software described carry software identifiers"
+      }
+    }
+  ]
+}

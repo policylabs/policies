@@ -1,14 +1,14 @@
 {
-  "id": "PROTOBOM-RELATONSHIPS",
+  "id": "PROTOBOM-RELATIONSHIPS",
   "meta": {
-    "description": "Checks that every top-level component of the SBOM records its dependency relationships. The SBOM is read through protobom, so SPDX and CycloneDX documents are handled alike.",
+    "description": "Checks that the SBOM records **what the software it describes includes**: every top-level component has at least one relationship to another component.\n\n**Fails** when a top-level component has none, or when the SBOM describes no software.\n\nAn SBOM cannot say through protobom that a component has no dependencies, so software that truly has none fails this check.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
     "assertMode": "AND",
-    "enforce": "OFF",
+    "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-relationships.hjson",
       "digest": {
-        "sha256": "c4b7bcf412f7ad219d0c17adfa52e73741f81339b7dae7026d4021f42b898a77",
-        "sha512": "089102c6fb7a4648544f8c5f95b5629108bc91cb5093843b8c0a252740548915e1b42ec6ff9c1be3c7f843e7eec86eea54aebf935a78382866851d863f360f84"
+        "sha256": "4fa8521dc197247540c016a748135567ab0b7982e7697c17a590e7cae9454955",
+        "sha512": "02399329bfab5b3f7806fe46a258e49fdd14e4b0ddfe1cda1aa616e891adebb89d1de3e4ab992ba3dbeaf5f5c3479a50b1323597eee888c8609d7045adcab47c"
       }
     },
     "name": "Dependency Relationships"
@@ -22,14 +22,18 @@
   },
   "tenets": [
     {
-      "code": "outputs.descendants.all(nl, size(nl.get_edges()) > 0)",
+      "code": "size(outputs.edges) > 0 && outputs.edges.all(e, e > 0)",
       "outputs": {
-        "descendants": {
-          "code": "sboms[0].get_node_list().get_root_nodes().map(n, sboms[0].get_node_list().get_node_descendants(n.id, 1))"
+        "edges": {
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, size(sboms[0].get_node_list().get_node_descendants(r.id, 1).get_edges())) : []"
         }
       },
+      "error": {
+        "message": "The software described records no dependency relationships",
+        "guidance": "List the direct dependencies of the software and relate them to it: a `DEPENDS_ON` or `CONTAINS` relationship in SPDX, or an entry of the `dependencies` graph in CycloneDX."
+      },
       "assessment": {
-        "message": "All top level components have depedency relationships"
+        "message": "The software described records its dependency relationships"
       }
     }
   ]

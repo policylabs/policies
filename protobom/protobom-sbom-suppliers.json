@@ -1,14 +1,14 @@
 {
   "id": "PROTOBOM-SUPPLIERS",
   "meta": {
-    "description": "Checks that every top-level component of the SBOM names its supplier. The SBOM is read through protobom, so SPDX and CycloneDX documents are handled alike.",
+    "description": "Checks that the SBOM names the **supplier** of the software it describes and of each of its direct dependencies: the entity that creates, defines and identifies the component.\n\n**Fails** when any of them has no supplier, or when the SBOM describes no software. The components at fault are listed in the `missing` output.\n\nOnly packages are looked at, not files.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-suppliers.hjson",
       "digest": {
-        "sha256": "3b66add457271da26d6f52531ac7d398e7f6c2ffbf85d07cdcf811c4e1781364",
-        "sha512": "5205568ddd2be211806113d45f6295a6e471c513cbcc48aff7a4fca8598d7723ab01b704048e7fd07d76fe6f1bf61ce9329a4440cb5101dd67b260ba0693f1ef"
+        "sha256": "ddc141488ab7fff9d529ae1a6cc4862788aa035d2fc39fa8e7103c0c57bd949a",
+        "sha512": "8b2a1414fd7711a93f04160d2d9fc28252b60942c0f3c8fcfb326ac506c8da563bb0ba16f7302d6836e0cf4c780979d99e9b1f8ec9d99481b9cdbdc8e783f15e"
       }
     },
     "name": "Component Suppliers"
@@ -22,14 +22,18 @@
   },
   "tenets": [
     {
-      "code": "outputs.suppliers.all(s, size(s) > 0)",
+      "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
       "outputs": {
-        "suppliers": {
-          "code": "sboms[0].get_node_list().get_root_nodes().map(n, n.suppliers)"
+        "missing": {
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && size(n.suppliers) == 0).map(n, n.name != \"\" ? n.name : n.id)) : []"
         }
       },
+      "error": {
+        "message": "Components of the SBOM name no supplier",
+        "guidance": "Record the supplier of each component listed in the `missing` output: the `supplier` of an SPDX package or of a CycloneDX component."
+      },
       "assessment": {
-        "message": "All top level components have supplier info"
+        "message": "The software described and its direct dependencies name their supplier"
       }
     }
   ]

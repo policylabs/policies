@@ -1,16 +1,22 @@
 # Dependency Relationships
 
-Checks that every top-level component of the SBOM records its dependency relationships. The SBOM is read through protobom, so SPDX and CycloneDX documents are handled alike.
+Checks that the SBOM records **what the software it describes includes**: every top-level component has at least one relationship to another component.
+
+**Fails** when a top-level component has none, or when the SBOM describes no software.
+
+An SBOM cannot say through protobom that a component has no dependencies, so software that truly has none fails this check.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
 
 ## Overview
 
 | Property | Value |
 |----------|-------|
 | **Type** | Policy |
-| **ID** | `PROTOBOM-RELATONSHIPS` |
+| **ID** | `PROTOBOM-RELATIONSHIPS` |
 | **Assert mode** | AND |
 | **Tenets** | 1 |
-| **Enforce** | OFF |
+| **Enforce** | ON |
 
 ## Structure
 
@@ -32,11 +38,14 @@ flowchart TD
 
 **Evaluation:**
 ```cel
-outputs.descendants.all(nl, size(nl.get_edges()) > 0)
+size(outputs.edges) > 0 && outputs.edges.all(e, e > 0)
 ```
 
 **Outputs:**
-- `descendants`: `sboms[0].get_node_list().get_root_nodes().map(n, sboms[0].get_node_list().get...`
+- `edges`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, size(sboms...`
 
-**On pass:** All top level components have depedency relationships
+**On pass:** The software described records its dependency relationships
+
+**On fail:** The software described records no dependency relationships
+**Guidance:** List the direct dependencies of the software and relate them to it: a `DEPENDS_ON` or `CONTAINS` relationship in SPDX, or an entry of the `dependencies` graph in CycloneDX.
 
