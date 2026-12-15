@@ -136,3 +136,65 @@ tests:
       - ../testdata/release/tag-v0.2.4.json
       - ../testdata/release/commit-5fb83bd.json
       - ../testdata/release/commit-9b2c338.json
+
+  # Release attestations (https://carabiner.dev/release/v0). The clock is the
+  # run's, so the fixtures are dated far from it: 2099 is not yet, 2020 is
+  # long ago. The repository subject is the sha256 of github.com/acme/widgets.
+  - name: freshness-old-release-fails
+    policy: release-freshness.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha256:f60ecdb16e5e8e829d8346f19a25e2304ed38ace98f1c958ce4fd3792c2e8126"
+    attestations:
+      - ../testdata/release/release-old.json
+
+  - name: freshness-old-release-within-a-long-limit-passes
+    policy: release-freshness.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:f60ecdb16e5e8e829d8346f19a25e2304ed38ace98f1c958ce4fd3792c2e8126"
+    attestations:
+      - ../testdata/release/release-old.json
+    context:
+      - name: max_age_days
+        value: 36500
+
+  # A pre-release is not a release, however long the limit.
+  - name: freshness-prerelease-does-not-count
+    policy: release-freshness.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha256:f60ecdb16e5e8e829d8346f19a25e2304ed38ace98f1c958ce4fd3792c2e8126"
+    attestations:
+      - ../testdata/release/release-old-prerelease.json
+    context:
+      - name: max_age_days
+        value: 36500
+
+  # A release dated after the run started is not a recent one.
+  - name: freshness-release-in-the-future-fails
+    policy: release-freshness.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha256:f60ecdb16e5e8e829d8346f19a25e2304ed38ace98f1c958ce4fd3792c2e8126"
+    attestations:
+      - ../testdata/release/release-v1.2.0-latest.json
+
+  - name: artifact-in-latest-statement-passes
+    policy: release-artifact-current.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9b1c7d0e5f3a4b6c8d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c"
+    attestations:
+      - ../testdata/release/release-v1.2.0-first.json
+      - ../testdata/release/release-v1.2.0-latest.json
+
+  # The first statement lists the artifact, the latest does not: removed.
+  - name: artifact-dropped-from-release-fails
+    policy: release-artifact-current.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha256:1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809"
+    attestations:
+      - ../testdata/release/release-v1.2.0-first.json
+      - ../testdata/release/release-v1.2.0-latest.json

@@ -1,0 +1,40 @@
+{
+  "id": "release-freshness",
+  "meta": {
+    "description": "Passes when the repository published a release that is not a\npre-release within the last `max_age_days` days, and fails when\ntoo long has passed since its last one.\n\nThe subject is the **repository as a whole**: its name, host and\npath as in `github.com/acme/widgets`, whose sha256 is the digest\nto verify. Every release attestation\n(`https://carabiner.dev/release/v0`) of the repository has that\nsubject, so looking it up finds them all, each release once per\ntime it was attested. The tenet asks whether **some** release\nwas published recently enough, not which one is the latest, so\nthe statements need no ordering and a release attested again\nchanges nothing: its `publishedAt` does not move.\n\nThe clock is the evaluation's: `publishedAt` is compared with\nthe moment the verification run started (`ampel.started()`).\nThe attestation says when a release happened and nothing about\nnow, so the same evidence passes today and fails once the limit\nhas gone by. Pre-releases do not count, and neither does a\nrelease dated after the run started.\n\n## Verifying\n\n```\nampel verify --subject-hash sha256:$(printf %s github.com/ORG/REPO | sha256sum | cut -d' ' -f1) \\\\\n    -c <collector holding the release attestations> \\\\\n    -p git+https://github.com/policylabs/policies#release/release-freshness.json \\\\\n    --context max_age_days:90\n```",
+    "assertMode": "AND",
+    "enforce": "ON",
+    "origin": {
+      "name": "release-freshness.hjson",
+      "digest": {
+        "sha256": "824be346a0ec969d1d6c30b0c87816002be55e5879cd1d1006d0e773262bff76",
+        "sha512": "1abcd8f8c4c58928417fbe9b05c9fc56086b5cba191908ad5f533342ba8ddaf97ca6b0daa4100a90b6c23922a5aed8a1fcf3ac65fd4addca213784eac31aacd2"
+      }
+    },
+    "name": "Repository Released Recently"
+  },
+  "context": {
+    "max_age_days": {
+      "required": false,
+      "default": 90
+    }
+  },
+  "predicates": {
+    "types": [
+      "https://carabiner.dev/release/v0"
+    ]
+  },
+  "tenets": [
+    {
+      "id": "released-recently",
+      "code": "predicates.exists(p,\n    !(has(p.data.prerelease) && p.data.prerelease) &&\n    timestamp(p.data.publishedAt) <= ampel.started() &&\n    timestamp(p.data.publishedAt) >= ampel.started() - duration(string(int(context.max_age_days) * 24) + \"h\"))",
+      "error": {
+        "message": "The repository has not published a release within the limit",
+        "guidance": "Publish a release that is not a pre-release. The limit is the max_age_days context value, counted back from when the verification runs; a repository with no release attestation at all fails too."
+      },
+      "assessment": {
+        "message": "The repository published a release within the limit"
+      }
+    }
+  ]
+}
