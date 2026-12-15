@@ -3,19 +3,12 @@
   "meta": {
     "description": "Checks that the version of the SBOM's data format can be\ndetermined. This implements the _SBOM Data Format Version_ element\nof the CISA 2026 SBOM Minimum Elements.\n\nThe version is read from the format string protobom captures when\ningesting the SBOM (for example `text/spdx+json;version=2.3` or\n`application/vnd.cyclonedx+json;version=1.6`).",
     "assertMode": "AND",
-    "controls": [
-      {
-        "id": "DATA-FORMAT-VERSION",
-        "framework": "CISA-SBOM-2026",
-        "class": "SBOM-METADATA"
-      }
-    ],
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-format-version.hjson",
       "digest": {
-        "sha256": "8646c2d907224f5300746cea14fff97751e8f6db50c653eaa196d20973801cc8",
-        "sha512": "1bbc348791f05224b29a8d7fc9af1bdafbabad1b37ca13e31452ea0459e011bf451a2081b65c7b24e06a863807ad2016e6bddf316cfc35a88dd5971dcf92d5df"
+        "sha256": "9d69b49432916772cf16f158708a7bb900d7a597bd6744cb10907042184d4327",
+        "sha512": "3305c717c3775508786f3184137fec4008a1e637cb1c3359276047760a8732b2052d09bf783b87ab8bbbf836bcb8e73af4065fb175dbc2b4f81905a029b9be26"
       }
     },
     "name": "SBOM Data Format Version"

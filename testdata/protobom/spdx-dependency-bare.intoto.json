@@ -1,0 +1,71 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "acme-app-1.2.3.tar.gz",
+      "digest": {
+        "sha256": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+      }
+    }
+  ],
+  "predicateType": "https://spdx.dev/Document",
+  "predicate": {
+    "spdxVersion": "SPDX-2.3",
+    "dataLicense": "CC0-1.0",
+    "SPDXID": "SPDXRef-DOCUMENT",
+    "name": "acme-app-1.2.3",
+    "documentNamespace": "https://sboms.acme.example/spdx/acme-app/1.2.3/0a51c7e2-8d47-49b2-a2f5-6a2c8c1531c0",
+    "creationInfo": {
+      "created": "2026-07-01T12:00:00Z",
+      "creators": [
+        "Organization: ACME Software Inc",
+        "Tool: syft-1.28.0"
+      ]
+    },
+    "packages": [
+      {
+        "SPDXID": "SPDXRef-Package-acme-app",
+        "name": "acme-app",
+        "versionInfo": "1.2.3",
+        "supplier": "Organization: ACME Software Inc",
+        "originator": "Organization: ACME Software Inc",
+        "downloadLocation": "https://releases.acme.example/acme-app/acme-app-1.2.3.tar.gz",
+        "filesAnalyzed": false,
+        "licenseConcluded": "Apache-2.0",
+        "licenseDeclared": "Apache-2.0",
+        "copyrightText": "Copyright 2026 ACME Software Inc",
+        "checksums": [
+          {
+            "algorithm": "SHA256",
+            "checksumValue": "d6c8dd4e5f0a3b7c29e1f57a8b4a44be6072ee1c9138a180d5c1eeb5c15da96f"
+          }
+        ],
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceType": "purl",
+            "referenceLocator": "pkg:generic/acme/acme-app@1.2.3"
+          }
+        ]
+      },
+      {
+        "SPDXID": "SPDXRef-Package-libfoo",
+        "name": "libfoo",
+        "downloadLocation": "NOASSERTION",
+        "filesAnalyzed": false
+      }
+    ],
+    "relationships": [
+      {
+        "spdxElementId": "SPDXRef-DOCUMENT",
+        "relationshipType": "DESCRIBES",
+        "relatedSpdxElement": "SPDXRef-Package-acme-app"
+      },
+      {
+        "spdxElementId": "SPDXRef-Package-acme-app",
+        "relationshipType": "DEPENDS_ON",
+        "relatedSpdxElement": "SPDXRef-Package-libfoo"
+      }
+    ]
+  }
+}

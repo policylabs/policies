@@ -3,19 +3,12 @@
   "meta": {
     "description": "Checks that the SBOM is expressed in one of the widely used,\nmachine-processable SBOM data formats: SPDX or CycloneDX. This\nimplements the _SBOM Data Format Name_ element of the CISA 2026\nSBOM Minimum Elements.\n\nThe format is read from the source data protobom captures when\ningesting the SBOM (for example `text/spdx+json;version=2.3`).",
     "assertMode": "AND",
-    "controls": [
-      {
-        "id": "DATA-FORMAT-NAME",
-        "framework": "CISA-SBOM-2026",
-        "class": "SBOM-METADATA"
-      }
-    ],
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-format-name.hjson",
       "digest": {
-        "sha256": "ea8fc87b504dd201aaf8016931db1921554bc719e8bff3b99936ccd1813bc575",
-        "sha512": "5ea066e83f443c9a1843e6e1117726aa7aecbb79ba5f1bd0c87150e2f1266525577de3ed706a1e1b0bc9599806fd10ce02fc37cea8eedd8ff49460eed2441bac"
+        "sha256": "f1112dac1fbb2a04d89651096f7b392359e0960e3617250a160476d32886ce3f",
+        "sha512": "6c648dfcc8e00c7f3e4360bdd59cf18bff56633f75fbf41a10d4502f88bb8d00cfac1fdaf0df5893558db1260c43708594a4dd24da427cd93c914c4d39502ad1"
       }
     },
     "name": "SBOM Data Format Name"

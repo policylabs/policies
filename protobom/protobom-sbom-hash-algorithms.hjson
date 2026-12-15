@@ -1,22 +1,32 @@
 {
-    id: PROTOBOM-SBOM-HASH-ALGORITHMS
-
+    id: "PROTOBOM-SBOM-HASH-ALGORITHMS"
     meta: {
-        name: "Component Hash Algorithm"
+        name: "Component Hash Algorithms"
         description:
             '''
-            Checks that the hashes of the SBOM's top level components identify
-            the cryptographic algorithm that produced them. This implements
-            the _Component Hash Algorithm_ element of the CISA 2026 SBOM
-            Minimum Elements.
+            Checks that the hashes of the software the SBOM describes and of its dependencies say **which algorithm** produced them, so they can be computed again.
 
-            Protobom normalizes hash algorithm names when ingesting the SBOM,
-            so the check requires every hash entry to be keyed by a recognized
-            algorithm.
+            **Fails** when any of them carries no hash, or one of an algorithm that is not recognized, or when the SBOM describes no software. The components at fault are listed in the `missing` output.
+
+            protobom normalizes the names of the algorithms when it reads the SBOM: a hash of an algorithm it does not know is read as `UNKNOWN`.
+
+            **Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
+
+            The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
             '''
-        controls: [ { framework: "CISA-SBOM-2026", class: "COMPONENT-DATA", id: "HASH-ALGORITHM" } ]
     }
-
+    context: {
+        depth: {
+            type: "int"
+            default: 1
+            description: "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+        }
+        includeFiles: {
+            type: "bool"
+            default: false
+            description: "Whether components that are files are checked too. By default only packages are."
+        }
+    }
     predicates: {
         types: [
             "https://spdx.dev/Document"
@@ -24,18 +34,20 @@
             "https://cyclonedx.org/bom"
         ]
     }
-
     tenets: [
         {
-            id: hash-algorithms
             outputs: {
-                hashes: { code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.hashes) : []" }
+                missing: {
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(size(n.hashes) > 0 && n.hashes.all(alg, alg != \"UNKNOWN\"))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                }
             }
-            code: "size(outputs.hashes) > 0 && outputs.hashes.all(h, size(h) > 0 && h.all(alg, alg != 'UNKNOWN'))"
-            assessment: { message: "All top level component hashes identify their algorithm" }
+            code: "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)"
+            assessment: {
+                message: "The hashes of the components checked name their algorithm"
+            }
             error: {
-                message: "One or more top level components have no hash keyed by a recognized cryptographic algorithm"
-                guidance: "Identify the hash algorithm of each component checksum using standard algorithm names (for example SHA256)"
+                message: "Components of the SBOM carry no hash of a recognized algorithm"
+                guidance: "Name the algorithm of each hash of the components listed in the `missing` output by its standard name: `SHA256`."
             }
         }
     ]

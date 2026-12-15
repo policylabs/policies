@@ -13,7 +13,6 @@
             The format is read from the source data protobom captures when
             ingesting the SBOM (for example `text/spdx+json;version=2.3`).
             '''
-        controls: [ { framework: "CISA-SBOM-2026", class: "SBOM-METADATA", id: "DATA-FORMAT-NAME" } ]
     }
 
     predicates: {

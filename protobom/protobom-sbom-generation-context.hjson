@@ -19,7 +19,6 @@
             This policy uses the protobom transformer because the lifecycle
             data is only reachable through the transformed predicate.
             '''
-        controls: [ { framework: "CISA-SBOM-2026", class: "SBOM-METADATA", id: "GENERATION-CONTEXT" } ]
     }
 
     predicates: {

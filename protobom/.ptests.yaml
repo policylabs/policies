@@ -7,6 +7,9 @@
 #                      all component data except the name
 #   spdx-dependency-incomplete - spdx-complete with a dependency that
 #                      carries a name and nothing else
+#   spdx-dependency-bare - spdx-complete with a dependency that carries
+#                      a name and nothing else, not even a hash or a
+#                      license
 #   spdx-dependency-partial - spdx-complete with a second dependency
 #                      that has no identifier
 #   spdx-author-contact - spdx-complete whose author carries an email
@@ -1209,3 +1212,69 @@ tests:
     attestations:
       - ../testdata/protobom/spdx3-bsi-vulnerabilities.intoto.json
     ampel-version: v1.5.1-0
+
+  # The producer, hash, hash algorithm and license checks go as deep as
+  # the other component checks. spdx-dependency-bare has a dependency
+  # that carries a name and nothing else, not even a hash or a license: it
+  # fails them at the default depth and passes when only the software
+  # itself is checked.
+  - name: producers-fail-when-a-dependency-is-bare
+    policy: protobom-sbom-producers.hjson
+    expect: FAIL
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+  - name: producers-pass-on-the-software-alone
+    policy: protobom-sbom-producers.hjson
+    expect: PASS
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+    context:
+      - name: depth
+        value: 0
+  - name: hashes-fail-when-a-dependency-is-bare
+    policy: protobom-sbom-hashes.hjson
+    expect: FAIL
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+  - name: hashes-pass-on-the-software-alone
+    policy: protobom-sbom-hashes.hjson
+    expect: PASS
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+    context:
+      - name: depth
+        value: 0
+  - name: hash-algorithms-fail-when-a-dependency-is-bare
+    policy: protobom-sbom-hash-algorithms.hjson
+    expect: FAIL
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+  - name: hash-algorithms-pass-on-the-software-alone
+    policy: protobom-sbom-hash-algorithms.hjson
+    expect: PASS
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+    context:
+      - name: depth
+        value: 0
+  - name: licenses-fail-when-a-dependency-is-bare
+    policy: protobom-sbom-licenses.hjson
+    expect: FAIL
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+  - name: licenses-pass-on-the-software-alone
+    policy: protobom-sbom-licenses.hjson
+    expect: PASS
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+    context:
+      - name: depth
+        value: 0

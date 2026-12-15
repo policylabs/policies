@@ -1,24 +1,29 @@
 {
   "id": "PROTOBOM-SBOM-HASHES",
   "meta": {
-    "description": "Checks that the top level components of the SBOM carry at least\none cryptographic hash of the component artifact. This implements\nthe _Component Hash Value_ element of the CISA 2026 SBOM Minimum\nElements.",
+    "description": "Checks that the SBOM records a **cryptographic hash** of the software it describes and of its dependencies, by which a component can be told from any other.\n\n**Fails** when any of them carries no hash, or an empty one, or when the SBOM describes no software. The components at fault are listed in the `missing` output.\n\nThe hash is read from the component itself. For the hash of the file a component is delivered as, which CycloneDX and SPDX 3 may keep elsewhere, and to ask for one algorithm, see `PROTOBOM-ARTIFACT-HASHES`.\n\n**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
     "assertMode": "AND",
-    "controls": [
-      {
-        "id": "HASH-VALUE",
-        "framework": "CISA-SBOM-2026",
-        "class": "COMPONENT-DATA"
-      }
-    ],
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-hashes.hjson",
       "digest": {
-        "sha256": "47c8f57e3c6624c28292165390b5f3825805a3692a50477ef35b56f3fede4d47",
-        "sha512": "d2e7246e743b59826dd19eed3e05c4acd63e07091f6e0d5b7600f43c0b12464a275e0fcda9add507cf9f50c90f0271e08b7889e7de8600785185d2101be7f63f"
+        "sha256": "1a6d5786774df5477a7ece69de92dde99bc62f36c6d7af69d65a437eef7ba630",
+        "sha512": "9381019367e57b0824ef3c79b1394521585cae223fa8d03a35c8bea8bbd8ce2ad26a764b5fa2898ccd8e9fb175650f7dfa3c7a81a30a8f333eef7d5fbd225886"
       }
     },
-    "name": "Component Hash Value"
+    "name": "Component Hashes"
+  },
+  "context": {
+    "depth": {
+      "type": "int",
+      "default": 1,
+      "description": "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+    },
+    "includeFiles": {
+      "type": "bool",
+      "default": false,
+      "description": "Whether components that are files are checked too. By default only packages are."
+    }
   },
   "predicates": {
     "types": [
@@ -29,19 +34,18 @@
   },
   "tenets": [
     {
-      "id": "hashes",
-      "code": "size(outputs.hashes) > 0 && outputs.hashes.all(h, size(h) > 0 && h.all(alg, h[alg] != ''))",
+      "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
       "outputs": {
-        "hashes": {
-          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.hashes) : []"
+        "missing": {
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(size(n.hashes) > 0 && n.hashes.all(alg, n.hashes[alg] != \"\"))).map(n, n.name != \"\" ? n.name : n.id)) : []"
         }
       },
       "error": {
-        "message": "One or more top level components have no cryptographic hash of the component artifact",
-        "guidance": "Add checksums (SPDX) or hashes (CycloneDX) to each top level component, or explicitly mark the hash as unknown"
+        "message": "Components of the SBOM carry no hash",
+        "guidance": "Give each component listed in the `missing` output a hash of its artifact: the checksums of an SPDX package, the `hashes` of a CycloneDX component."
       },
       "assessment": {
-        "message": "All top level components have hash values"
+        "message": "The components checked carry a hash"
       }
     }
   ]

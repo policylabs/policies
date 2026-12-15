@@ -3,19 +3,12 @@
   "meta": {
     "description": "Checks that the SBOM declares the software lifecycle phase it was\ngenerated in (before build, build, after build, etc). This\nimplements the _SBOM Generation Context_ element of the CISA 2026\nSBOM Minimum Elements.\n\nCycloneDX captures this in `metadata.lifecycles`, which protobom\nmaps to the document types. SPDX 2.x has no equivalent field, so\nSPDX documents are exempted from the check: the policy passes when\nthe SBOM is SPDX and requires at least one declared lifecycle\nphase when it is CycloneDX.\n\nThis policy uses the protobom transformer because the lifecycle\ndata is only reachable through the transformed predicate.",
     "assertMode": "AND",
-    "controls": [
-      {
-        "id": "GENERATION-CONTEXT",
-        "framework": "CISA-SBOM-2026",
-        "class": "SBOM-METADATA"
-      }
-    ],
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-generation-context.hjson",
       "digest": {
-        "sha256": "041c6007ea13539a6d1723d772ab934d98ccc8e238dc12044e8589bdec0f756e",
-        "sha512": "3dc2038a30a009015365cda72b222dd2bc43c2e601340e4c817506b32d4b6f4a410bd60f1de85b4304cb61950ef4bfac32705a84d00e4897005924f5d187d302"
+        "sha256": "dd35da6af1fbbfaf9e2e59c6cda6a6672fb9d50ff1c0bc3aff328af00370ea70",
+        "sha512": "8d68fc0464d251983a809854f69effb9e3703016f51631e9dac5390ab517fbb493373bd6156a30079eb01fdb0396fc0be0c6f8bc20a10ba82481d75807e13756"
       }
     },
     "name": "SBOM Generation Context"

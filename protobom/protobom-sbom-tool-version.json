@@ -3,19 +3,12 @@
   "meta": {
     "description": "Checks that the SBOM records the version of the tool used to\ngenerate it. This implements the _SBOM Tool Version_ element of\nthe CISA 2026 SBOM Minimum Elements.\n\nSPDX encodes the tool version in the creator string by convention\n(`Tool: name-version`) and protobom does not yet split it out, so\na tool entry also passes when its name embeds a version.\n\nThis policy uses the protobom transformer because the tool\nmetadata is only reachable through the transformed predicate.\n\nNote: protobom does not yet populate the tools collection when\nreading CycloneDX documents, so CycloneDX SBOMs currently fail\nthis check even when `metadata.tools` is set.",
     "assertMode": "AND",
-    "controls": [
-      {
-        "id": "TOOL-VERSION",
-        "framework": "CISA-SBOM-2026",
-        "class": "SBOM-METADATA"
-      }
-    ],
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-tool-version.hjson",
       "digest": {
-        "sha256": "569af5954299d17491650752b94d85b005da7230f7a9a40d4ac274775c601a2f",
-        "sha512": "0912d89e52fb5496b57bc1fdfefc588b7d2b9c13eeb432c340c9047cc8266b21210103f82dcee5af5c5a4106f3209c1a47a0b93014f797fe074feb6152f6d0a8"
+        "sha256": "98a2ed0f1990ec7f5bf16e6b48e89b0df3b9b45a550e46ddb0629991722f6a48",
+        "sha512": "89e717675a76610e12d1d21422d7ec7d059a0c03893e74032b53fb4b6581c680cb1ab51262900908c221e143cd42c184f7af2da8e6b8e40f3264fc156855f685"
       }
     },
     "name": "SBOM Tool Version"

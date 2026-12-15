@@ -21,7 +21,6 @@
             Not to be confused with PROTOBOM-SBOM-VERSIONS, which checks the
             versions of the components listed in the SBOM.
             '''
-        controls: [ { framework: "CISA-SBOM-2026", class: "SBOM-METADATA", id: "SBOM-VERSION" } ]
     }
 
     predicates: {

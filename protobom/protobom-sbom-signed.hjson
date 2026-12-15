@@ -18,7 +18,6 @@
             carries it with enforce OFF to make the check advisory; set
             `enforce: OFF` (or pin author identities) to match that behavior.
             '''
-        controls: [ { framework: "CISA-SBOM-2026", class: "SBOM-METADATA", id: "AUTHOR-SIGNATURE" } ]
     }
 
     predicates: {
