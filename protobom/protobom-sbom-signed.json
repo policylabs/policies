@@ -3,19 +3,12 @@
   "meta": {
     "description": "Checks that the SBOM was ingested from a signed attestation and that\nAMPEL verified its signature. This implements the _SBOM Author\nSignature_ element of the CISA 2026 SBOM Minimum Elements.\n\nNote that this policy checks the signature on the attestation\nenvelope wrapping the SBOM, not data inside the SBOM document\nitself (neither SPDX nor CycloneDX embed author signatures).\n\nThis standalone policy enforces the signature requirement. As most\nSBOMs are still distributed unsigned, the CISA-SBOM-2026 group\ncarries it with enforce OFF to make the check advisory; set\n`enforce: OFF` (or pin author identities) to match that behavior.",
     "assertMode": "AND",
-    "controls": [
-      {
-        "id": "AUTHOR-SIGNATURE",
-        "framework": "CISA-SBOM-2026",
-        "class": "SBOM-METADATA"
-      }
-    ],
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-signed.hjson",
       "digest": {
-        "sha256": "e3567e671967de5832e5d1b921ed00382611a10c38eaed46e4a779cf34f48a20",
-        "sha512": "d856c70b9fe3d4dea2bb1e2eb927b0b0a1b6e7ea0f7ff3b0345b286d69d28d99f929a46230e4c5ce2d37bd300bf8bf467a4038bf026f6f27169c81facf1094a8"
+        "sha256": "9ef13bcd7781c7c6735c875b32c326af69dd3ccc13fd75e691de3d8b21b6b6cc",
+        "sha512": "20a40a5def27e3d070bac6c211e9cf5f4bb7f9679263c3ca5be19e27c91a2be1abf28d549eee798c5c368ace209637b0c022957128b2b6f9c2245c8c3fc1fd8d"
       }
     },
     "name": "SBOM Author Signature"

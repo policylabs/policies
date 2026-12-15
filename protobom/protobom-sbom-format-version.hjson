@@ -13,7 +13,6 @@
             ingesting the SBOM (for example `text/spdx+json;version=2.3` or
             `application/vnd.cyclonedx+json;version=1.6`).
             '''
-        controls: [ { framework: "CISA-SBOM-2026", class: "SBOM-METADATA", id: "DATA-FORMAT-VERSION" } ]
     }
 
     predicates: {

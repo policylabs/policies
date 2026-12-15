@@ -16,7 +16,6 @@
             reading CycloneDX documents, so CycloneDX SBOMs currently fail
             this check even when `metadata.tools` is set.
             '''
-        controls: [ { framework: "CISA-SBOM-2026", class: "SBOM-METADATA", id: "TOOL-NAME" } ]
     }
 
     predicates: {

@@ -1,24 +1,29 @@
 {
   "id": "PROTOBOM-SBOM-PRODUCERS",
   "meta": {
-    "description": "Checks that the top level components of the SBOM identify the\nentity that created them. This implements the _Component Producer_\nelement of the CISA 2026 SBOM Minimum Elements, which replaces the\n2021 _Supplier Name_ element.\n\nThe check looks at each root component's originators and falls\nback to its suppliers, as most SBOM generators record the\nproducing entity in the supplier field.\n\nNote: protobom reads CycloneDX component suppliers since ampel\nv1.3.7. On older releases CycloneDX SBOMs fail this check even\nwhen the component supplier is set.",
+    "description": "Checks that the SBOM names the **producer** of the software it describes and of its dependencies: the entity that created or developed the component.\n\n**Fails** when any of them names no producer, or when the SBOM describes no software. The components at fault are listed in the `missing` output.\n\nThe producer is read from the component's **originators** and, where it names none, from its **suppliers**: most SBOM generators record the producing entity as the supplier. To ask for a creator apart from the supplier, see `PROTOBOM-ORIGINATORS`.\n\n**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
     "assertMode": "AND",
-    "controls": [
-      {
-        "id": "PRODUCER",
-        "framework": "CISA-SBOM-2026",
-        "class": "COMPONENT-DATA"
-      }
-    ],
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-producers.hjson",
       "digest": {
-        "sha256": "b07743bd56237d7657273d27bf5ac447132a6b4cea82979ee617977009984aab",
-        "sha512": "34a4f1757325d2ae5e951d482cae55b60315f0a90e3225e24dd2ead2abb9a07c8416581aad1a0d2113ef1e41e357eabb2335713318a1ed2cd327c247194f8fdf"
+        "sha256": "669ded74872427335b7b77f9800a780205c50fed49564add2555cf8f33696bc3",
+        "sha512": "ad18b006129c62b38ab9eec4955ab74833effcf0ba8074475a2d2f586c2be325cba09979a737d18e0d2fa205f9ff7446efd02c0abe64d5b0661e31ef1874300e"
       }
     },
-    "name": "Component Producer"
+    "name": "Component Producers"
+  },
+  "context": {
+    "depth": {
+      "type": "int",
+      "default": 1,
+      "description": "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+    },
+    "includeFiles": {
+      "type": "bool",
+      "default": false,
+      "description": "Whether components that are files are checked too. By default only packages are."
+    }
   },
   "predicates": {
     "types": [
@@ -29,19 +34,18 @@
   },
   "tenets": [
     {
-      "id": "producers",
-      "code": "size(outputs.producers) > 0 && outputs.producers.all(p, size(p) > 0 && p.all(e, e.name != ''))",
+      "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
       "outputs": {
-        "producers": {
-          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, size(n.originators) > 0 ? n.originators : n.suppliers) : []"
+        "missing": {
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(size(n.originators) > 0 || size(n.suppliers) > 0)).map(n, n.name != \"\" ? n.name : n.id)) : []"
         }
       },
       "error": {
-        "message": "One or more top level components do not identify the entity that produced them",
-        "guidance": "Set the originator (SPDX) or supplier of each top level component, or explicitly mark it as of unknown provenance"
+        "message": "Components of the SBOM name no producer",
+        "guidance": "Record who produced each component listed in the `missing` output: the originator or the supplier of an SPDX package, the manufacturer or the supplier of a CycloneDX component."
       },
       "assessment": {
-        "message": "All top level components identify their producer"
+        "message": "The components checked name their producer"
       }
     }
   ]

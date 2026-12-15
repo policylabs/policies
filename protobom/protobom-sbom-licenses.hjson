@@ -1,26 +1,34 @@
 {
-    id: PROTOBOM-SBOM-LICENSES
-
+    id: "PROTOBOM-SBOM-LICENSES"
     meta: {
-        name: "Component License"
+        name: "Component Licenses"
         description:
             '''
-            Checks that the top level components of the SBOM carry license
-            information. This implements the _Component License_ element of
-            the CISA 2026 SBOM Minimum Elements.
+            Checks that the SBOM carries **license information** for the software it describes and for its dependencies.
 
-            The check accepts declared license lists or a concluded license on
-            each root component. Explicit unknown markers (such as SPDX
-            NOASSERTION) satisfy the element, as CISA requires unknown license
-            information to be explicitly indicated rather than omitted.
+            **Fails** when any of them carries none, or when the SBOM describes no software. The components at fault are listed in the `missing` output.
 
-            This policy only checks for the presence of license data. To
-            enforce that licenses are OSI/FSF approved, pair it with
-            sbom-licenses-are-foss.
+            Either the declared licenses or the concluded license will do. A statement that the license is not known (the `NOASSERTION` of SPDX) **counts as license information**: guidelines such as the CISA minimum elements ask that what is unknown be said so and not left out. To ask for a licence that is known, see `PROTOBOM-CONCLUDED-LICENSES` and `PROTOBOM-DECLARED-LICENSES`.
+
+            This policy only checks that license data is there. To check that the licenses are OSI or FSF approved, pair it with `sbom-licenses-are-foss`.
+
+            **Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
+
+            The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
             '''
-        controls: [ { framework: "CISA-SBOM-2026", class: "COMPONENT-DATA", id: "LICENSE" } ]
     }
-
+    context: {
+        depth: {
+            type: "int"
+            default: 1
+            description: "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+        }
+        includeFiles: {
+            type: "bool"
+            default: false
+            description: "Whether components that are files are checked too. By default only packages are."
+        }
+    }
     predicates: {
         types: [
             "https://spdx.dev/Document"
@@ -28,18 +36,20 @@
             "https://cyclonedx.org/bom"
         ]
     }
-
     tenets: [
         {
-            id: licenses
             outputs: {
-                licenses: { code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, size(n.licenses) > 0 ? n.licenses : [n.license_concluded]) : []" }
+                missing: {
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(size(n.licenses) > 0 ? n.licenses.all(x, x != \"\") : n.license_concluded != \"\")).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                }
             }
-            code: "size(outputs.licenses) > 0 && outputs.licenses.all(l, size(l) > 0 && l.all(x, x != ''))"
-            assessment: { message: "All top level components carry license information" }
+            code: "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)"
+            assessment: {
+                message: "The components checked carry license information"
+            }
             error: {
-                message: "One or more top level components carry no license information"
-                guidance: "Add license identifiers to each top level component or explicitly mark the license as unknown"
+                message: "Components of the SBOM carry no license information"
+                guidance: "Give each component listed in the `missing` output its license as an SPDX identifier or expression, or state that it is not known."
             }
         }
     ]

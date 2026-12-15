@@ -21,7 +21,7 @@ Every block references its policy remotely from the standalone files under
 <!-- policyctl:index:groups:begin -->
 | ID | Name | Version | Blocks | Policies | Predicate types |
 |----|------|---------|--------|----------|-----------------|
-| [`CISA-SBOM-2026`](cisa-sbom-minimum-elements.md) | CISA 2026 SBOM Minimum Elements | 1 | 17 | 17 | `application/protobom`<br>`https://cyclonedx.org/bom`<br>`https://spdx.dev/Document` |
+| [`CISA-SBOM-2026`](cisa-sbom-minimum-elements.md) | CISA 2026 SBOM Minimum Elements | 2 | 17 | 18 | `application/protobom`<br>`https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 <!-- policyctl:index:groups:end -->
 
 ## Element coverage

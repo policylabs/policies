@@ -1,17 +1,14 @@
-# Component Producer
+# Component Producers
 
-Checks that the top level components of the SBOM identify the
-entity that created them. This implements the _Component Producer_
-element of the CISA 2026 SBOM Minimum Elements, which replaces the
-2021 _Supplier Name_ element.
+Checks that the SBOM names the **producer** of the software it describes and of its dependencies: the entity that created or developed the component.
 
-The check looks at each root component's originators and falls
-back to its suppliers, as most SBOM generators record the
-producing entity in the supplier field.
+**Fails** when any of them names no producer, or when the SBOM describes no software. The components at fault are listed in the `missing` output.
 
-Note: protobom reads CycloneDX component suppliers since ampel
-v1.3.7. On older releases CycloneDX SBOMs fail this check even
-when the component supplier is set.
+The producer is read from the component's **originators** and, where it names none, from its **suppliers**: most SBOM generators record the producing entity as the supplier. To ask for a creator apart from the supplier, see `PROTOBOM-ORIGINATORS`.
+
+**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
 
 ## Overview
 
@@ -23,6 +20,13 @@ when the component supplier is set.
 | **Tenets** | 1 |
 | **Enforce** | ON |
 
+## Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `depth` | int | no | `1` |
+| `includeFiles` | bool | no | `false` |
+
 ## Structure
 
 ```mermaid
@@ -31,26 +35,28 @@ flowchart TD
         A0["📄 https://cyclonedx.org/bom"]
         A1["📄 https://spdx.dev/Document"]
         A2["📄 https://spdx.dev/Document/v3"]
+        C0["⚙️ depth: int = 1"]
+        C1["⚙️ includeFiles: bool = false"]
     end
-    P["🛡️ Component Producer"]
+    P["🛡️ Component Producers"]
     inputs --> P
-    P --> P_T0["📋 producers"]
+    P --> P_T0["📋 tenet-1"]
 ```
 
 ## Tenets
 
-### Tenet: `producers`
+### Tenet: `tenet-1`
 
 **Evaluation:**
 ```cel
-size(outputs.producers) > 0 && outputs.producers.all(p, size(p) > 0 && p.all(e, e.name != ''))
+size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)
 ```
 
 **Outputs:**
-- `producers`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, size(n.ori...`
+- `missing`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(conte...`
 
-**On pass:** All top level components identify their producer
+**On pass:** The components checked name their producer
 
-**On fail:** One or more top level components do not identify the entity that produced them
-**Guidance:** Set the originator (SPDX) or supplier of each top level component, or explicitly mark it as of unknown provenance
+**On fail:** Components of the SBOM name no producer
+**Guidance:** Record who produced each component listed in the `missing` output: the originator or the supplier of an SPDX package, the manufacturer or the supplier of a CycloneDX component.
 

@@ -1,11 +1,16 @@
 # Tests for the CISA 2026 SBOM Minimum Elements policy group.
 #
-# Note: the CycloneDX conformance test expects FAIL because protobom does
-# not yet map CycloneDX metadata tools/authors, so the author, tool name
-# and tool version blocks cannot pass for CycloneDX documents (component
-# suppliers are mapped since ampel v1.3.7). When protobom implements the
-# remaining mappings the expectation should flip to PASS, floored with
-# `ampel-version` at that release (the fixture carries all the data).
+# The group requires the protobom plugin at v1 and references its policies
+# from its own repository ($/), so every case is floored at the first
+# AMPEL with both.
+#
+# Fixtures (in ../../testdata/protobom): see ../../protobom/.ptests.yaml.
+#
+# CycloneDX tools: protobom reads the legacy `metadata.tools` array and
+# not tools stated as components, the form CycloneDX 1.5 introduced, so
+# the tool name and tool version blocks fail for a document that uses it
+# (cdx-complete) and pass for one with the legacy array (cdx-legacy-tools).
+# When protobom reads tool components the first expectation flips to PASS.
 tests:
   - name: cisa-minimum-elements-pass-with-complete-spdx
     policy: cisa-sbom-minimum-elements.hjson
@@ -13,6 +18,15 @@ tests:
     subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     attestations:
       - ../../testdata/protobom/spdx-complete.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: cisa-minimum-elements-pass-with-cyclonedx-legacy-tools
+    policy: cisa-sbom-minimum-elements.hjson
+    expect: PASS
+    subject: "sha256:c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2"
+    attestations:
+      - ../../testdata/protobom/cdx-legacy-tools.intoto.json
+    ampel-version: v1.5.1-0
 
   - name: cisa-minimum-elements-fail-with-incomplete-spdx
     policy: cisa-sbom-minimum-elements.hjson
@@ -20,10 +34,22 @@ tests:
     subject: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
     attestations:
       - ../../testdata/protobom/spdx-incomplete.intoto.json
+    ampel-version: v1.5.1-0
 
-  - name: cisa-minimum-elements-fail-with-cyclonedx-protobom-gaps
+  # Every component is checked: a dependency that carries only a name
+  # fails the group.
+  - name: cisa-minimum-elements-fail-when-a-dependency-is-bare
+    policy: cisa-sbom-minimum-elements.hjson
+    expect: FAIL
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../../testdata/protobom/spdx-dependency-bare.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: cisa-minimum-elements-fail-with-cyclonedx-tool-components
     policy: cisa-sbom-minimum-elements.hjson
     expect: FAIL
     subject: "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
     attestations:
       - ../../testdata/protobom/cdx-complete.intoto.json
+    ampel-version: v1.5.1-0

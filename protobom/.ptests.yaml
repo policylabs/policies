@@ -7,6 +7,9 @@
 #                      all component data except the name
 #   spdx-dependency-incomplete - spdx-complete with a dependency that
 #                      carries a name and nothing else
+#   spdx-dependency-bare - spdx-complete with a dependency that carries
+#                      a name and nothing else, not even a hash or a
+#                      license
 #   spdx-dependency-partial - spdx-complete with a second dependency
 #                      that has no identifier
 #   spdx-author-contact - spdx-complete whose author carries an email
@@ -33,6 +36,8 @@
 #   spdx3-bsi-no-origin - spdx3-bsi whose dependency has no distribution
 #                      artifact, no source and no licences
 #   cdx-complete     - CycloneDX 1.6 SBOM carrying every minimum element
+#   cdx-legacy-tools - cdx-complete with its tool in the legacy tools
+#                      array, the only form protobom reads
 #   cdx-minimal      - CycloneDX 1.6 SBOM without serialNumber, version or
 #                      lifecycles
 #
@@ -1208,4 +1213,105 @@ tests:
     subject: "sha256:bebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebe"
     attestations:
       - ../testdata/protobom/spdx3-bsi-vulnerabilities.intoto.json
+    ampel-version: v1.5.1-0
+
+  # The producer, hash, hash algorithm and license checks go as deep as
+  # the other component checks. spdx-dependency-bare has a dependency
+  # that carries a name and nothing else, not even a hash or a license: it
+  # fails them at the default depth and passes when only the software
+  # itself is checked.
+  - name: producers-fail-when-a-dependency-is-bare
+    policy: protobom-sbom-producers.hjson
+    expect: FAIL
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+  - name: producers-pass-on-the-software-alone
+    policy: protobom-sbom-producers.hjson
+    expect: PASS
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+    context:
+      - name: depth
+        value: 0
+  - name: hashes-fail-when-a-dependency-is-bare
+    policy: protobom-sbom-hashes.hjson
+    expect: FAIL
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+  - name: hashes-pass-on-the-software-alone
+    policy: protobom-sbom-hashes.hjson
+    expect: PASS
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+    context:
+      - name: depth
+        value: 0
+  - name: hash-algorithms-fail-when-a-dependency-is-bare
+    policy: protobom-sbom-hash-algorithms.hjson
+    expect: FAIL
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+  - name: hash-algorithms-pass-on-the-software-alone
+    policy: protobom-sbom-hash-algorithms.hjson
+    expect: PASS
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+    context:
+      - name: depth
+        value: 0
+  - name: licenses-fail-when-a-dependency-is-bare
+    policy: protobom-sbom-licenses.hjson
+    expect: FAIL
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+  - name: licenses-pass-on-the-software-alone
+    policy: protobom-sbom-licenses.hjson
+    expect: PASS
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+    context:
+      - name: depth
+        value: 0
+
+  # The hash algorithm is read wherever the hash is: on a reference of a
+  # CycloneDX component, on the distribution artifact of an SPDX 3 package.
+  - name: hash-algorithms-pass-with-cyclonedx-references
+    policy: protobom-sbom-hash-algorithms.hjson
+    expect: PASS
+    subject: "sha256:b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5"
+    attestations:
+      - ../testdata/protobom/cdx-bsi.intoto.json
+    context:
+      - name: depth
+        value: -1
+    ampel-version: v1.5.1-0
+
+  - name: hash-algorithms-pass-with-spdx3-artifacts
+    policy: protobom-sbom-hash-algorithms.hjson
+    expect: PASS
+    subject: "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi.intoto.json
+    context:
+      - name: depth
+        value: -1
+    ampel-version: v1.5.1-0
+
+  - name: hash-algorithms-fail-without-an-artifact
+    policy: protobom-sbom-hash-algorithms.hjson
+    expect: FAIL
+    subject: "sha256:b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi-no-artifact.intoto.json
+    context:
+      - name: depth
+        value: -1
     ampel-version: v1.5.1-0

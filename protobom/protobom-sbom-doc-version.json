@@ -3,19 +3,12 @@
   "meta": {
     "description": "Checks that the SBOM document itself is versioned, either through\na version identifier or through a unique document identifier\n(serial number). This implements the _SBOM Version_ element of the\nCISA 2026 SBOM Minimum Elements, which admits both semantic\nversions and RFC 9562 style unique identifiers.\n\nCycloneDX captures this in the document `version` and\n`serialNumber` fields, which must be stated explicitly: a document\nthat omits `version` is version 1 by the CycloneDX default, but it\ndoes not identify its revision. SPDX 2 conveys it through the unique\ndocument namespace, SPDX 3 through the `spdxId` of the document's\n`SpdxDocument` element.\n\nNot to be confused with PROTOBOM-SBOM-VERSIONS, which checks the\nversions of the components listed in the SBOM.",
     "assertMode": "AND",
-    "controls": [
-      {
-        "id": "SBOM-VERSION",
-        "framework": "CISA-SBOM-2026",
-        "class": "SBOM-METADATA"
-      }
-    ],
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-doc-version.hjson",
       "digest": {
-        "sha256": "9354f626bed7735b7230a2bfd5bb75bb6747df86b8108e36f79ea7825c8da199",
-        "sha512": "d0a722932b4c689145da48368b0a371daab12a2fa0ab6fce201c416018f6bd66427448dbbd375aa09170fe11382998bde95e9c028b7e7a1ea8f9e73b2fced2d3"
+        "sha256": "df034162fc063f9ea830f26802edbd3fcf31ed75d9ffaa8a9644c86bbc801782",
+        "sha512": "c4bd627b75071485a6a60360d1b8c326e831e37b50aace4540ae028fe5db05b8fbcbf3a985fb622ac25633ffea1dc2c9d1cb52f312161492197270ed1955ce57"
       }
     },
     "name": "SBOM Version"
