@@ -1,0 +1,40 @@
+{
+  "id": "PROTOBOM-URI",
+  "meta": {
+    "description": "Checks that the SBOM carries an **identifier of its own**: a URI by which the document can be named from elsewhere, another SBOM included.\n\n**Fails** when the document has none.\n\nIt is the `serialNumber` of a CycloneDX document, the namespace of an SPDX 2 document and the `spdxId` of the `SpdxDocument` element in SPDX 3.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
+    "assertMode": "AND",
+    "enforce": "ON",
+    "origin": {
+      "name": "protobom-sbom-uri.hjson",
+      "digest": {
+        "sha256": "4ce4f4fe40a6c504950203264a0eaebd41f376108812de8d493f497a357df6f0",
+        "sha512": "d4c38d01e88bb2639c43322cd07343545dcc6e946595de17d7daa8e5fd03b07c9faf0681a037877601b368c0361f514f22a3333330b83600b631149ad9c1fc5c"
+      }
+    },
+    "name": "SBOM URI"
+  },
+  "predicates": {
+    "types": [
+      "https://spdx.dev/Document",
+      "https://spdx.dev/Document/v3",
+      "https://cyclonedx.org/bom"
+    ]
+  },
+  "tenets": [
+    {
+      "code": "outputs.uri != ''",
+      "outputs": {
+        "uri": {
+          "code": "size(sboms) > 0 ? sboms[0].get_metadata().id : ''"
+        }
+      },
+      "error": {
+        "message": "The SBOM carries no URI of its own",
+        "guidance": "Give the document an identifier: a `serialNumber` in CycloneDX (`urn:uuid:...`), a document namespace in SPDX 2, the `spdxId` of the `SpdxDocument` in SPDX 3."
+      },
+      "assessment": {
+        "message": "The SBOM carries its URI: {{ .Outputs.uri }}"
+      }
+    }
+  ]
+}

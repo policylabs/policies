@@ -1,0 +1,59 @@
+{
+    id: "PROTOBOM-ORIGINATORS"
+    meta: {
+        name: "Component Creators"
+        description:
+            '''
+            Checks that the SBOM names the **creator** of the software it describes and of its dependencies: the entity that created the component and, where it still does, maintains it. The creator is not the supplier, which is whoever hands the component on.
+
+            **Fails** when any of them names no creator, or when the SBOM describes no software. The components at fault are listed in the `missing` output.
+
+            With the context value `requireContact` set, a name is not enough: a creator has to carry an **email address or a URL**, its own or that of one of its contacts, as guidelines such as BSI TR-03183 ask.
+
+            **Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
+
+            The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike: the creator is the originator of an SPDX package and the manufacturer or the authors of a CycloneDX component. Reading the manufacturer needs AMPEL v1.5.1 or newer.
+            '''
+    }
+    context: {
+        depth: {
+            type: "int"
+            default: 1
+            description: "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+        }
+        includeFiles: {
+            type: "bool"
+            default: false
+            description: "Whether components that are files are checked too. By default only packages are."
+        }
+        requireContact: {
+            type: "bool"
+            default: false
+            description: "Whether a creator must be reachable: when true, a component has to name a creator that carries an email address or a URL, its own or a contact's, not only a name."
+        }
+    }
+    predicates: {
+        types: [
+            "https://spdx.dev/Document"
+            "https://spdx.dev/Document/v3"
+            "https://cyclonedx.org/bom"
+        ]
+    }
+    tenets: [
+        {
+            outputs: {
+                missing: {
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(context.requireContact ? n.get_originators().exists(a, a.email != \"\" || a.url != \"\" || a.contacts.exists(c, c.email != \"\" || c.url != \"\")) : size(n.get_originators()) > 0)).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                }
+            }
+            code: "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)"
+            assessment: {
+                message: "The components checked name their creator"
+            }
+            error: {
+                message: "Components of the SBOM name no creator, or none that can be reached"
+                guidance: "Record the creator of each component listed in the `missing` output: the originator of an SPDX package (`originatedBy`, `PackageOriginator`), or the `manufacturer` of a CycloneDX component. Where a contact is required, give the creator an email address or a URL: an external identifier of the SPDX agent, or the `url` or a contact's `email` of the CycloneDX manufacturer."
+            }
+        }
+    ]
+}

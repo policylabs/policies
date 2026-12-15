@@ -1,0 +1,1244 @@
+{
+  "id": "BSI-TR03183-2",
+  "meta": {
+    "runtime": "cel@v1?plugin:protobom=v1",
+    "description": "Checks a Software Bill of Materials against Part 2 of the Technical Guideline [TR-03183](https://bsi.bund.de/dok/TR-03183-en), *Cyber Resilience Requirements for Manufacturers and Products*, of the German Federal Office for Information Security (BSI), version 2.1.0: the format of the SBOM, that it carries no vulnerability information, and the **data fields** it has to record about itself and about each of its components.\n\nThe component fields are checked on **every component** the SBOM lists. The guideline asks less of a component that is only identified or only referenced from another BOM, which cannot be told apart here: an SBOM that uses them will see failures on those components.\n\nThe fields the guideline requires are enforced. Those it asks for **if they exist** (the SBOM-URI, the source code URI, the URI of the deployable form and the original licences) are **advisory**: a failure is reported and does not fail the set.\n\n**Two formats, two shapes.** The guideline maps what it asks of the file a component is delivered as (its filename, its hash, whether it is executable, an archive or structured) to properties of the component in CycloneDX and to a separate file, the package's *distribution artifact*, in SPDX 3. The policies accept either.\n\n**Not checked**: that an SBOM is made per software version, that it holds what the build knew, how deep the dependencies are resolved and that their enumeration is marked as complete, that licences are named by SPDX identifiers, and the instances of a component. None of them can be told from one document as it is read here.\n\nEach policy references the framework-agnostic policy under `protobom/` that does the check and lays the control it answers over it. The guideline names no control: the identifiers are those of the framework as the Carabiner platform ships it.",
+    "version": "1",
+    "enforce": "ON",
+    "frameworks": [
+      {
+        "id": "BSI-TR03183",
+        "name": "BSI TR-03183-2: Software Bill of Materials (SBOM), version 2.1.0",
+        "definition": {
+          "uri": "https://bsi.bund.de/dok/TR-03183-en"
+        }
+      }
+    ],
+    "origin": {
+      "name": "policy.hjson",
+      "digest": {
+        "sha256": "9d82799af1d9665b4ea2949b829eb67236c1255eb4b9d4b142bc2469354de96d",
+        "sha512": "381391e607793344214ca863a4281d1b3b7afa4a327c09d3f7ea5493663d5a7e9036374d6d46710a8cf87d0c5a17fc3a1cd2c5ad1675ecd056768f8f23a1aa3f"
+      }
+    },
+    "name": "BSI TR-03183-2: Software Bill of Materials"
+  },
+  "common": {},
+  "policies": [
+    {
+      "id": "BSI-TR03183-FORMAT",
+      "meta": {
+        "description": "Checks that the SBOM is in one of the formats the guideline accepts, in a version it accepts: *CycloneDX, version 1.6 or higher; System Package Data Exchange (SPDX), version 3.0.1 or higher*.",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "FORMAT",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-FORMAT",
+          "uri": "$/protobom/protobom-sbom-format.hjson",
+          "digest": {
+            "sha256": "d42fa831dcf945c37ba0f278383d6ff61df934c02d5a1cd5203fbb2a3d07fc8f",
+            "sha512": "8c25716d577f002cc73513ae572fe59baf2cd0ac372b94247ca7ca5dc5a82e5ca71b37adc900421812730b92d7151356db7bc61b58cc837235df49aa2afddd6b"
+          }
+        },
+        "name": "SBOM format"
+      },
+      "context": {
+        "minCycloneDX": {
+          "value": "1.6"
+        },
+        "minSPDX": {
+          "value": "3.0.1"
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "(outputs.format.startsWith('text/spdx') || outputs.format.startsWith('application/vnd.cyclonedx')) && (outputs.version[0] > outputs.minimum[0] || (outputs.version[0] == outputs.minimum[0] && (outputs.version[1] > outputs.minimum[1] || (outputs.version[1] == outputs.minimum[1] && outputs.version[2] >= outputs.minimum[2]))))",
+          "outputs": {
+            "format": {
+              "code": "(size(sboms) > 0 ? sboms[0].get_metadata().source_data.format : '')"
+            },
+            "minimum": {
+              "code": "((((size(sboms) > 0 ? sboms[0].get_metadata().source_data.format : '').contains('cyclonedx') ? context.minCycloneDX : context.minSPDX) == '' ? '0' : ((size(sboms) > 0 ? sboms[0].get_metadata().source_data.format : '').contains('cyclonedx') ? context.minCycloneDX : context.minSPDX)) + '.0.0').split('.').map(x, int(x))"
+            },
+            "version": {
+              "code": "(((size(sboms) > 0 ? sboms[0].get_metadata().source_data.format : '').contains(';version=') ? (size(sboms) > 0 ? sboms[0].get_metadata().source_data.format : '').split(';version=')[1] : '0') + '.0.0').split('.').map(x, int(x))"
+            }
+          },
+          "error": {
+            "message": "The SBOM is not in an accepted format, or its version is older than the minimum",
+            "guidance": "Generate the SBOM as CycloneDX or SPDX, in the minimum version asked for or a newer one. The `format` output shows what the document was read as."
+          },
+          "assessment": {
+            "message": "The SBOM is in an accepted format and version: {{ .Outputs.format }}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-NO-VULNERABILITIES",
+      "meta": {
+        "description": "Checks that the SBOM lists no vulnerabilities. The guideline: *An SBOM MUST NOT contain vulnerability information, because SBOM data is static with respect to software that is not changing.*",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "NO-VULNERABILITIES",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-NO-VULNERABILITIES",
+          "uri": "$/protobom/protobom-sbom-no-vulnerabilities.hjson",
+          "digest": {
+            "sha256": "a20d2a872e43603da9ca6c9387f3d43757ccafa55bb501135242b1d7ea5cf51b",
+            "sha512": "b017e4ddae7af8f99f4ec064c2aadaffe22b9602502c6b773ea28c908cf71596411d09e3a9991a1b3761097cdf729608ccae43605cf0c0cf2faeb8be4473ecd1"
+          }
+        },
+        "name": "No vulnerability information"
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "size(outputs.vulnerabilities) > 0 && outputs.vulnerabilities.all(n, n == 0)",
+          "outputs": {
+            "vulnerabilities": {
+              "code": "predicates.map(p, (has(p.data.vulnerabilities) ? size(p.data.vulnerabilities) : 0) + ('@graph' in p.data ? size(p.data['@graph'].filter(e, has(e.type) && e.type.startsWith('security_'))) : 0))"
+            }
+          },
+          "error": {
+            "message": "The SBOM carries vulnerability information",
+            "guidance": "Leave vulnerabilities out of the SBOM and publish them apart, as a CSAF advisory or a VEX document: drop the `vulnerabilities` of a CycloneDX document, the security profile elements of an SPDX 3 one."
+          },
+          "assessment": {
+            "message": "The SBOM carries no vulnerability information"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-SBOM-CREATOR",
+      "meta": {
+        "description": "Checks that the SBOM names its **creator** and how to reach it. The guideline defines the field as: *Email address of the entity that created the SBOM. If no email address is available this MUST be a \"Uniform Resource Locator (URL)\", e.g. the creator's home page or the project's web page.*",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "SBOM-CREATOR",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-AUTHOR",
+          "uri": "$/protobom/protobom-sbom-author.hjson",
+          "digest": {
+            "sha256": "e2e45e3b79cb36016a5e29af273a42956e7d8fcb52c6c19ff23907bafde993fa",
+            "sha512": "1805a80eab3efa191580750609ed74356fe6a188dd65e7570602927f6a398bb00f083e01ac0d023ff337853b622f4c83bc07f22cd4f1f8dec8ba15e5f3858c0e"
+          }
+        },
+        "name": "Creator of the SBOM"
+      },
+      "context": {
+        "requireContact": {
+          "value": true
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "size(outputs.authors) > 0 && (!context.requireContact || outputs.reachable)",
+          "outputs": {
+            "authors": {
+              "code": "size(sboms) > 0 ? sboms[0].get_authors() : []"
+            },
+            "reachable": {
+              "code": "size(sboms) > 0 && context.requireContact && sboms[0].get_authors().exists(a, a.email != \"\" || a.url != \"\" || a.contacts.exists(c, c.email != \"\" || c.url != \"\"))"
+            }
+          },
+          "error": {
+            "message": "The SBOM names no author of its data, or none that can be reached",
+            "guidance": "Record who created the SBOM in its metadata: the creators of an SPDX document (`creationInfo.creators`, a `Person` or an `Organization`), or `metadata.authors` or `metadata.manufacturer` in CycloneDX. Where a contact is required, give the author an email address or a URL: in SPDX, `Organization: ACME (sbom@acme.example)`; in CycloneDX, the manufacturer's `url` or a contact's `email`."
+          },
+          "assessment": {
+            "message": "The SBOM names the author of its data"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-TIMESTAMP",
+      "meta": {
+        "description": "Checks that the SBOM records **when its data was compiled**. The guideline defines the field as: *Date and time of the SBOM data compilation according to the specification of the formats.*",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "TIMESTAMP",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-TIMESTAMP",
+          "uri": "$/protobom/protobom-sbom-timestamp.hjson",
+          "digest": {
+            "sha256": "4c4d06712caffce9503390eed6fc05481426a0d85c95ab12b96beff8f49921f6",
+            "sha512": "74596617968c28f98affc63622cf5feb8ad214dba6acc147409d6da5ad56aefdda9fd0c82eee6be7d15d935eb9dada3f614a63c439246fb85f4bb217ceb5d31d"
+          }
+        },
+        "name": "Timestamp"
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "outputs.date > 0",
+          "outputs": {
+            "date": {
+              "code": "size(sboms) > 0 ? int(sboms[0].get_metadata().date) : 0"
+            }
+          },
+          "error": {
+            "message": "The SBOM does not record when it was created",
+            "guidance": "Record the date and time the SBOM was generated in its metadata: `creationInfo.created` in SPDX, or `metadata.timestamp` in CycloneDX."
+          },
+          "assessment": {
+            "message": "The SBOM records when it was created"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-SBOM-URI",
+      "meta": {
+        "description": "Checks that the SBOM carries its own **URI**. The guideline defines the field as: *\"Uniform Resource Identifier (URI)\" of this SBOM.* The guideline asks for this field only **if it exists**, and whether it does cannot be told from the SBOM, so a failure here is **advisory**.",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "SBOM-URI",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "OFF",
+        "origin": {
+          "name": "PROTOBOM-URI",
+          "uri": "$/protobom/protobom-sbom-uri.hjson",
+          "digest": {
+            "sha256": "4ce4f4fe40a6c504950203264a0eaebd41f376108812de8d493f497a357df6f0",
+            "sha512": "d4c38d01e88bb2639c43322cd07343545dcc6e946595de17d7daa8e5fd03b07c9faf0681a037877601b368c0361f514f22a3333330b83600b631149ad9c1fc5c"
+          }
+        },
+        "name": "SBOM-URI"
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "outputs.uri != ''",
+          "outputs": {
+            "uri": {
+              "code": "size(sboms) > 0 ? sboms[0].get_metadata().id : ''"
+            }
+          },
+          "error": {
+            "message": "The SBOM carries no URI of its own",
+            "guidance": "Give the document an identifier: a `serialNumber` in CycloneDX (`urn:uuid:...`), a document namespace in SPDX 2, the `spdxId` of the `SpdxDocument` in SPDX 3."
+          },
+          "assessment": {
+            "message": "The SBOM carries its URI: {{ .Outputs.uri }}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-COMPONENT-CREATOR",
+      "meta": {
+        "description": "Checks that every component the SBOM lists names its **creator** and how to reach it. The guideline defines the field as: *Email address of the entity that created and, if applicable, maintains the respective component. If no email address is available this MUST be a \"Uniform Resource Locator (URL)\", e.g. the creator's home page or the project's web page.*",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "COMPONENT-CREATOR",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-ORIGINATORS",
+          "uri": "$/protobom/protobom-sbom-originators.hjson",
+          "digest": {
+            "sha256": "ffa01e6ff107e46bd24b8686e05cadca4959d89b6af05823586c1fab93199e85",
+            "sha512": "bd978bad687ffd0af1a17b7188b5586fe7116b2232e47362fefde395241736c7145ab3eed40d3542d35031bddf8a895e22fb11c94297830f0210f9f5e0e7819b"
+          }
+        },
+        "name": "Component creator"
+      },
+      "context": {
+        "depth": {
+          "value": -1
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        },
+        "requireContact": {
+          "value": true
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(context.requireContact ? n.get_originators().exists(a, a.email != \"\" || a.url != \"\" || a.contacts.exists(c, c.email != \"\" || c.url != \"\")) : size(n.get_originators()) > 0)).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM name no creator, or none that can be reached",
+            "guidance": "Record the creator of each component listed in the `missing` output: the originator of an SPDX package (`originatedBy`, `PackageOriginator`), or the `manufacturer` of a CycloneDX component. Where a contact is required, give the creator an email address or a URL: an external identifier of the SPDX agent, or the `url` or a contact's `email` of the CycloneDX manufacturer."
+          },
+          "assessment": {
+            "message": "The components checked name their creator"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-COMPONENT-NAME",
+      "meta": {
+        "description": "Checks that every component the SBOM lists has a **name**. The guideline defines the field as: *Name assigned to the component by the component creator. If no name is assigned this MUST be the actual filename.*",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "COMPONENT-NAME",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-NAME",
+          "uri": "$/protobom/protobom-sbom-names.hjson",
+          "digest": {
+            "sha256": "66a588e7f7ba5f429e68e6eec794546632a48fa3e9e1dd4f7cb4504414c0ff46",
+            "sha512": "09d5409d42ddbbc02dee5fe66ce1d6b6ca23d1af7ea048b131910cebcac06836da3afcd26b16f4de603745538b19660a4dc5db8717dcf053296e543a20ea6131"
+          }
+        },
+        "name": "Component name"
+      },
+      "context": {
+        "depth": {
+          "value": -1
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.name == \"\").map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM have no name",
+            "guidance": "Record the name its supplier gives each component listed in the `missing` output."
+          },
+          "assessment": {
+            "message": "The software described and its direct dependencies have a name"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-COMPONENT-VERSION",
+      "meta": {
+        "description": "Checks that every component the SBOM lists states its **version**. The guideline defines the field as: *Identifier used by the creator to specify changes in the component to a previously created version.*",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "COMPONENT-VERSION",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-SBOM-VERSIONS",
+          "uri": "$/protobom/protobom-sbom-versions.hjson",
+          "digest": {
+            "sha256": "af79f6b82bf87f0848c94287ba5cefc06f82fc105ffe33209faac62a50659ef2",
+            "sha512": "00b9efe3f187899fea031d18b43064ff0249e9ce61096d0c94e54b6038a04c0fb01d3ba298a34a4fd4d0b95e3d5f576c49cb22c3e526303a2aa5519a07bca2cc"
+          }
+        },
+        "name": "Component version"
+      },
+      "context": {
+        "depth": {
+          "value": -1
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.version == \"\").map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM have no version",
+            "guidance": "Record the version of each component listed in the `missing` output, as its supplier states it: `versionInfo` of an SPDX package, or the `version` of a CycloneDX component."
+          },
+          "assessment": {
+            "message": "The software described and its direct dependencies have a version"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-FILENAME",
+      "meta": {
+        "description": "Checks that every component the SBOM lists records its **filename**. The guideline defines the field as: *The actual filename of the component (i.e. not its file system path).* In CycloneDX it is the property `bsi:component:filename`; in SPDX 3, the name of the package's distribution artifact.",
+        "assertMode": "OR",
+        "controls": [
+          {
+            "id": "FILENAME",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-FILENAMES",
+          "uri": "$/protobom/protobom-sbom-filenames.hjson",
+          "digest": {
+            "sha256": "8bacf9998321e1d2cd3c5efc8d8dc39252888120bbff89b4b29cd04148d1f911",
+            "sha512": "528964083f66671315509fb60f79b4098de39a24f373ec46db02b129b8eace7cc87516727f3289f669ef13d6c85f42d6728b1d0c9e579c5b17d7c6d5cad5f4d5"
+          }
+        },
+        "name": "Filename of the component"
+      },
+      "context": {
+        "depth": {
+          "value": -1
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        },
+        "property": {
+          "type": "string",
+          "default": "bsi:component:filename",
+          "description": "The name of the property that holds a component's filename where the format has no field for it, as CycloneDX."
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "id": "component",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(n.file_name != \"\" || n.properties.exists(p, p.name == context.property && p.data != \"\"))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM record no filename",
+            "guidance": "In CycloneDX, give each component listed in the `missing` output a property holding the name of the file it is delivered as: `bsi:component:filename`."
+          },
+          "assessment": {
+            "message": "The components checked record their filename"
+          }
+        },
+        {
+          "id": "artifact",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !((n.type == \"FILE\" && n.name != \"\") || sboms[0].get_node_list().get_edges().filter(e, e.from == n.id && e.type == protobom.protobom.Edge.Type.distributionArtifact).map(e, e.to.map(id, sboms[0].get_node_list().get_node_by_id(id))).exists(l, l.exists(f, f.name != \"\")))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM have no named distribution artifact",
+            "guidance": "In SPDX 3, tie each package listed in the `missing` output to the file it is delivered as, a `software_File` with a `name`, by a `hasDistributionArtifact` relationship."
+          },
+          "assessment": {
+            "message": "The components checked have a named distribution artifact"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-DEPENDENCIES",
+      "meta": {
+        "description": "Checks that the SBOM records the **dependencies** of the software it describes. The guideline defines the field as: *Enumeration of all components on which this component is directly dependent, or which this component contains.* Whether the enumeration is complete, which the guideline also asks to be stated, is not checked.",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "DEPENDENCIES",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-RELATIONSHIPS",
+          "uri": "$/protobom/protobom-sbom-relationships.hjson",
+          "digest": {
+            "sha256": "4fa8521dc197247540c016a748135567ab0b7982e7697c17a590e7cae9454955",
+            "sha512": "02399329bfab5b3f7806fe46a258e49fdd14e4b0ddfe1cda1aa616e891adebb89d1de3e4ab992ba3dbeaf5f5c3479a50b1323597eee888c8609d7045adcab47c"
+          }
+        },
+        "name": "Dependencies on other components"
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "size(outputs.edges) > 0 && outputs.edges.all(e, e > 0)",
+          "outputs": {
+            "edges": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, size(sboms[0].get_node_list().get_node_descendants(r.id, 1).get_edges())) : []"
+            }
+          },
+          "error": {
+            "message": "The software described records no dependency relationships",
+            "guidance": "List the direct dependencies of the software and relate them to it: a `DEPENDS_ON` or `CONTAINS` relationship in SPDX, or an entry of the `dependencies` graph in CycloneDX."
+          },
+          "assessment": {
+            "message": "The software described records its dependency relationships"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-DISTRIBUTION-LICENCES",
+      "meta": {
+        "description": "Checks that every component the SBOM lists states its **distribution licence**, which the formats call the concluded licence. The guideline defines the field as: *Distribution licence(s) of the component under which it can be used by a licensee.* That the licence is named by an SPDX identifier is not checked.",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "DISTRIBUTION-LICENCES",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-CONCLUDED-LICENSES",
+          "uri": "$/protobom/protobom-sbom-concluded-licenses.hjson",
+          "digest": {
+            "sha256": "101206b65dd20a945b807ff02a61fee20c2467eee1522a5eed1152fd8d95beb3",
+            "sha512": "0d4ac35a50e20bb244b590dfccfd38db2b6b79bf02f2f80579335ee70b14d6313defc7406b74e484c26dc4912ccbaf7f28d17cd18f2496d89a1f478017bce5c2"
+          }
+        },
+        "name": "Distribution licences"
+      },
+      "context": {
+        "depth": {
+          "value": -1
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(!(n.license_concluded in [\"\", \"NOASSERTION\", \"NONE\"]))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM do not state the licence",
+            "guidance": "Record the licence of each component listed in the `missing` output as an SPDX licence identifier or expression. It is the licence a package is tied to by `hasConcludedLicense` in SPDX 3, the concluded licence of an SPDX 2 package, and a licence acknowledged as `concluded` in CycloneDX."
+          },
+          "assessment": {
+            "message": "The components checked state the licence"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-HASH",
+      "meta": {
+        "description": "Checks that every component the SBOM lists records the **SHA-512 hash** of the file it is delivered as. The guideline defines the field as: *Cryptographically secure checksum (hash value) of the deployed/deployable component (i.e. as a file on a mass storage device) as SHA-512.*",
+        "assertMode": "OR",
+        "controls": [
+          {
+            "id": "HASH",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-ARTIFACT-HASHES",
+          "uri": "$/protobom/protobom-sbom-artifact-hashes.hjson",
+          "digest": {
+            "sha256": "c76d48b9e3afa7ff1ed11b6b5ba6545582f2657a4b544a9f1772709dc9133371",
+            "sha512": "f87da55e0f4cd9ce7815df867e60421ba4c6f2bb79491f33ce4a35651fc26a4649927cb32abdb71f972f4d8ad7f4e704e8c828a415411c60324d275d75de7e68"
+          }
+        },
+        "name": "Hash value of the deployable component"
+      },
+      "context": {
+        "algorithm": {
+          "value": "SHA512"
+        },
+        "depth": {
+          "value": -1
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "id": "component",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !((context.algorithm == \"\" ? size(n.hashes) > 0 : context.algorithm in n.hashes) || n.external_references.exists(e, (context.algorithm == \"\" ? size(e.hashes) > 0 : context.algorithm in e.hashes)))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM record no hash of their deployable form, or none of the algorithm asked for",
+            "guidance": "In CycloneDX, give each component listed in the `missing` output the hash of the file it is delivered as: in the `hashes` of its `distribution` external reference, or in its own."
+          },
+          "assessment": {
+            "message": "The components checked record a hash of their deployable form"
+          }
+        },
+        {
+          "id": "artifact",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(sboms[0].get_node_list().get_edges().filter(e, e.from == n.id && e.type == protobom.protobom.Edge.Type.distributionArtifact).map(e, e.to.map(id, sboms[0].get_node_list().get_node_by_id(id))).exists(l, l.exists(f, (context.algorithm == \"\" ? size(dyn(f).hashes) > 0 : context.algorithm in dyn(f).hashes))))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM have no distribution artifact with a hash, or none of the algorithm asked for",
+            "guidance": "In SPDX 3, tie each package listed in the `missing` output to the file it is delivered as by a `hasDistributionArtifact` relationship, and give that file a hash in `verifiedUsing`."
+          },
+          "assessment": {
+            "message": "The components checked have a distribution artifact with a hash"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-EXECUTABLE",
+      "meta": {
+        "description": "Checks that every component the SBOM lists says whether it is **executable**. The guideline defines the field as: *Describes whether the component is executable; possible values are \"executable\" and \"non-executable\".* In CycloneDX it is the property `bsi:component:executable`. In SPDX 3 it is a purpose of the distribution artifact, listed only when it holds, so there only the artifact can be asked for.",
+        "assertMode": "OR",
+        "controls": [
+          {
+            "id": "EXECUTABLE",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-COMPONENT-PROPERTY",
+          "uri": "$/protobom/protobom-sbom-component-property.hjson",
+          "digest": {
+            "sha256": "3f786981c281e03daad3f1a7eda43bfec0c1b4d1647f91d217f462458864b560",
+            "sha512": "d1963efee4a2af819d9f029259afdeb5f240fa86fb82d8641aa4a8fb86893914e82951e66a7db00d1d159e25d5b2103cb0678aa706de818739d0e8402035439d"
+          }
+        },
+        "name": "Executable property"
+      },
+      "context": {
+        "depth": {
+          "value": -1
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        },
+        "property": {
+          "value": "bsi:component:executable"
+        },
+        "values": {
+          "value": "executable,non-executable"
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "id": "component",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(n.properties.exists(p, p.name == context.property && (context.values == \"\" ? p.data != \"\" : p.data in context.values.split(\",\"))))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM do not state the property, or state a value that is not allowed",
+            "guidance": "In CycloneDX, give each component listed in the `missing` output the property with one of its allowed values, in `properties`."
+          },
+          "assessment": {
+            "message": "The components checked state the property"
+          }
+        },
+        {
+          "id": "artifact",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(n.type == \"FILE\" || sboms[0].get_node_list().get_edges().filter(e, e.from == n.id && e.type == protobom.protobom.Edge.Type.distributionArtifact).map(e, e.to.map(id, sboms[0].get_node_list().get_node_by_id(id))).exists(l, size(l) > 0))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM have no distribution artifact",
+            "guidance": "In SPDX 3, tie each package listed in the `missing` output to the file it is delivered as by a `hasDistributionArtifact` relationship, and list what holds of the file in its `software_additionalPurpose`."
+          },
+          "assessment": {
+            "message": "The components checked have a distribution artifact to carry the property"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-ARCHIVE",
+      "meta": {
+        "description": "Checks that every component the SBOM lists says whether it is an **archive**. The guideline defines the field as: *Describes whether the component is an archive; possible values are \"archive\" and \"no archive\".* In CycloneDX it is the property `bsi:component:archive`. In SPDX 3 it is a purpose of the distribution artifact, listed only when it holds, so there only the artifact can be asked for.",
+        "assertMode": "OR",
+        "controls": [
+          {
+            "id": "ARCHIVE",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-COMPONENT-PROPERTY",
+          "uri": "$/protobom/protobom-sbom-component-property.hjson",
+          "digest": {
+            "sha256": "3f786981c281e03daad3f1a7eda43bfec0c1b4d1647f91d217f462458864b560",
+            "sha512": "d1963efee4a2af819d9f029259afdeb5f240fa86fb82d8641aa4a8fb86893914e82951e66a7db00d1d159e25d5b2103cb0678aa706de818739d0e8402035439d"
+          }
+        },
+        "name": "Archive property"
+      },
+      "context": {
+        "depth": {
+          "value": -1
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        },
+        "property": {
+          "value": "bsi:component:archive"
+        },
+        "values": {
+          "value": "archive,no archive"
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "id": "component",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(n.properties.exists(p, p.name == context.property && (context.values == \"\" ? p.data != \"\" : p.data in context.values.split(\",\"))))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM do not state the property, or state a value that is not allowed",
+            "guidance": "In CycloneDX, give each component listed in the `missing` output the property with one of its allowed values, in `properties`."
+          },
+          "assessment": {
+            "message": "The components checked state the property"
+          }
+        },
+        {
+          "id": "artifact",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(n.type == \"FILE\" || sboms[0].get_node_list().get_edges().filter(e, e.from == n.id && e.type == protobom.protobom.Edge.Type.distributionArtifact).map(e, e.to.map(id, sboms[0].get_node_list().get_node_by_id(id))).exists(l, size(l) > 0))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM have no distribution artifact",
+            "guidance": "In SPDX 3, tie each package listed in the `missing` output to the file it is delivered as by a `hasDistributionArtifact` relationship, and list what holds of the file in its `software_additionalPurpose`."
+          },
+          "assessment": {
+            "message": "The components checked have a distribution artifact to carry the property"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-STRUCTURED",
+      "meta": {
+        "description": "Checks that every component the SBOM lists says whether it is a **structured** file. The guideline defines the field as: *Describes whether the component is a structured file, i.e. metadata of the contents is still present; possible values are \"structured\" and \"unstructured\".* In CycloneDX it is the property `bsi:component:structured`. In SPDX 3 it is a purpose of the distribution artifact, listed only when it holds, so there only the artifact can be asked for.",
+        "assertMode": "OR",
+        "controls": [
+          {
+            "id": "STRUCTURED",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-COMPONENT-PROPERTY",
+          "uri": "$/protobom/protobom-sbom-component-property.hjson",
+          "digest": {
+            "sha256": "3f786981c281e03daad3f1a7eda43bfec0c1b4d1647f91d217f462458864b560",
+            "sha512": "d1963efee4a2af819d9f029259afdeb5f240fa86fb82d8641aa4a8fb86893914e82951e66a7db00d1d159e25d5b2103cb0678aa706de818739d0e8402035439d"
+          }
+        },
+        "name": "Structured property"
+      },
+      "context": {
+        "depth": {
+          "value": -1
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        },
+        "property": {
+          "value": "bsi:component:structured"
+        },
+        "values": {
+          "value": "structured,unstructured"
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "id": "component",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(n.properties.exists(p, p.name == context.property && (context.values == \"\" ? p.data != \"\" : p.data in context.values.split(\",\"))))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM do not state the property, or state a value that is not allowed",
+            "guidance": "In CycloneDX, give each component listed in the `missing` output the property with one of its allowed values, in `properties`."
+          },
+          "assessment": {
+            "message": "The components checked state the property"
+          }
+        },
+        {
+          "id": "artifact",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(n.type == \"FILE\" || sboms[0].get_node_list().get_edges().filter(e, e.from == n.id && e.type == protobom.protobom.Edge.Type.distributionArtifact).map(e, e.to.map(id, sboms[0].get_node_list().get_node_by_id(id))).exists(l, size(l) > 0))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM have no distribution artifact",
+            "guidance": "In SPDX 3, tie each package listed in the `missing` output to the file it is delivered as by a `hasDistributionArtifact` relationship, and list what holds of the file in its `software_additionalPurpose`."
+          },
+          "assessment": {
+            "message": "The components checked have a distribution artifact to carry the property"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-SOURCE-URI",
+      "meta": {
+        "description": "Checks that every component the SBOM lists says **where its source code is**. The guideline defines the field as: *\"Uniform Resource Identifier (URI)\" of the source code of the component, e.g. the URL of the utilised source code version in its repository, or if a version cannot be specified the utilised source code repository itself.* The guideline asks for this field only **if it exists**, and whether it does cannot be told from the SBOM, so a failure here is **advisory**.",
+        "assertMode": "OR",
+        "controls": [
+          {
+            "id": "SOURCE-URI",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "OFF",
+        "origin": {
+          "name": "PROTOBOM-SOURCE-LOCATIONS",
+          "uri": "$/protobom/protobom-sbom-source-locations.hjson",
+          "digest": {
+            "sha256": "144af06463a9c6dd7e7665597459850fb8860ef837f04871a3ffbc9e691e2472",
+            "sha512": "2a099fb6e2bac5a5ef6aca774e93dc1832145ec36f12834953733b69cd2fa60bba7647ed2c3c10779f8b4b1c65fb5122de3bc33c7a0e626ff2c4e35c80f62105"
+          }
+        },
+        "name": "Source code URI"
+      },
+      "context": {
+        "depth": {
+          "value": -1
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "id": "component",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(n.external_references.exists(e, e.type in [\"SOURCE_ARTIFACT\", \"VCS\"] && e.url != \"\"))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM reference no source code",
+            "guidance": "In CycloneDX, give each component listed in the `missing` output an external reference of type `source-distribution` to the source it was built from, or one of type `vcs` to its repository."
+          },
+          "assessment": {
+            "message": "The components checked reference their source code"
+          }
+        },
+        {
+          "id": "artifact",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(sboms[0].get_node_list().get_edges().exists(e, e.type == protobom.protobom.Edge.Type.generates && n.id in e.to && dyn(sboms[0].get_node_list().get_node_by_id(e.from)).external_references.exists(x, x.url != \"\")))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM are generated from no source that states its location",
+            "guidance": "In SPDX 3, describe the source of each package listed in the `missing` output as an element with an external reference of type `sourceArtifact`, tied to the package by a `generates` relationship."
+          },
+          "assessment": {
+            "message": "The components checked are generated from a source that states its location"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-DEPLOYABLE-URI",
+      "meta": {
+        "description": "Checks that every component the SBOM lists says **where its deployable form can be had**. The guideline defines the field as: *\"Uniform Resource Identifier (URI)\", which points directly to the deployable (e.g. downloadable) form of the component.* The guideline asks for this field only **if it exists**, and whether it does cannot be told from the SBOM, so a failure here is **advisory**.",
+        "assertMode": "OR",
+        "controls": [
+          {
+            "id": "DEPLOYABLE-URI",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "OFF",
+        "origin": {
+          "name": "PROTOBOM-DOWNLOAD-LOCATIONS",
+          "uri": "$/protobom/protobom-sbom-download-locations.hjson",
+          "digest": {
+            "sha256": "8ab25b6e71a7edf3c9a39449c6d39d196a9373f3135b69125ebe7261c6e1e978",
+            "sha512": "f739589880261d4491bc2426f9d7741edaee1903a24d4b99b90508daa6ddfe19a46cdadfe47b3bcecddd2c91cbdd000d0968a13f7e2c75049652903b4e1d23d3"
+          }
+        },
+        "name": "URI of the deployable form of the component"
+      },
+      "context": {
+        "depth": {
+          "value": -1
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "id": "component",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(!(n.url_download in [\"\", \"NOASSERTION\", \"NONE\"]))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM do not state where they can be downloaded",
+            "guidance": "Give each component listed in the `missing` output the location of the file it is delivered as: the download location of an SPDX package, or an external reference of type `distribution` on a CycloneDX component."
+          },
+          "assessment": {
+            "message": "The components checked state where they can be downloaded"
+          }
+        },
+        {
+          "id": "artifact",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(sboms[0].get_node_list().get_edges().filter(e, e.from == n.id && e.type == protobom.protobom.Edge.Type.distributionArtifact).map(e, e.to.map(id, sboms[0].get_node_list().get_node_by_id(id))).exists(l, l.exists(f, !(f.url_download in [\"\", \"NOASSERTION\", \"NONE\"]) || dyn(f).external_references.exists(x, x.type == \"BINARY\" && x.url != \"\"))))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM have no distribution artifact that states its location",
+            "guidance": "In SPDX 3, tie each package listed in the `missing` output to the file it is delivered as by a `hasDistributionArtifact` relationship, and give that file an external reference of type `binaryArtifact`."
+          },
+          "assessment": {
+            "message": "The components checked have a distribution artifact that states its location"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-IDENTIFIERS",
+      "meta": {
+        "description": "Checks that the dependencies of the software the SBOM describes carry **unique identifiers**. The guideline defines the field as: *Other identifiers that can be used to identify the component or to look it up in relevant databases, such as Common Platform Enumeration (CPE) or Package URL (purl).* It asks for them only where they exist, so not every dependency has to carry one: the check passes when at least one does, which shows that whoever made the SBOM looked them up.",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "IDENTIFIERS",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-DEPENDENCY-IDENTIFIERS",
+          "uri": "$/protobom/protobom-sbom-dependency-identifiers.hjson",
+          "digest": {
+            "sha256": "6939cea95f17845c5b2b86970e07c105ac7a0fadafa06ac6ac7c9c6c7ada29c9",
+            "sha512": "b5fabfd52181054a5d78408e5a6f61d89fbfccf546b6678f7a3b40b0112c4a5f46e76f573df63891f6111b6447cb9104bdb4d87a50dd8c441714a6691ce70583"
+          }
+        },
+        "name": "Other unique identifiers"
+      },
+      "context": {
+        "depth": {
+          "value": -1
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "size(outputs.counts) > 0 && outputs.counts.all(c, c[0] == 0 || c[1] > 0)",
+          "outputs": {
+            "counts": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, [size((int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.id != r.id)), size((int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.id != r.id).filter(n, size(n.identifiers) > 0))]) : []"
+            },
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.id != r.id).filter(n, size(n.identifiers) == 0).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "None of the direct dependencies of the software described carries a software identifier",
+            "guidance": "Record the identifiers of the dependencies that have one, such as a package URL (purl) or a CPE: an external reference (`externalRefs`) of an SPDX package, or the `purl` or `cpe` of a CycloneDX component. Most SBOM generators add them when they know the package ecosystem."
+          },
+          "assessment": {
+            "message": "Direct dependencies of the software described carry software identifiers"
+          }
+        }
+      ]
+    },
+    {
+      "id": "BSI-TR03183-ORIGINAL-LICENCES",
+      "meta": {
+        "description": "Checks that every component the SBOM lists states its **original licences**, which the formats call the declared licences. The guideline defines the field as: *The licence(s) that have been assigned by the creator of the component.* The guideline asks for this field only **if it exists**, and whether it does cannot be told from the SBOM, so a failure here is **advisory**.",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "ORIGINAL-LICENCES",
+            "framework": "BSI-TR03183",
+            "item": "01"
+          }
+        ],
+        "enforce": "OFF",
+        "origin": {
+          "name": "PROTOBOM-DECLARED-LICENSES",
+          "uri": "$/protobom/protobom-sbom-declared-licenses.hjson",
+          "digest": {
+            "sha256": "738df2cb0fa1ae93704d2489d708452ae2f3e66915c270675de081c8b4bcbdf2",
+            "sha512": "ed1671a97f5064084cda2963d04456c50c3392f197bfc52c5600af6a7ac7f062e31e4b4dc2db2781abe845e315b77118572062c366255e3e02bf2ef9fe2b7315"
+          }
+        },
+        "name": "Original licences"
+      },
+      "context": {
+        "depth": {
+          "value": -1
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(n.licenses.exists(l, !(l in [\"\", \"NOASSERTION\", \"NONE\"])))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "Components of the SBOM do not state the licence",
+            "guidance": "Record the licence of each component listed in the `missing` output as an SPDX licence identifier or expression. They are the licences a package is tied to by `hasDeclaredLicense` in SPDX 3, the declared licence of an SPDX 2 package, and the licences of a CycloneDX component that are not acknowledged as concluded."
+          },
+          "assessment": {
+            "message": "The components checked state the licence"
+          }
+        }
+      ]
+    }
+  ]
+}

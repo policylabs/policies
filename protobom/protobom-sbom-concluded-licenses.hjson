@@ -1,0 +1,54 @@
+{
+    id: "PROTOBOM-CONCLUDED-LICENSES"
+    meta: {
+        name: "Concluded Component Licenses"
+        description:
+            '''
+            Checks that the SBOM states the **concluded licence** of the software it describes and of its dependencies: the licence the SBOM's author found the component to be under, which is the one it is handed on with. BSI TR-03183 calls it the *distribution licence*.
+
+            **Fails** when any of them states none, or when the SBOM describes no software. The components at fault are listed in the `missing` output. A licence of `NOASSERTION` or `NONE` is none.
+
+            **A limit for CycloneDX**: where a component marks no licence as concluded, protobom derives the concluded licence from the declared ones. A CycloneDX component that only declares its licences therefore passes this check.
+
+            **Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
+
+            The SBOM is read through [protobom](https://github.com/protobom/protobom). It is the licence a package is tied to by `hasConcludedLicense` in SPDX 3, the concluded licence of an SPDX 2 package, and a licence acknowledged as `concluded` in CycloneDX.
+            '''
+    }
+    context: {
+        depth: {
+            type: "int"
+            default: 1
+            description: "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+        }
+        includeFiles: {
+            type: "bool"
+            default: false
+            description: "Whether components that are files are checked too. By default only packages are."
+        }
+    }
+    predicates: {
+        types: [
+            "https://spdx.dev/Document"
+            "https://spdx.dev/Document/v3"
+            "https://cyclonedx.org/bom"
+        ]
+    }
+    tenets: [
+        {
+            outputs: {
+                missing: {
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(!(n.license_concluded in [\"\", \"NOASSERTION\", \"NONE\"]))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                }
+            }
+            code: "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)"
+            assessment: {
+                message: "The components checked state the licence"
+            }
+            error: {
+                message: "Components of the SBOM do not state the licence"
+                guidance: "Record the licence of each component listed in the `missing` output as an SPDX licence identifier or expression. It is the licence a package is tied to by `hasConcludedLicense` in SPDX 3, the concluded licence of an SPDX 2 package, and a licence acknowledged as `concluded` in CycloneDX."
+            }
+        }
+    ]
+}

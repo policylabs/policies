@@ -291,12 +291,12 @@ size(outputs.authors) > 0 && (!context.requireContact || outputs.reachable)
 
 **Outputs:**
 - `authors`: `size(sboms) > 0 ? sboms[0].get_authors() : []`
-- `reachable`: `size(sboms) > 0 && context.requireContact && sboms[0].get_metadata().authors....`
+- `reachable`: `size(sboms) > 0 && context.requireContact && sboms[0].get_authors().exists(a,...`
 
 **On pass:** The SBOM names the author of its data
 
 **On fail:** The SBOM names no author of its data, or none that can be reached
-**Guidance:** Record who created the SBOM in its metadata: the creators of an SPDX document (`creationInfo.creators`, a `Person` or an `Organization`), or `metadata.authors` in CycloneDX. Where a contact is required, give the author an email address or a URL: in SPDX, `Organization: ACME (sbom@acme.example)`.
+**Guidance:** Record who created the SBOM in its metadata: the creators of an SPDX document (`creationInfo.creators`, a `Person` or an `Organization`), or `metadata.authors` or `metadata.manufacturer` in CycloneDX. Where a contact is required, give the author an email address or a URL: in SPDX, `Organization: ACME (sbom@acme.example)`; in CycloneDX, the manufacturer's `url` or a contact's `email`.
 
 ### Timestamp
 

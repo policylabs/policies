@@ -1,0 +1,38 @@
+{
+    id: "PROTOBOM-NO-VULNERABILITIES"
+    meta: {
+        name: "No Vulnerability Information"
+        description:
+            '''
+            Checks that the SBOM carries **no vulnerability information**. What an SBOM says of a version of the software stays true for as long as that version does not change, while what is known of its vulnerabilities changes over time: guidelines such as BSI TR-03183 ask that it be published apart, as a security advisory (CSAF) or a VEX document.
+
+            **Fails** when the document lists vulnerabilities: a `vulnerabilities` entry in CycloneDX, or an element of the security profile in SPDX 3 (a vulnerability or a VEX assessment). SPDX 2 has no place for them.
+
+            This check reads the document itself and not its protobom form, which does not carry vulnerabilities.
+            '''
+    }
+    predicates: {
+        types: [
+            "https://spdx.dev/Document"
+            "https://spdx.dev/Document/v3"
+            "https://cyclonedx.org/bom"
+        ]
+    }
+    tenets: [
+        {
+            outputs: {
+                vulnerabilities: {
+                    code: "predicates.map(p, (has(p.data.vulnerabilities) ? size(p.data.vulnerabilities) : 0) + ('@graph' in p.data ? size(p.data['@graph'].filter(e, has(e.type) && e.type.startsWith('security_'))) : 0))"
+                }
+            }
+            code: "size(outputs.vulnerabilities) > 0 && outputs.vulnerabilities.all(n, n == 0)"
+            assessment: {
+                message: "The SBOM carries no vulnerability information"
+            }
+            error: {
+                message: "The SBOM carries vulnerability information"
+                guidance: "Leave vulnerabilities out of the SBOM and publish them apart, as a CSAF advisory or a VEX document: drop the `vulnerabilities` of a CycloneDX document, the security profile elements of an SPDX 3 one."
+            }
+        }
+    ]
+}

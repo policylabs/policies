@@ -1,0 +1,58 @@
+{
+  "id": "PROTOBOM-FORMAT",
+  "meta": {
+    "description": "Checks that the SBOM is written in **CycloneDX or SPDX**, in a version of the format that is **recent enough**.\n\n**Fails** when the document is in neither format, or in a version older than the minimum set for its format.\n\nThe minimums are the context values `minCycloneDX` and `minSPDX`, as version numbers (`1.6`, `3.0.1`). Left empty, the default, any version of the format will do. BSI TR-03183-2 asks for CycloneDX 1.6 or SPDX 3.0.1, or higher.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), which only reads the versions of the formats it knows: a document in a version that was never released is not read at all.",
+    "assertMode": "AND",
+    "enforce": "ON",
+    "origin": {
+      "name": "protobom-sbom-format.hjson",
+      "digest": {
+        "sha256": "d42fa831dcf945c37ba0f278383d6ff61df934c02d5a1cd5203fbb2a3d07fc8f",
+        "sha512": "8c25716d577f002cc73513ae572fe59baf2cd0ac372b94247ca7ca5dc5a82e5ca71b37adc900421812730b92d7151356db7bc61b58cc837235df49aa2afddd6b"
+      }
+    },
+    "name": "SBOM Format and Version"
+  },
+  "context": {
+    "minCycloneDX": {
+      "type": "string",
+      "default": "",
+      "description": "The oldest version of CycloneDX accepted: 1.6. Empty accepts any."
+    },
+    "minSPDX": {
+      "type": "string",
+      "default": "",
+      "description": "The oldest version of SPDX accepted: 3.0.1. Empty accepts any."
+    }
+  },
+  "predicates": {
+    "types": [
+      "https://spdx.dev/Document",
+      "https://spdx.dev/Document/v3",
+      "https://cyclonedx.org/bom"
+    ]
+  },
+  "tenets": [
+    {
+      "code": "(outputs.format.startsWith('text/spdx') || outputs.format.startsWith('application/vnd.cyclonedx')) && (outputs.version[0] > outputs.minimum[0] || (outputs.version[0] == outputs.minimum[0] && (outputs.version[1] > outputs.minimum[1] || (outputs.version[1] == outputs.minimum[1] && outputs.version[2] >= outputs.minimum[2]))))",
+      "outputs": {
+        "format": {
+          "code": "(size(sboms) > 0 ? sboms[0].get_metadata().source_data.format : '')"
+        },
+        "minimum": {
+          "code": "((((size(sboms) > 0 ? sboms[0].get_metadata().source_data.format : '').contains('cyclonedx') ? context.minCycloneDX : context.minSPDX) == '' ? '0' : ((size(sboms) > 0 ? sboms[0].get_metadata().source_data.format : '').contains('cyclonedx') ? context.minCycloneDX : context.minSPDX)) + '.0.0').split('.').map(x, int(x))"
+        },
+        "version": {
+          "code": "(((size(sboms) > 0 ? sboms[0].get_metadata().source_data.format : '').contains(';version=') ? (size(sboms) > 0 ? sboms[0].get_metadata().source_data.format : '').split(';version=')[1] : '0') + '.0.0').split('.').map(x, int(x))"
+        }
+      },
+      "error": {
+        "message": "The SBOM is not in an accepted format, or its version is older than the minimum",
+        "guidance": "Generate the SBOM as CycloneDX or SPDX, in the minimum version asked for or a newer one. The `format` output shows what the document was read as."
+      },
+      "assessment": {
+        "message": "The SBOM is in an accepted format and version: {{ .Outputs.format }}"
+      }
+    }
+  ]
+}

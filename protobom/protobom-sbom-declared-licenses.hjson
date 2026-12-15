@@ -1,0 +1,54 @@
+{
+    id: "PROTOBOM-DECLARED-LICENSES"
+    meta: {
+        name: "Declared Component Licenses"
+        description:
+            '''
+            Checks that the SBOM states the **declared licences** of the software it describes and of its dependencies: the licences the creator of the component released it under, whatever it is handed on with. BSI TR-03183 calls them the *original licences*.
+
+            **Fails** when any of them states none, or when the SBOM describes no software. The components at fault are listed in the `missing` output. A licence of `NOASSERTION` or `NONE` is none.
+
+            The declared licences are not always known, and guidelines such as BSI TR-03183 ask for them only where they exist: a set would usually make this check advisory.
+
+            **Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
+
+            The SBOM is read through [protobom](https://github.com/protobom/protobom). They are the licences a package is tied to by `hasDeclaredLicense` in SPDX 3, the declared licence of an SPDX 2 package, and the licences of a CycloneDX component that are not acknowledged as concluded.
+            '''
+    }
+    context: {
+        depth: {
+            type: "int"
+            default: 1
+            description: "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+        }
+        includeFiles: {
+            type: "bool"
+            default: false
+            description: "Whether components that are files are checked too. By default only packages are."
+        }
+    }
+    predicates: {
+        types: [
+            "https://spdx.dev/Document"
+            "https://spdx.dev/Document/v3"
+            "https://cyclonedx.org/bom"
+        ]
+    }
+    tenets: [
+        {
+            outputs: {
+                missing: {
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(n.licenses.exists(l, !(l in [\"\", \"NOASSERTION\", \"NONE\"])))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                }
+            }
+            code: "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)"
+            assessment: {
+                message: "The components checked state the licence"
+            }
+            error: {
+                message: "Components of the SBOM do not state the licence"
+                guidance: "Record the licence of each component listed in the `missing` output as an SPDX licence identifier or expression. They are the licences a package is tied to by `hasDeclaredLicense` in SPDX 3, the declared licence of an SPDX 2 package, and the licences of a CycloneDX component that are not acknowledged as concluded."
+            }
+        }
+    ]
+}

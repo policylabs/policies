@@ -1,0 +1,69 @@
+{
+  "id": "PROTOBOM-DOWNLOAD-LOCATIONS",
+  "meta": {
+    "description": "Checks that the SBOM says **where the deployable form** of the software it describes and of its dependencies can be had: a URI that points directly at the file a component is delivered as.\n\n**Fails** when any of them states no such location, or when the SBOM describes no software. The components at fault are listed in the `missing` output of each tenet.\n\n**Two shapes are accepted**, as the formats differ. A component states the location itself: the download location of an SPDX package, or the `distribution` external reference of a CycloneDX component. Or, in SPDX 3, the file is an element of its own, tied to the package as its *distribution artifact*, and carries the location. The policy passes when every component checked is in order one way or the other. A location of `NOASSERTION` or `NONE` is none.\n\nNot every component can be downloaded, and guidelines such as BSI TR-03183 ask for the location only where it exists: a set would usually make this check advisory.\n\n**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom). Reading a distribution artifact's references needs AMPEL v1.5.1 or newer.",
+    "assertMode": "OR",
+    "enforce": "ON",
+    "origin": {
+      "name": "protobom-sbom-download-locations.hjson",
+      "digest": {
+        "sha256": "8ab25b6e71a7edf3c9a39449c6d39d196a9373f3135b69125ebe7261c6e1e978",
+        "sha512": "f739589880261d4491bc2426f9d7741edaee1903a24d4b99b90508daa6ddfe19a46cdadfe47b3bcecddd2c91cbdd000d0968a13f7e2c75049652903b4e1d23d3"
+      }
+    },
+    "name": "Deployable Component Locations"
+  },
+  "context": {
+    "depth": {
+      "type": "int",
+      "default": 1,
+      "description": "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+    },
+    "includeFiles": {
+      "type": "bool",
+      "default": false,
+      "description": "Whether components that are files are checked too. By default only packages are."
+    }
+  },
+  "predicates": {
+    "types": [
+      "https://spdx.dev/Document",
+      "https://spdx.dev/Document/v3",
+      "https://cyclonedx.org/bom"
+    ]
+  },
+  "tenets": [
+    {
+      "id": "component",
+      "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+      "outputs": {
+        "missing": {
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(!(n.url_download in [\"\", \"NOASSERTION\", \"NONE\"]))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+        }
+      },
+      "error": {
+        "message": "Components of the SBOM do not state where they can be downloaded",
+        "guidance": "Give each component listed in the `missing` output the location of the file it is delivered as: the download location of an SPDX package, or an external reference of type `distribution` on a CycloneDX component."
+      },
+      "assessment": {
+        "message": "The components checked state where they can be downloaded"
+      }
+    },
+    {
+      "id": "artifact",
+      "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+      "outputs": {
+        "missing": {
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(sboms[0].get_node_list().get_edges().filter(e, e.from == n.id && e.type == protobom.protobom.Edge.Type.distributionArtifact).map(e, e.to.map(id, sboms[0].get_node_list().get_node_by_id(id))).exists(l, l.exists(f, !(f.url_download in [\"\", \"NOASSERTION\", \"NONE\"]) || dyn(f).external_references.exists(x, x.type == \"BINARY\" && x.url != \"\"))))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+        }
+      },
+      "error": {
+        "message": "Components of the SBOM have no distribution artifact that states its location",
+        "guidance": "In SPDX 3, tie each package listed in the `missing` output to the file it is delivered as by a `hasDistributionArtifact` relationship, and give that file an external reference of type `binaryArtifact`."
+      },
+      "assessment": {
+        "message": "The components checked have a distribution artifact that states its location"
+      }
+    }
+  ]
+}
