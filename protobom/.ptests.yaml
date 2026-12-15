@@ -26,6 +26,8 @@
 #                      and a SHA-256 hash in place of the SHA-512
 #   spdx3-bsi-no-artifact - spdx3-bsi whose dependency has no distribution
 #                      artifact
+#   cdx-bsi-vulnerabilities, spdx3-bsi-vulnerabilities - cdx-bsi and
+#                      spdx3-bsi listing a vulnerability
 #   cdx-bsi-no-origin - cdx-bsi whose dependency has no external
 #                      references and no licences
 #   spdx3-bsi-no-origin - spdx3-bsi whose dependency has no distribution
@@ -1084,4 +1086,126 @@ tests:
     context:
       - name: depth
         value: 0
+    ampel-version: v1.5.1-0
+
+  # SBOM Format and Version, with the minimums BSI TR-03183-2 sets.
+  - name: format-passes-with-cyclonedx-1.6
+    policy: protobom-sbom-format.hjson
+    expect: PASS
+    subject: "sha256:b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5"
+    attestations:
+      - ../testdata/protobom/cdx-bsi.intoto.json
+    context:
+      - name: minCycloneDX
+        value: "1.6"
+      - name: minSPDX
+        value: "3.0.1"
+    ampel-version: v1.5.1-0
+  - name: format-passes-with-spdx-3.0.1
+    policy: protobom-sbom-format.hjson
+    expect: PASS
+    subject: "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi.intoto.json
+    context:
+      - name: minCycloneDX
+        value: "1.6"
+      - name: minSPDX
+        value: "3.0.1"
+    ampel-version: v1.5.1-0
+  - name: format-fails-with-spdx-2.3
+    policy: protobom-sbom-format.hjson
+    expect: FAIL
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json
+    context:
+      - name: minCycloneDX
+        value: "1.6"
+      - name: minSPDX
+        value: "3.0.1"
+    ampel-version: v1.5.1-0
+  - name: format-fails-below-a-newer-cyclonedx
+    policy: protobom-sbom-format.hjson
+    expect: FAIL
+    subject: "sha256:b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5"
+    attestations:
+      - ../testdata/protobom/cdx-bsi.intoto.json
+    context:
+      - name: minCycloneDX
+        value: "1.7"
+    ampel-version: v1.5.1-0
+  - name: format-passes-with-any-version
+    policy: protobom-sbom-format.hjson
+    expect: PASS
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json
+    ampel-version: v1.5.1-0
+
+  # SBOM URI
+  - name: uri-passes-with-a-serial-number
+    policy: protobom-sbom-uri.hjson
+    expect: PASS
+    subject: "sha256:b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5"
+    attestations:
+      - ../testdata/protobom/cdx-bsi.intoto.json
+    ampel-version: v1.5.1-0
+  - name: uri-passes-with-an-spdx3-document
+    policy: protobom-sbom-uri.hjson
+    expect: PASS
+    subject: "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi.intoto.json
+    ampel-version: v1.5.1-0
+  - name: uri-passes-with-an-spdx2-namespace
+    policy: protobom-sbom-uri.hjson
+    expect: PASS
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json
+    ampel-version: v1.5.1-0
+  - name: uri-fails-without-a-serial-number
+    policy: protobom-sbom-uri.hjson
+    expect: FAIL
+    subject: "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    attestations:
+      - ../testdata/protobom/cdx-minimal.intoto.json
+    ampel-version: v1.5.1-0
+
+  # No Vulnerability Information
+  - name: no-vulnerabilities-passes-with-cyclonedx
+    policy: protobom-sbom-no-vulnerabilities.hjson
+    expect: PASS
+    subject: "sha256:b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5"
+    attestations:
+      - ../testdata/protobom/cdx-bsi.intoto.json
+    ampel-version: v1.5.1-0
+  - name: no-vulnerabilities-passes-with-spdx3
+    policy: protobom-sbom-no-vulnerabilities.hjson
+    expect: PASS
+    subject: "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi.intoto.json
+    ampel-version: v1.5.1-0
+  - name: no-vulnerabilities-passes-with-spdx2
+    policy: protobom-sbom-no-vulnerabilities.hjson
+    expect: PASS
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json
+    ampel-version: v1.5.1-0
+  - name: no-vulnerabilities-fails-with-cyclonedx-vulnerabilities
+    policy: protobom-sbom-no-vulnerabilities.hjson
+    expect: FAIL
+    subject: "sha256:bdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbd"
+    attestations:
+      - ../testdata/protobom/cdx-bsi-vulnerabilities.intoto.json
+    ampel-version: v1.5.1-0
+  - name: no-vulnerabilities-fails-with-an-spdx3-vulnerability
+    policy: protobom-sbom-no-vulnerabilities.hjson
+    expect: FAIL
+    subject: "sha256:bebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebe"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi-vulnerabilities.intoto.json
     ampel-version: v1.5.1-0
