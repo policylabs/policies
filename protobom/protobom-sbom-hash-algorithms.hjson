@@ -10,10 +10,13 @@
 
             protobom normalizes the names of the algorithms when it reads the SBOM: a hash of an algorithm it does not know is read as `UNKNOWN`.
 
+            **Two shapes are accepted**, as the formats differ in where they keep the hash of the file a component is delivered as. The hashes are the component's own or, where it has none, those of its external references, as CycloneDX may record them. Or, in SPDX 3, they are those of the package's *distribution artifact*. The policy passes when every component checked is in order one way or the other. Reading the hashes of a reference or of an artifact needs AMPEL v1.5.1 or newer.
+
             **Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
 
             The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
             '''
+        assert_mode: "OR"
     }
     context: {
         depth: {
@@ -36,9 +39,12 @@
     }
     tenets: [
         {
+            // The component's own hashes or, where it has none, those of
+            // its references: how CycloneDX may record them.
+            id: "component"
             outputs: {
                 missing: {
-                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(size(n.hashes) > 0 && n.hashes.all(alg, alg != \"UNKNOWN\"))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(size(n.hashes) > 0 ? n.hashes.all(alg, alg != \"UNKNOWN\") : (n.external_references.exists(e, size(e.hashes) > 0) && n.external_references.all(e, e.hashes.all(alg, alg != \"UNKNOWN\"))))).map(n, n.name != \"\" ? n.name : n.id)) : []"
                 }
             }
             code: "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)"
@@ -48,6 +54,24 @@
             error: {
                 message: "Components of the SBOM carry no hash of a recognized algorithm"
                 guidance: "Name the algorithm of each hash of the components listed in the `missing` output by its standard name: `SHA256`."
+            }
+        }
+        {
+            // The hashes of the component's distribution artifact: how
+            // SPDX 3 records them.
+            id: "artifact"
+            outputs: {
+                missing: {
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(sboms[0].get_node_list().get_edges().filter(e, e.from == n.id && e.type == protobom.protobom.Edge.Type.distributionArtifact).map(e, e.to.map(id, sboms[0].get_node_list().get_node_by_id(id))).exists(l, l.exists(f, size(dyn(f).hashes) > 0)) && sboms[0].get_node_list().get_edges().filter(e, e.from == n.id && e.type == protobom.protobom.Edge.Type.distributionArtifact).map(e, e.to.map(id, sboms[0].get_node_list().get_node_by_id(id))).all(l, l.all(f, dyn(f).hashes.all(alg, alg != \"UNKNOWN\"))))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                }
+            }
+            code: "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)"
+            assessment: {
+                message: "The hashes of the distribution artifacts of the components checked name their algorithm"
+            }
+            error: {
+                message: "Components of the SBOM have no distribution artifact with a hash of a recognized algorithm"
+                guidance: "In SPDX 3, tie each package listed in the `missing` output to the file it is delivered as by a `hasDistributionArtifact` relationship, and give that file a hash in `verifiedUsing` with its `algorithm`."
             }
         }
     ]

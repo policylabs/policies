@@ -1,23 +1,24 @@
 {
   "id": "CISA-SBOM-2026",
   "meta": {
-    "description": "Checks an SBOM's conformance to the data field elements of the\n2026 Minimum Elements for a Software Bill of Materials (SBOM),\npublished by CISA and partner agencies on July 29, 2026. The\ndocument updates and replaces the 2021 NTIA SBOM Minimum\nElements.\n\nThe group defines one block per minimum element, covering the\nnine SBOM Metadata elements and the eight Component Data\nelements. Each block can host one or more policies verifying its\nelement; all blocks must pass for the SBOM to conform.\n\nThe Practices and Processes elements of the document describe\norganizational behavior and are not verifiable against a single\nSBOM document, so they are not part of this group.\n\nAll blocks reference the standalone policies under protobom/,\npinned at commit 3c00b05.",
-    "version": "1",
+    "description": "Checks that a Software Bill of Materials carries the **data fields** of the [2026 Minimum Elements for a Software Bill of Materials (SBOM)](https://www.cisa.gov/sites/default/files/2026-07/2026_cisa_sbom_minimum_elements_508c.pdf), published by CISA and its partner agencies on July 29, 2026. The document updates and replaces the minimum elements NTIA published in 2021.\n\nThe group has **one block per element**: the nine *SBOM Metadata* elements, about the document itself, and the eight *Component Data* elements, about the target component and its subcomponents. Every block has to pass for the SBOM to conform; the *SBOM Author Signature* is advisory.\n\nThe component fields are checked on **every component** the SBOM lists: the document's *Coverage* element sets no minimum depth and asks for all the components that make up the software.\n\nThe document's *Practices and Processes* elements are about how SBOMs are produced and shared and cannot be checked against one document, so they are not part of this group. That information which is missing is said to be unknown, which the document also asks, is only honoured for licenses.\n\nEach block references the framework-agnostic policies under `protobom/` that do the check and lays the control it answers over them.\n\nFor the minimum elements of 2021 see the `NIST-SBOM-ME` set.",
+    "version": "2",
     "enforce": "ON",
     "origin": {
       "name": "cisa-sbom-minimum-elements.hjson",
       "digest": {
-        "sha256": "24a1e9a28eaae3fdfa6c5fc81ce7fd1e246809067b98c5c9f4d0c956301d02ab",
-        "sha512": "2a9bd59453bedfe3e2f3b7ab9f2f1312654a614fb13d97988bae443075ed3cd69690ba558bcc669c7e356b79a4a7f9b1ecd03fe7f2253c68f1a6e1f4091649bc"
+        "sha256": "4876554478d643210128e5f4b8c911db7cac38892a2ca15f77c4389f863be536",
+        "sha512": "37ca9cad09d69a459910ef283c5314a00f7acd04e6e6cf3836891d0b7bbac0f0fb838b989da327842ed6620eff644498e838fcde5b733e4737339da6aecd7868"
       }
     },
+    "runtime": "cel@v1?plugin:protobom=v1",
     "name": "CISA 2026 SBOM Minimum Elements"
   },
   "blocks": [
     {
       "id": "sbom-author",
       "meta": {
-        "description": "The SBOM records the entity that created it",
+        "description": "The SBOM names its **author**, the entity that created the SBOM data. The document defines the element as: *The name of the entity that creates the SBOM data for the target component.*",
         "controls": [
           {
             "id": "AUTHOR",
@@ -30,35 +31,50 @@
         {
           "id": "PROTOBOM-AUTHOR",
           "meta": {
-            "description": "SBOM has author data",
+            "description": "Checks that the SBOM names the **author of the SBOM data**: the entity that created the SBOM, which is not necessarily the author of the software it describes.\n\n**Fails** when the SBOM names no author.\n\nWith the context value `requireContact` set, a name is not enough: at least one author has to carry an **email address or a URL**, its own or that of one of its contacts, as guidelines such as BSI TR-03183 ask. Reading an author's contact needs AMPEL v1.5.1 or newer.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike: the author is a creator of an SPDX document and an author or the manufacturer of a CycloneDX one.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "PROTOBOM-AUTHOR",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-author.json",
+              "uri": "$/protobom/protobom-sbom-author.hjson",
               "digest": {
-                "sha256": "c107a8074467776fa90e6147707c147f661f7f42cf59e2218d1697d1f1cf6da6",
-                "sha512": "4a832ad3cae243fedb80448ce417f30f602ace639b722647211d253f95e01a2b11e182660f7a7148cf2a1129e7e4ee5881fbb36bcead3335c400440ac95be325"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-author.json"
+                "sha256": "e2e45e3b79cb36016a5e29af273a42956e7d8fcb52c6c19ff23907bafde993fa",
+                "sha512": "1805a80eab3efa191580750609ed74356fe6a188dd65e7570602927f6a398bb00f083e01ac0d023ff337853b622f4c83bc07f22cd4f1f8dec8ba15e5f3858c0e"
+              }
+            },
+            "name": "SBOM Author"
+          },
+          "context": {
+            "requireContact": {
+              "type": "bool",
+              "default": false,
+              "description": "Whether an author must be reachable: when true, at least one author has to carry an email address or a URL, its own or a contact's, not only a name."
             }
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
           "tenets": [
             {
-              "code": "size(outputs.authors) > 0",
+              "code": "size(outputs.authors) > 0 && (!context.requireContact || outputs.reachable)",
               "outputs": {
                 "authors": {
                   "code": "size(sboms) > 0 ? sboms[0].get_authors() : []"
+                },
+                "reachable": {
+                  "code": "size(sboms) > 0 && context.requireContact && sboms[0].get_authors().exists(a, a.email != \"\" || a.url != \"\" || a.contacts.exists(c, c.email != \"\" || c.url != \"\"))"
                 }
               },
+              "error": {
+                "message": "The SBOM names no author of its data, or none that can be reached",
+                "guidance": "Record who created the SBOM in its metadata: the creators of an SPDX document (`creationInfo.creators`, a `Person` or an `Organization`), or `metadata.authors` or `metadata.manufacturer` in CycloneDX. Where a contact is required, give the author an email address or a URL: in SPDX, `Organization: ACME (sbom@acme.example)`; in CycloneDX, the manufacturer's `url` or a contact's `email`."
+              },
               "assessment": {
-                "message": "SBOM author defined"
+                "message": "The SBOM names the author of its data"
               }
             }
           ]
@@ -68,7 +84,7 @@
     {
       "id": "sbom-author-signature",
       "meta": {
-        "description": "The SBOM attestation carries a verifiable signature",
+        "description": "The attestation that carries the SBOM is **signed**. The document defines the element as: *A digital signature attributable to the SBOM author.* Most SBOMs are still distributed unsigned, so this check is **advisory**: a failure is reported and does not fail the group.",
         "controls": [
           {
             "id": "AUTHOR-SIGNATURE",
@@ -81,29 +97,23 @@
         {
           "id": "PROTOBOM-SBOM-SIGNED",
           "meta": {
-            "description": "# SBOM Author Signature\n\nChecks that the SBOM was ingested from a signed attestation and that\nAMPEL verified its signature. This implements the _SBOM Author\nSignature_ element of the CISA 2026 SBOM Minimum Elements.\n\nNote that this policy checks the signature on the attestation\nenvelope wrapping the SBOM, not data inside the SBOM document\nitself (neither SPDX nor CycloneDX embed author signatures).\n\nThis standalone policy enforces the signature requirement. As most\nSBOMs are still distributed unsigned, the CISA-SBOM-2026 group\ncarries it with enforce OFF to make the check advisory; set\n`enforce: OFF` (or pin author identities) to match that behavior.",
+            "description": "Checks that the SBOM was ingested from a signed attestation and that\nAMPEL verified its signature. This implements the _SBOM Author\nSignature_ element of the CISA 2026 SBOM Minimum Elements.\n\nNote that this policy checks the signature on the attestation\nenvelope wrapping the SBOM, not data inside the SBOM document\nitself (neither SPDX nor CycloneDX embed author signatures).\n\nThis standalone policy enforces the signature requirement. As most\nSBOMs are still distributed unsigned, the CISA-SBOM-2026 group\ncarries it with enforce OFF to make the check advisory; set\n`enforce: OFF` (or pin author identities) to match that behavior.",
             "assertMode": "AND",
-            "controls": [
-              {
-                "id": "AUTHOR-SIGNATURE",
-                "framework": "CISA-SBOM-2026",
-                "class": "SBOM-METADATA"
-              }
-            ],
             "enforce": "OFF",
             "origin": {
               "name": "PROTOBOM-SBOM-SIGNED",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-signed.hjson",
+              "uri": "$/protobom/protobom-sbom-signed.hjson",
               "digest": {
-                "sha256": "eeba82acc9cea4363c82e9b7e726cecd5ffb4f79022afa6056b0d8c8496190c2",
-                "sha512": "0cbdb484b4837943d5680bcb14487827b7ee151ef5af11bcf5cce61cb5b0809951d4b34c7914e0823ab48fb10024c711184bd8817e5b51f76817e4ffec9b10e7"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-signed.hjson"
-            }
+                "sha256": "9ef13bcd7781c7c6735c875b32c326af69dd3ccc13fd75e691de3d8b21b6b6cc",
+                "sha512": "20a40a5def27e3d070bac6c211e9cf5f4bb7f9679263c3ca5be19e27c91a2be1abf28d549eee798c5c368ace209637b0c022957128b2b6f9c2245c8c3fc1fd8d"
+              }
+            },
+            "name": "SBOM Author Signature"
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
@@ -126,7 +136,7 @@
     {
       "id": "sbom-data-format-name",
       "meta": {
-        "description": "The SBOM is in a widely used machine-processable data format",
+        "description": "The SBOM is in a widely used, machine-processable **data format**: SPDX or CycloneDX. The document defines the element as: *The name of the data format used to represent the SBOM data.*",
         "controls": [
           {
             "id": "DATA-FORMAT-NAME",
@@ -139,29 +149,23 @@
         {
           "id": "PROTOBOM-SBOM-FORMAT-NAME",
           "meta": {
-            "description": "# SBOM Data Format Name\n\nChecks that the SBOM is expressed in one of the widely used,\nmachine-processable SBOM data formats: SPDX or CycloneDX. This\nimplements the _SBOM Data Format Name_ element of the CISA 2026\nSBOM Minimum Elements.\n\nThe format is read from the source data protobom captures when\ningesting the SBOM (for example `text/spdx+json;version=2.3`).",
+            "description": "Checks that the SBOM is expressed in one of the widely used,\nmachine-processable SBOM data formats: SPDX or CycloneDX. This\nimplements the _SBOM Data Format Name_ element of the CISA 2026\nSBOM Minimum Elements.\n\nThe format is read from the source data protobom captures when\ningesting the SBOM (for example `text/spdx+json;version=2.3`).",
             "assertMode": "AND",
-            "controls": [
-              {
-                "id": "DATA-FORMAT-NAME",
-                "framework": "CISA-SBOM-2026",
-                "class": "SBOM-METADATA"
-              }
-            ],
             "enforce": "ON",
             "origin": {
               "name": "PROTOBOM-SBOM-FORMAT-NAME",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-format-name.hjson",
+              "uri": "$/protobom/protobom-sbom-format-name.hjson",
               "digest": {
-                "sha256": "8fca34a6409d8e35297b819d8daf09330166aed97b790df2922df8eae1dae045",
-                "sha512": "e188cb03faa965c0d7e530ce9167319e27938b3952f33467eb763f068af2bbe11b2e6bc61e4e74e9f36b686a3f86770f81063d16dda2cb06761eabd23d576c59"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-format-name.hjson"
-            }
+                "sha256": "f1112dac1fbb2a04d89651096f7b392359e0960e3617250a160476d32886ce3f",
+                "sha512": "6c648dfcc8e00c7f3e4360bdd59cf18bff56633f75fbf41a10d4502f88bb8d00cfac1fdaf0df5893558db1260c43708594a4dd24da427cd93c914c4d39502ad1"
+              }
+            },
+            "name": "SBOM Data Format Name"
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
@@ -189,7 +193,7 @@
     {
       "id": "sbom-data-format-version",
       "meta": {
-        "description": "The version of the SBOM's data format can be determined",
+        "description": "The **version** of the SBOM's data format can be told. The document defines the element as: *Identifier designated by the SBOM data format to specify the version of the data format.*",
         "controls": [
           {
             "id": "DATA-FORMAT-VERSION",
@@ -202,29 +206,23 @@
         {
           "id": "PROTOBOM-SBOM-FORMAT-VERSION",
           "meta": {
-            "description": "# SBOM Data Format Version\n\nChecks that the version of the SBOM's data format can be\ndetermined. This implements the _SBOM Data Format Version_ element\nof the CISA 2026 SBOM Minimum Elements.\n\nThe version is read from the format string protobom captures when\ningesting the SBOM (for example `text/spdx+json;version=2.3` or\n`application/vnd.cyclonedx+json;version=1.6`).",
+            "description": "Checks that the version of the SBOM's data format can be\ndetermined. This implements the _SBOM Data Format Version_ element\nof the CISA 2026 SBOM Minimum Elements.\n\nThe version is read from the format string protobom captures when\ningesting the SBOM (for example `text/spdx+json;version=2.3` or\n`application/vnd.cyclonedx+json;version=1.6`).",
             "assertMode": "AND",
-            "controls": [
-              {
-                "id": "DATA-FORMAT-VERSION",
-                "framework": "CISA-SBOM-2026",
-                "class": "SBOM-METADATA"
-              }
-            ],
             "enforce": "ON",
             "origin": {
               "name": "PROTOBOM-SBOM-FORMAT-VERSION",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-format-version.hjson",
+              "uri": "$/protobom/protobom-sbom-format-version.hjson",
               "digest": {
-                "sha256": "25899a1f972e8dceb0ea34101df64465cc85927495ebe757069e610c889e16d9",
-                "sha512": "7645e3a7daff1dd78cb1340735adc639d4f582a9bdca76da90fecd4c33d33824d91afa86f8fba6ea325204968d217ef360a47a6179da724fbd4b7f7eda6687dd"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-format-version.hjson"
-            }
+                "sha256": "9d69b49432916772cf16f158708a7bb900d7a597bd6744cb10907042184d4327",
+                "sha512": "3305c717c3775508786f3184137fec4008a1e637cb1c3359276047760a8732b2052d09bf783b87ab8bbbf836bcb8e73af4065fb175dbc2b4f81905a029b9be26"
+              }
+            },
+            "name": "SBOM Data Format Version"
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
@@ -252,7 +250,7 @@
     {
       "id": "sbom-generation-context",
       "meta": {
-        "description": "The SBOM declares the lifecycle phase it was generated in",
+        "description": "The SBOM says **at which point of the software lifecycle** it was generated. The document defines the element as: *The relative software lifecycle phase and data available at the time the SBOM author generated the SBOM.*",
         "controls": [
           {
             "id": "GENERATION-CONTEXT",
@@ -265,29 +263,23 @@
         {
           "id": "PROTOBOM-SBOM-GENERATION-CONTEXT",
           "meta": {
-            "description": "# SBOM Generation Context\n\nChecks that the SBOM declares the software lifecycle phase it was\ngenerated in (before build, build, after build, etc). This\nimplements the _SBOM Generation Context_ element of the CISA 2026\nSBOM Minimum Elements.\n\nCycloneDX captures this in `metadata.lifecycles`, which protobom\nmaps to the document types. SPDX 2.x has no equivalent field, so\nSPDX documents are exempted from the check: the policy passes when\nthe SBOM is SPDX and requires at least one declared lifecycle\nphase when it is CycloneDX.\n\nThis policy uses the protobom transformer because the lifecycle\ndata is only reachable through the transformed predicate.",
+            "description": "Checks that the SBOM declares the software lifecycle phase it was\ngenerated in (before build, build, after build, etc). This\nimplements the _SBOM Generation Context_ element of the CISA 2026\nSBOM Minimum Elements.\n\nCycloneDX captures this in `metadata.lifecycles`, which protobom\nmaps to the document types. SPDX 2.x has no equivalent field, so\nSPDX documents are exempted from the check: the policy passes when\nthe SBOM is SPDX and requires at least one declared lifecycle\nphase when it is CycloneDX.\n\nThis policy uses the protobom transformer because the lifecycle\ndata is only reachable through the transformed predicate.",
             "assertMode": "AND",
-            "controls": [
-              {
-                "id": "GENERATION-CONTEXT",
-                "framework": "CISA-SBOM-2026",
-                "class": "SBOM-METADATA"
-              }
-            ],
             "enforce": "ON",
             "origin": {
               "name": "PROTOBOM-SBOM-GENERATION-CONTEXT",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-generation-context.hjson",
+              "uri": "$/protobom/protobom-sbom-generation-context.hjson",
               "digest": {
-                "sha256": "76bd24f4ab20ed24eaa2b08f54b52ef2d147b9412e0149818e66c6d47fe2b3e4",
-                "sha512": "fbf545c5641644c1c5f10e1ce05941ac0035f16dcc7e24d00bddf65ec148a2a952e33e5c2e0a88eb8fc57e2ed855266b3b660e0a3d128df5679be984d550664a"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-generation-context.hjson"
-            }
+                "sha256": "dd35da6af1fbbfaf9e2e59c6cda6a6672fb9d50ff1c0bc3aff328af00370ea70",
+                "sha512": "8d68fc0464d251983a809854f69effb9e3703016f51631e9dac5390ab517fbb493373bd6156a30079eb01fdb0396fc0be0c6f8bc20a10ba82481d75807e13756"
+              }
+            },
+            "name": "SBOM Generation Context"
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
@@ -328,7 +320,7 @@
     {
       "id": "sbom-timestamp",
       "meta": {
-        "description": "The SBOM records when it was produced or last updated",
+        "description": "The SBOM records **when its data was last updated**. The document defines the element as: *Record of the date and time of the most recent update to the SBOM data.*",
         "controls": [
           {
             "id": "TIMESTAMP",
@@ -341,35 +333,40 @@
         {
           "id": "PROTOBOM-TIMESTAMP",
           "meta": {
-            "description": "SBOM has a timestamp",
+            "description": "Checks that the SBOM records its **timestamp**: the date and time its data was assembled.\n\n**Fails** when the SBOM carries no timestamp.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "PROTOBOM-TIMESTAMP",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-timestamp.json",
+              "uri": "$/protobom/protobom-sbom-timestamp.hjson",
               "digest": {
-                "sha256": "85dacc3b8259431844d66ce0a6a62ec045a755f4a5dac2bd9f3342f926fba60d",
-                "sha512": "ed64edf300d75af61462f73a69aa6b4985801aa75839733b74906d8c4b05ef350bd8ee73554ff5f85294fc29afd09ba8aaf0b0593e6fae2232fddd6ad427ed49"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-timestamp.json"
-            }
+                "sha256": "4c4d06712caffce9503390eed6fc05481426a0d85c95ab12b96beff8f49921f6",
+                "sha512": "74596617968c28f98affc63622cf5feb8ad214dba6acc147409d6da5ad56aefdda9fd0c82eee6be7d15d935eb9dada3f614a63c439246fb85f4bb217ceb5d31d"
+              }
+            },
+            "name": "SBOM Timestamp"
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
           "tenets": [
             {
-              "code": "int(outputs.date) > 0",
+              "code": "outputs.date > 0",
               "outputs": {
                 "date": {
-                  "code": "size(sboms) > 0 ? sboms[0].get_metadata().date : null"
+                  "code": "size(sboms) > 0 ? int(sboms[0].get_metadata().date) : 0"
                 }
               },
+              "error": {
+                "message": "The SBOM does not record when it was created",
+                "guidance": "Record the date and time the SBOM was generated in its metadata: `creationInfo.created` in SPDX, or `metadata.timestamp` in CycloneDX."
+              },
               "assessment": {
-                "message": "SBOM contains a timestamp"
+                "message": "The SBOM records when it was created"
               }
             }
           ]
@@ -379,7 +376,7 @@
     {
       "id": "sbom-tool-name",
       "meta": {
-        "description": "The SBOM records the tool used to generate it",
+        "description": "The SBOM names the **tool** that generated it. The document defines the element as: *The name of the tool used by the SBOM author to generate or amend the SBOM.*",
         "controls": [
           {
             "id": "TOOL-NAME",
@@ -392,29 +389,23 @@
         {
           "id": "PROTOBOM-SBOM-TOOL-NAME",
           "meta": {
-            "description": "# SBOM Tool Name\n\nChecks that the SBOM records the name of the tool used to generate\nit. This implements the _SBOM Tool Name_ element of the CISA 2026\nSBOM Minimum Elements.\n\nThis policy uses the protobom transformer because the tool\nmetadata is only reachable through the transformed predicate.\n\nNote: protobom does not yet populate the tools collection when\nreading CycloneDX documents, so CycloneDX SBOMs currently fail\nthis check even when `metadata.tools` is set.",
+            "description": "Checks that the SBOM records the name of the tool used to generate\nit. This implements the _SBOM Tool Name_ element of the CISA 2026\nSBOM Minimum Elements.\n\nThis policy uses the protobom transformer because the tool\nmetadata is only reachable through the transformed predicate.\n\nNote: protobom does not yet populate the tools collection when\nreading CycloneDX documents, so CycloneDX SBOMs currently fail\nthis check even when `metadata.tools` is set.",
             "assertMode": "AND",
-            "controls": [
-              {
-                "id": "TOOL-NAME",
-                "framework": "CISA-SBOM-2026",
-                "class": "SBOM-METADATA"
-              }
-            ],
             "enforce": "ON",
             "origin": {
               "name": "PROTOBOM-SBOM-TOOL-NAME",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-tool-name.hjson",
+              "uri": "$/protobom/protobom-sbom-tool-name.hjson",
               "digest": {
-                "sha256": "cd128c93c1fcc8cb1f56b938311add7b1965b92e6909831dc3a2d919928795f8",
-                "sha512": "f3cb830fd6017855a4605df6ade4c792b9a0f901c30b6d9232704270b2d164ba092382d1435720eae71a25829a2cd0d4cd88ae454bb4e46c84f592592be7cd71"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-tool-name.hjson"
-            }
+                "sha256": "1c718560689f798d5f8bdb9cb50baa6942f2ff0d9bd3679fdaee148fac928c2a",
+                "sha512": "7e6002eff9c14a431d52060c016a3574632c1eba39d22877cbd95fb59328a3c374129b5eef19844bd5c3961732618bc02f78dae4931616a8c23cc1cef9ce4a66"
+              }
+            },
+            "name": "SBOM Tool Name"
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
@@ -452,7 +443,7 @@
     {
       "id": "sbom-tool-version",
       "meta": {
-        "description": "The SBOM records the version of the tool used to generate it",
+        "description": "The SBOM records the **version of the tool** that generated it. The document defines the element as: *Identifier for the version of the tool identified in the SBOM Tool Name element.*",
         "controls": [
           {
             "id": "TOOL-VERSION",
@@ -465,29 +456,23 @@
         {
           "id": "PROTOBOM-SBOM-TOOL-VERSION",
           "meta": {
-            "description": "# SBOM Tool Version\n\nChecks that the SBOM records the version of the tool used to\ngenerate it. This implements the _SBOM Tool Version_ element of\nthe CISA 2026 SBOM Minimum Elements.\n\nSPDX encodes the tool version in the creator string by convention\n(`Tool: name-version`) and protobom does not yet split it out, so\na tool entry also passes when its name embeds a version.\n\nThis policy uses the protobom transformer because the tool\nmetadata is only reachable through the transformed predicate.\n\nNote: protobom does not yet populate the tools collection when\nreading CycloneDX documents, so CycloneDX SBOMs currently fail\nthis check even when `metadata.tools` is set.",
+            "description": "Checks that the SBOM records the version of the tool used to\ngenerate it. This implements the _SBOM Tool Version_ element of\nthe CISA 2026 SBOM Minimum Elements.\n\nSPDX encodes the tool version in the creator string by convention\n(`Tool: name-version`) and protobom does not yet split it out, so\na tool entry also passes when its name embeds a version.\n\nThis policy uses the protobom transformer because the tool\nmetadata is only reachable through the transformed predicate.\n\nNote: protobom does not yet populate the tools collection when\nreading CycloneDX documents, so CycloneDX SBOMs currently fail\nthis check even when `metadata.tools` is set.",
             "assertMode": "AND",
-            "controls": [
-              {
-                "id": "TOOL-VERSION",
-                "framework": "CISA-SBOM-2026",
-                "class": "SBOM-METADATA"
-              }
-            ],
             "enforce": "ON",
             "origin": {
               "name": "PROTOBOM-SBOM-TOOL-VERSION",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-tool-version.hjson",
+              "uri": "$/protobom/protobom-sbom-tool-version.hjson",
               "digest": {
-                "sha256": "a5da8d88a57abe18de7dcb4945c851b9aba8190b17fc198649ea7a2242610559",
-                "sha512": "30eb2e435e08810e32895013670e9a7055fbd1875ddffb254bf362881e80e2bc9df3420fbbaaf098799af2ea0d2ea258e0921d78f456992513d6432dbd0eeaa3"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-tool-version.hjson"
-            }
+                "sha256": "98a2ed0f1990ec7f5bf16e6b48e89b0df3b9b45a550e46ddb0629991722f6a48",
+                "sha512": "89e717675a76610e12d1d21422d7ec7d059a0c03893e74032b53fb4b6581c680cb1ab51262900908c221e143cd42c184f7af2da8e6b8e40f3264fc156855f685"
+              }
+            },
+            "name": "SBOM Tool Version"
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
@@ -525,7 +510,7 @@
     {
       "id": "sbom-version",
       "meta": {
-        "description": "The SBOM document is versioned or uniquely identified",
+        "description": "The SBOM document is **versioned or uniquely identified**. The document defines the element as: *Identifier designated by the SBOM author to specify a change in the SBOM document from a previously identified version or to indicate that it is the first version.*",
         "controls": [
           {
             "id": "SBOM-VERSION",
@@ -538,47 +523,47 @@
         {
           "id": "PROTOBOM-SBOM-DOC-VERSION",
           "meta": {
-            "description": "# SBOM Version\n\nChecks that the SBOM document itself is versioned, either through\na version identifier or through a unique document identifier\n(serial number). This implements the _SBOM Version_ element of the\nCISA 2026 SBOM Minimum Elements, which admits both semantic\nversions and RFC 9562 style unique identifiers.\n\nCycloneDX captures this in the document `version` and\n`serialNumber` fields. SPDX conveys it through the unique document\nnamespace.\n\nNot to be confused with PROTOBOM-SBOM-VERSIONS, which checks the\nversions of the components listed in the SBOM.",
+            "description": "Checks that the SBOM document itself is versioned, either through\na version identifier or through a unique document identifier\n(serial number). This implements the _SBOM Version_ element of the\nCISA 2026 SBOM Minimum Elements, which admits both semantic\nversions and RFC 9562 style unique identifiers.\n\nCycloneDX captures this in the document `version` and\n`serialNumber` fields, which must be stated explicitly: a document\nthat omits `version` is version 1 by the CycloneDX default, but it\ndoes not identify its revision. SPDX 2 conveys it through the unique\ndocument namespace, SPDX 3 through the `spdxId` of the document's\n`SpdxDocument` element.\n\nNot to be confused with PROTOBOM-SBOM-VERSIONS, which checks the\nversions of the components listed in the SBOM.",
             "assertMode": "AND",
-            "controls": [
-              {
-                "id": "SBOM-VERSION",
-                "framework": "CISA-SBOM-2026",
-                "class": "SBOM-METADATA"
-              }
-            ],
             "enforce": "ON",
             "origin": {
               "name": "PROTOBOM-SBOM-DOC-VERSION",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-doc-version.hjson",
+              "uri": "$/protobom/protobom-sbom-doc-version.hjson",
               "digest": {
-                "sha256": "b0e69147456734275fb8edbd411fd271980c11e71c187aedb3394af220806930",
-                "sha512": "46d4ec98b21c6e2e3ab508864fe743ac0ccf6603d840c19b5a98d2f69c46b8e2fcfe37210728c2dc08b55ee386b84162a07abdd7b7767b131ac2e352af895798"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-doc-version.hjson"
-            }
+                "sha256": "df034162fc063f9ea830f26802edbd3fcf31ed75d9ffaa8a9644c86bbc801782",
+                "sha512": "c4bd627b75071485a6a60360d1b8c326e831e37b50aace4540ae028fe5db05b8fbcbf3a985fb622ac25633ffea1dc2c9d1cb52f312161492197270ed1955ce57"
+              }
+            },
+            "name": "SBOM Version"
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
           "tenets": [
             {
               "id": "doc-version",
-              "code": "(outputs.version != '' && outputs.version != '0') || outputs.identifier != ''",
+              "code": "outputs.version != '' || outputs.serial != '' || outputs.namespace != '' || outputs.spdxId != ''",
               "outputs": {
-                "identifier": {
-                  "code": "size(sboms) > 0 ? sboms[0].get_metadata().id : ''"
+                "namespace": {
+                  "code": "size(predicates) > 0 && has(predicates[0].data.documentNamespace) ? predicates[0].data.documentNamespace : ''"
+                },
+                "serial": {
+                  "code": "size(predicates) > 0 && has(predicates[0].data.serialNumber) ? predicates[0].data.serialNumber : ''"
+                },
+                "spdxId": {
+                  "code": "size(predicates) > 0 && '@graph' in predicates[0].data ? (predicates[0].data['@graph'].filter(e, has(e.type) && e.type == 'SpdxDocument' && has(e.spdxId) && e.spdxId != '').map(e, e.spdxId) + [''])[0] : ''"
                 },
                 "version": {
-                  "code": "size(sboms) > 0 ? sboms[0].get_metadata().version : ''"
+                  "code": "size(predicates) > 0 && has(predicates[0].data.version) ? string(predicates[0].data.version) : ''"
                 }
               },
               "error": {
                 "message": "The SBOM document has no version or unique identifier",
-                "guidance": "Set the CycloneDX version/serialNumber or the SPDX document namespace to identify this revision of the SBOM"
+                "guidance": "Set the CycloneDX version/serialNumber, the SPDX 2 document namespace or the SPDX 3 SpdxDocument spdxId to identify this revision of the SBOM"
               },
               "assessment": {
                 "message": "SBOM document is versioned"
@@ -591,7 +576,7 @@
     {
       "id": "component-producer",
       "meta": {
-        "description": "Top level components identify the entity that created them",
+        "description": "The target component and every component the SBOM lists name their **producer**. The document defines the element as: *The name of an entity that creates, defines, and identifies components.*",
         "controls": [
           {
             "id": "PRODUCER",
@@ -604,47 +589,50 @@
         {
           "id": "PROTOBOM-SBOM-PRODUCERS",
           "meta": {
-            "description": "# Component Producer\n\nChecks that the top level components of the SBOM identify the\nentity that created them. This implements the _Component Producer_\nelement of the CISA 2026 SBOM Minimum Elements, which replaces the\n2021 _Supplier Name_ element.\n\nThe check looks at each root component's originators and falls\nback to its suppliers, as most SBOM generators record the\nproducing entity in the supplier field.\n\nNote: protobom does not yet populate supplier data when reading\nCycloneDX documents, so CycloneDX SBOMs currently fail this check\neven when the component supplier is set.",
+            "description": "Checks that the SBOM names the **producer** of the software it describes and of its dependencies: the entity that created or developed the component.\n\n**Fails** when any of them names no producer, or when the SBOM describes no software. The components at fault are listed in the `missing` output.\n\nThe producer is read from the component's **originators** and, where it names none, from its **suppliers**: most SBOM generators record the producing entity as the supplier. To ask for a creator apart from the supplier, see `PROTOBOM-ORIGINATORS`.\n\n**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
             "assertMode": "AND",
-            "controls": [
-              {
-                "id": "PRODUCER",
-                "framework": "CISA-SBOM-2026",
-                "class": "COMPONENT-DATA"
-              }
-            ],
             "enforce": "ON",
             "origin": {
               "name": "PROTOBOM-SBOM-PRODUCERS",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-producers.hjson",
+              "uri": "$/protobom/protobom-sbom-producers.hjson",
               "digest": {
-                "sha256": "dc023e7df1f74a60e756ef47c133f78575e9e732fffc8e107973ae8366561bb5",
-                "sha512": "f45e78497bbf4a91f41b49dd2d7a715f5d9d0545d7186bd57b54570be5768dfaf485588ac7b0c8f0f533503394f605ce11fad6cef0c250adcf739c55fd1fe380"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-producers.hjson"
+                "sha256": "669ded74872427335b7b77f9800a780205c50fed49564add2555cf8f33696bc3",
+                "sha512": "ad18b006129c62b38ab9eec4955ab74833effcf0ba8074475a2d2f586c2be325cba09979a737d18e0d2fa205f9ff7446efd02c0abe64d5b0661e31ef1874300e"
+              }
+            },
+            "name": "Component Producers"
+          },
+          "context": {
+            "depth": {
+              "value": -1
+            },
+            "includeFiles": {
+              "type": "bool",
+              "default": false,
+              "description": "Whether components that are files are checked too. By default only packages are."
             }
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
           "tenets": [
             {
-              "id": "producers",
-              "code": "size(outputs.producers) > 0 && outputs.producers.all(p, size(p) > 0 && p.all(e, e.name != ''))",
+              "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
               "outputs": {
-                "producers": {
-                  "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, size(n.originators) > 0 ? n.originators : n.suppliers) : []"
+                "missing": {
+                  "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(size(n.originators) > 0 || size(n.suppliers) > 0)).map(n, n.name != \"\" ? n.name : n.id)) : []"
                 }
               },
               "error": {
-                "message": "One or more top level components do not identify the entity that produced them",
-                "guidance": "Set the originator (SPDX) or supplier of each top level component, or explicitly mark it as of unknown provenance"
+                "message": "Components of the SBOM name no producer",
+                "guidance": "Record who produced each component listed in the `missing` output: the originator or the supplier of an SPDX package, the manufacturer or the supplier of a CycloneDX component."
               },
               "assessment": {
-                "message": "All top level components identify their producer"
+                "message": "The components checked name their producer"
               }
             }
           ]
@@ -654,7 +642,7 @@
     {
       "id": "component-dependency-relationship",
       "meta": {
-        "description": "The SBOM captures the dependency relationships of its components",
+        "description": "The SBOM records the **dependency relationships** of the target component. The document defines the element as: *The relationship between two components, where one component is necessary for the operation of the other.*",
         "controls": [
           {
             "id": "DEPENDENCY-RELATIONSHIP",
@@ -665,37 +653,42 @@
       },
       "policies": [
         {
-          "id": "PROTOBOM-RELATONSHIPS",
+          "id": "PROTOBOM-RELATIONSHIPS",
           "meta": {
-            "description": "Dependency relationships",
+            "description": "Checks that the SBOM records **what the software it describes includes**: every top-level component has at least one relationship to another component.\n\n**Fails** when a top-level component has none, or when the SBOM describes no software.\n\nAn SBOM cannot say through protobom that a component has no dependencies, so software that truly has none fails this check.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
             "assertMode": "AND",
-            "enforce": "OFF",
+            "enforce": "ON",
             "origin": {
-              "name": "PROTOBOM-RELATONSHIPS",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-relationships.json",
+              "name": "PROTOBOM-RELATIONSHIPS",
+              "uri": "$/protobom/protobom-sbom-relationships.hjson",
               "digest": {
-                "sha256": "5f1f779fa6b2d65af66434f7fdab4baf1211cfa4cdf313c2416c42580e2ae829",
-                "sha512": "a2d4b62bcc97643392f60b849071878d8b75be814d28d15d929f3ccc746a62a9484154ce97b1259ab0d31ebe47597320d687e3f5da20491a4e7c0604b19d54be"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-relationships.json"
-            }
+                "sha256": "4fa8521dc197247540c016a748135567ab0b7982e7697c17a590e7cae9454955",
+                "sha512": "02399329bfab5b3f7806fe46a258e49fdd14e4b0ddfe1cda1aa616e891adebb89d1de3e4ab992ba3dbeaf5f5c3479a50b1323597eee888c8609d7045adcab47c"
+              }
+            },
+            "name": "Dependency Relationships"
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
           "tenets": [
             {
-              "code": "outputs.descendants.all(nl, size(nl.get_edges()) > 0)",
+              "code": "size(outputs.edges) > 0 && outputs.edges.all(e, e > 0)",
               "outputs": {
-                "descendants": {
-                  "code": "sboms[0].get_node_list().get_root_nodes().map(n, sboms[0].get_node_list().get_node_descendants(n.id, 1))"
+                "edges": {
+                  "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, size(sboms[0].get_node_list().get_node_descendants(r.id, 1).get_edges())) : []"
                 }
               },
+              "error": {
+                "message": "The software described records no dependency relationships",
+                "guidance": "List the direct dependencies of the software and relate them to it: a `DEPENDS_ON` or `CONTAINS` relationship in SPDX, or an entry of the `dependencies` graph in CycloneDX."
+              },
               "assessment": {
-                "message": "All top level components have depedency relationships"
+                "message": "The software described records its dependency relationships"
               }
             }
           ]
@@ -705,7 +698,7 @@
     {
       "id": "component-hash-value",
       "meta": {
-        "description": "Top level components carry cryptographic hashes",
+        "description": "The target component and every component the SBOM lists carry a **hash** of their artifact. The document defines the element as: *The output generated from applying a cryptographic hash algorithm to an executable component artifact.* The hash may be the component's own, one of a reference to its artifact or one of its distribution artifact.",
         "controls": [
           {
             "id": "HASH-VALUE",
@@ -716,49 +709,74 @@
       },
       "policies": [
         {
-          "id": "PROTOBOM-SBOM-HASHES",
+          "id": "PROTOBOM-ARTIFACT-HASHES",
           "meta": {
-            "description": "# Component Hash Value\n\nChecks that the top level components of the SBOM carry at least\none cryptographic hash of the component artifact. This implements\nthe _Component Hash Value_ element of the CISA 2026 SBOM Minimum\nElements.",
-            "assertMode": "AND",
-            "controls": [
-              {
-                "id": "HASH-VALUE",
-                "framework": "CISA-SBOM-2026",
-                "class": "COMPONENT-DATA"
-              }
-            ],
+            "description": "Checks that the SBOM records a **hash of the deployable form** of the software it describes and of its dependencies: a checksum of the file a component is delivered as, by which the file can be checked against the SBOM.\n\n**Fails** when any of them records no such hash, or when the SBOM describes no software. The components at fault are listed in the `missing` output of each tenet.\n\nThe context value `algorithm` names the hash algorithm that has to be there, as protobom names it (`SHA256`, `SHA512`). Left empty, the default, any hash will do. BSI TR-03183 asks for `SHA512`.\n\n**Two shapes are accepted**, as the formats differ in where they keep what is known about the file a component is delivered as. In CycloneDX it is recorded on the component itself. In SPDX 3 the file is an element of its own, tied to the package as its *distribution artifact* (`hasDistributionArtifact`). The policy passes when every component checked is in order one way or the other. On a CycloneDX component the hash is one of the component's own or one of an external reference of it, where the BSI guideline puts it (the `distribution` reference). In SPDX 3 it is a hash of the distribution artifact.\n\n**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom). Reading the hashes of a reference needs AMPEL v1.5.1 or newer.",
+            "assertMode": "OR",
             "enforce": "ON",
             "origin": {
-              "name": "PROTOBOM-SBOM-HASHES",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-hashes.hjson",
+              "name": "PROTOBOM-ARTIFACT-HASHES",
+              "uri": "$/protobom/protobom-sbom-artifact-hashes.hjson",
               "digest": {
-                "sha256": "fca3d57f9d79d382c48ea12d71293fe278dc75d113d8674ea1c638c0813d84d2",
-                "sha512": "2f3f86dc0c103ec85b5ddaf71008d11b3a6969913b5f194fa85ec77bdb45a3cd80c5cd11a6f99882afaab2f7a2b5383861dc8cbb091d69b0f05756296af1a5b0"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-hashes.hjson"
+                "sha256": "c76d48b9e3afa7ff1ed11b6b5ba6545582f2657a4b544a9f1772709dc9133371",
+                "sha512": "f87da55e0f4cd9ce7815df867e60421ba4c6f2bb79491f33ce4a35651fc26a4649927cb32abdb71f972f4d8ad7f4e704e8c828a415411c60324d275d75de7e68"
+              }
+            },
+            "name": "Deployable Component Hashes"
+          },
+          "context": {
+            "algorithm": {
+              "type": "string",
+              "default": "",
+              "description": "The hash algorithm a component has to carry a hash of, as protobom names it: SHA256, SHA512. Empty accepts any."
+            },
+            "depth": {
+              "value": -1
+            },
+            "includeFiles": {
+              "type": "bool",
+              "default": false,
+              "description": "Whether components that are files are checked too. By default only packages are."
             }
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
           "tenets": [
             {
-              "id": "hashes",
-              "code": "size(outputs.hashes) > 0 && outputs.hashes.all(h, size(h) > 0 && h.all(alg, h[alg] != ''))",
+              "id": "component",
+              "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
               "outputs": {
-                "hashes": {
-                  "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.hashes) : []"
+                "missing": {
+                  "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !((context.algorithm == \"\" ? size(n.hashes) > 0 : context.algorithm in n.hashes) || n.external_references.exists(e, (context.algorithm == \"\" ? size(e.hashes) > 0 : context.algorithm in e.hashes)))).map(n, n.name != \"\" ? n.name : n.id)) : []"
                 }
               },
               "error": {
-                "message": "One or more top level components have no cryptographic hash of the component artifact",
-                "guidance": "Add checksums (SPDX) or hashes (CycloneDX) to each top level component, or explicitly mark the hash as unknown"
+                "message": "Components of the SBOM record no hash of their deployable form, or none of the algorithm asked for",
+                "guidance": "In CycloneDX, give each component listed in the `missing` output the hash of the file it is delivered as: in the `hashes` of its `distribution` external reference, or in its own."
               },
               "assessment": {
-                "message": "All top level components have hash values"
+                "message": "The components checked record a hash of their deployable form"
+              }
+            },
+            {
+              "id": "artifact",
+              "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+              "outputs": {
+                "missing": {
+                  "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(sboms[0].get_node_list().get_edges().filter(e, e.from == n.id && e.type == protobom.protobom.Edge.Type.distributionArtifact).map(e, e.to.map(id, sboms[0].get_node_list().get_node_by_id(id))).exists(l, l.exists(f, (context.algorithm == \"\" ? size(dyn(f).hashes) > 0 : context.algorithm in dyn(f).hashes))))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                }
+              },
+              "error": {
+                "message": "Components of the SBOM have no distribution artifact with a hash, or none of the algorithm asked for",
+                "guidance": "In SPDX 3, tie each package listed in the `missing` output to the file it is delivered as by a `hasDistributionArtifact` relationship, and give that file a hash in `verifiedUsing`."
+              },
+              "assessment": {
+                "message": "The components checked have a distribution artifact with a hash"
               }
             }
           ]
@@ -768,7 +786,7 @@
     {
       "id": "component-hash-algorithm",
       "meta": {
-        "description": "Component hashes identify the algorithm that produced them",
+        "description": "The hashes of the target component and every component the SBOM lists name the **algorithm** that produced them. The document defines the element as: *The cryptographic algorithm used to compute the Component Hash Value of the software component.*",
         "controls": [
           {
             "id": "HASH-ALGORITHM",
@@ -781,47 +799,67 @@
         {
           "id": "PROTOBOM-SBOM-HASH-ALGORITHMS",
           "meta": {
-            "description": "# Component Hash Algorithm\n\nChecks that the hashes of the SBOM's top level components identify\nthe cryptographic algorithm that produced them. This implements\nthe _Component Hash Algorithm_ element of the CISA 2026 SBOM\nMinimum Elements.\n\nProtobom normalizes hash algorithm names when ingesting the SBOM,\nso the check requires every hash entry to be keyed by a recognized\nalgorithm.",
-            "assertMode": "AND",
-            "controls": [
-              {
-                "id": "HASH-ALGORITHM",
-                "framework": "CISA-SBOM-2026",
-                "class": "COMPONENT-DATA"
-              }
-            ],
+            "description": "Checks that the hashes of the software the SBOM describes and of its dependencies say **which algorithm** produced them, so they can be computed again.\n\n**Fails** when any of them carries no hash, or one of an algorithm that is not recognized, or when the SBOM describes no software. The components at fault are listed in the `missing` output.\n\nprotobom normalizes the names of the algorithms when it reads the SBOM: a hash of an algorithm it does not know is read as `UNKNOWN`.\n\n**Two shapes are accepted**, as the formats differ in where they keep the hash of the file a component is delivered as. The hashes are the component's own or, where it has none, those of its external references, as CycloneDX may record them. Or, in SPDX 3, they are those of the package's *distribution artifact*. The policy passes when every component checked is in order one way or the other. Reading the hashes of a reference or of an artifact needs AMPEL v1.5.1 or newer.\n\n**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
+            "assertMode": "OR",
             "enforce": "ON",
             "origin": {
               "name": "PROTOBOM-SBOM-HASH-ALGORITHMS",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-hash-algorithms.hjson",
+              "uri": "$/protobom/protobom-sbom-hash-algorithms.hjson",
               "digest": {
-                "sha256": "096467b7901a3e227813e7786eff292bdfff62641f9b4380ef467bbeb25efcd1",
-                "sha512": "b9e41cde171f564f4bb18c5477a3c551f594ccd0bf74fc1dc241b868ccdd23b79aca32787919e79308062b344ae289fe9b2c5ac528d77a3dc4cbf10e137fda0f"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-hash-algorithms.hjson"
+                "sha256": "53fff2cb51bd1b93cf3a6ba06070650bab17ead72f3aace62bb634828d212e54",
+                "sha512": "ad1897eed6b5b6d407351cd3c74918b2a0fc691a48ea9994e803b4e60f798ff45f0ed649dac236512a6b5ca977eb585ee29f667d7feda45cfbf97f27e5e09922"
+              }
+            },
+            "name": "Component Hash Algorithms"
+          },
+          "context": {
+            "depth": {
+              "value": -1
+            },
+            "includeFiles": {
+              "type": "bool",
+              "default": false,
+              "description": "Whether components that are files are checked too. By default only packages are."
             }
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
           "tenets": [
             {
-              "id": "hash-algorithms",
-              "code": "size(outputs.hashes) > 0 && outputs.hashes.all(h, size(h) > 0 && h.all(alg, alg != 'UNKNOWN'))",
+              "id": "component",
+              "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
               "outputs": {
-                "hashes": {
-                  "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.hashes) : []"
+                "missing": {
+                  "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(size(n.hashes) > 0 ? n.hashes.all(alg, alg != \"UNKNOWN\") : (n.external_references.exists(e, size(e.hashes) > 0) && n.external_references.all(e, e.hashes.all(alg, alg != \"UNKNOWN\"))))).map(n, n.name != \"\" ? n.name : n.id)) : []"
                 }
               },
               "error": {
-                "message": "One or more top level components have no hash keyed by a recognized cryptographic algorithm",
-                "guidance": "Identify the hash algorithm of each component checksum using standard algorithm names (for example SHA256)"
+                "message": "Components of the SBOM carry no hash of a recognized algorithm",
+                "guidance": "Name the algorithm of each hash of the components listed in the `missing` output by its standard name: `SHA256`."
               },
               "assessment": {
-                "message": "All top level component hashes identify their algorithm"
+                "message": "The hashes of the components checked name their algorithm"
+              }
+            },
+            {
+              "id": "artifact",
+              "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+              "outputs": {
+                "missing": {
+                  "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(sboms[0].get_node_list().get_edges().filter(e, e.from == n.id && e.type == protobom.protobom.Edge.Type.distributionArtifact).map(e, e.to.map(id, sboms[0].get_node_list().get_node_by_id(id))).exists(l, l.exists(f, size(dyn(f).hashes) > 0)) && sboms[0].get_node_list().get_edges().filter(e, e.from == n.id && e.type == protobom.protobom.Edge.Type.distributionArtifact).map(e, e.to.map(id, sboms[0].get_node_list().get_node_by_id(id))).all(l, l.all(f, dyn(f).hashes.all(alg, alg != \"UNKNOWN\"))))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                }
+              },
+              "error": {
+                "message": "Components of the SBOM have no distribution artifact with a hash of a recognized algorithm",
+                "guidance": "In SPDX 3, tie each package listed in the `missing` output to the file it is delivered as by a `hasDistributionArtifact` relationship, and give that file a hash in `verifiedUsing` with its `algorithm`."
+              },
+              "assessment": {
+                "message": "The hashes of the distribution artifacts of the components checked name their algorithm"
               }
             }
           ]
@@ -831,7 +869,7 @@
     {
       "id": "component-identifiers",
       "meta": {
-        "description": "Top level components carry machine-processable software identifiers",
+        "description": "The target component carries a **software identifier**, such as a package URL or a CPE, and so does at least one of its dependencies. The document defines the element as: *Identifiers used to identify a component or serve as a look-up key for relevant databases*, and asks for *at least one software identifier associated with the target component*.",
         "controls": [
           {
             "id": "IDENTIFIERS",
@@ -844,35 +882,94 @@
         {
           "id": "PROTOBOM-IDENTIFIERS",
           "meta": {
-            "description": "Software identifiers",
+            "description": "Checks that the software the SBOM describes carries at least one **software identifier**, such as a package URL (purl) or a CPE.\n\nSoftware does not always have one, so the policy is **advisory**: when a top-level component has none, or the SBOM describes no software, it fails softly. A set that requires the identifier turns enforcement on.\n\nThe identifiers of its dependencies are checked by `PROTOBOM-DEPENDENCY-IDENTIFIERS`.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "PROTOBOM-IDENTIFIERS",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-identifiers.json",
+              "uri": "$/protobom/protobom-sbom-identifiers.hjson",
               "digest": {
-                "sha256": "031a6a63fe82d9212525291e4d1d0e93fb6c0c3a0c57d5169d76b80a832a6920",
-                "sha512": "0eca1a84120ffac9d56827c1630b40c9dda8f3f0ea6db373951b446b758a138dde5e18e6877a515a10aa9c82dac0dba85f1705136c6f691d82c39e6d3946a9aa"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-identifiers.json"
-            }
+                "sha256": "8f5ba6400aff217c66b68f0319e07582758731fc16d473616532ff7ea768c72c",
+                "sha512": "cdb7cc7ac3658ff3ee0745a4feb9451f2eff438a9d677ad450c107b012eefb39de40e31c153d1cf74039c29b1e3b9928a0343f3470bd381ac7ae05fbc531330b"
+              }
+            },
+            "name": "Component Identifiers"
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
           "tenets": [
             {
-              "code": "outputs.identifiers.all(s, size(s) > 0)",
+              "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
               "outputs": {
-                "identifiers": {
-                  "code": "sboms[0].get_node_list().get_root_nodes().map(n, n.identifiers)"
+                "missing": {
+                  "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].get_node_list().get_node_descendants(r.id, 0).get_nodes().filter(n, n.type == \"PACKAGE\" && size(n.identifiers) == 0).map(n, n.name != \"\" ? n.name : n.id)) : []"
                 }
               },
+              "error": {
+                "message": "The software described carries no software identifier",
+                "guidance": "Give the software the SBOM describes an identifier others can look it up by, such as a package URL (purl) or a CPE: an external reference (`externalRefs`) of an SPDX package, or the `purl` or `cpe` of a CycloneDX component."
+              },
               "assessment": {
-                "message": "Top level components have software identifiers"
+                "message": "The software described carries a software identifier"
+              }
+            }
+          ]
+        },
+        {
+          "id": "PROTOBOM-DEPENDENCY-IDENTIFIERS",
+          "meta": {
+            "description": "Checks that the dependencies of the software the SBOM describes carry **software identifiers**, such as package URLs (purl) or CPEs.\n\nAn identifier may not exist for every component, so not all of them need one: at least one identified dependency is taken as the sign that whoever made the SBOM looked up what could be looked up.\n\n**Fails** when the software has dependencies within the depth checked and none of them carries an identifier, or when the SBOM describes no software. Software with no dependencies passes. The dependencies with no identifier are listed in the `missing` output.\n\n**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks nothing and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.\n\nThe identifiers of the software itself are checked by `PROTOBOM-IDENTIFIERS`.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "PROTOBOM-DEPENDENCY-IDENTIFIERS",
+              "uri": "$/protobom/protobom-sbom-dependency-identifiers.hjson",
+              "digest": {
+                "sha256": "6939cea95f17845c5b2b86970e07c105ac7a0fadafa06ac6ac7c9c6c7ada29c9",
+                "sha512": "b5fabfd52181054a5d78408e5a6f61d89fbfccf546b6678f7a3b40b0112c4a5f46e76f573df63891f6111b6447cb9104bdb4d87a50dd8c441714a6691ce70583"
+              }
+            },
+            "name": "Dependency Identifiers"
+          },
+          "context": {
+            "depth": {
+              "value": -1
+            },
+            "includeFiles": {
+              "type": "bool",
+              "default": false,
+              "description": "Whether components that are files are checked too. By default only packages are."
+            }
+          },
+          "predicates": {
+            "types": [
+              "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
+              "https://cyclonedx.org/bom"
+            ]
+          },
+          "tenets": [
+            {
+              "code": "size(outputs.counts) > 0 && outputs.counts.all(c, c[0] == 0 || c[1] > 0)",
+              "outputs": {
+                "counts": {
+                  "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, [size((int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.id != r.id)), size((int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.id != r.id).filter(n, size(n.identifiers) > 0))]) : []"
+                },
+                "missing": {
+                  "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.id != r.id).filter(n, size(n.identifiers) == 0).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                }
+              },
+              "error": {
+                "message": "None of the direct dependencies of the software described carries a software identifier",
+                "guidance": "Record the identifiers of the dependencies that have one, such as a package URL (purl) or a CPE: an external reference (`externalRefs`) of an SPDX package, or the `purl` or `cpe` of a CycloneDX component. Most SBOM generators add them when they know the package ecosystem."
+              },
+              "assessment": {
+                "message": "Direct dependencies of the software described carry software identifiers"
               }
             }
           ]
@@ -882,7 +979,7 @@
     {
       "id": "component-license",
       "meta": {
-        "description": "Top level components carry license information",
+        "description": "The target component and every component the SBOM lists carry **license information**. The document defines the element as: *The identifier(s) for the license(s) under which the software component is available.* A statement that the license is not known counts, as the document asks for it.",
         "controls": [
           {
             "id": "LICENSE",
@@ -895,47 +992,50 @@
         {
           "id": "PROTOBOM-SBOM-LICENSES",
           "meta": {
-            "description": "# Component License\n\nChecks that the top level components of the SBOM carry license\ninformation. This implements the _Component License_ element of\nthe CISA 2026 SBOM Minimum Elements.\n\nThe check accepts declared license lists or a concluded license on\neach root component. Explicit unknown markers (such as SPDX\nNOASSERTION) satisfy the element, as CISA requires unknown license\ninformation to be explicitly indicated rather than omitted.\n\nThis policy only checks for the presence of license data. To\nenforce that licenses are OSI/FSF approved, pair it with\nsbom-licenses-are-foss.",
+            "description": "Checks that the SBOM carries **license information** for the software it describes and for its dependencies.\n\n**Fails** when any of them carries none, or when the SBOM describes no software. The components at fault are listed in the `missing` output.\n\nEither the declared licenses or the concluded license will do. A statement that the license is not known (the `NOASSERTION` of SPDX) **counts as license information**: guidelines such as the CISA minimum elements ask that what is unknown be said so and not left out. To ask for a licence that is known, see `PROTOBOM-CONCLUDED-LICENSES` and `PROTOBOM-DECLARED-LICENSES`.\n\nThis policy only checks that license data is there. To check that the licenses are OSI or FSF approved, pair it with `sbom-licenses-are-foss`.\n\n**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
             "assertMode": "AND",
-            "controls": [
-              {
-                "id": "LICENSE",
-                "framework": "CISA-SBOM-2026",
-                "class": "COMPONENT-DATA"
-              }
-            ],
             "enforce": "ON",
             "origin": {
               "name": "PROTOBOM-SBOM-LICENSES",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-licenses.hjson",
+              "uri": "$/protobom/protobom-sbom-licenses.hjson",
               "digest": {
-                "sha256": "38eec26cee6bd5d64ca624cf29d72c5d50fdedc4730d6baf1f99b80d46c3c984",
-                "sha512": "c2712e8f778e4943a096f277cb729395aca72059588e4fb84d254740193b8d06df69c33b435a24ec8a7c68c122cb5042940b2ea5b8337c12bd1bca705bd3b374"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-licenses.hjson"
+                "sha256": "04604e72b17b9816f1af6402fb6d28e4fa8b7313f8a140e9d5285e8617d5d9ac",
+                "sha512": "d24900773812f8e950145da30e65e3a276bdd91a9f02ef6c8fcb8553cd106abff0503ea89938ff1a25eb7c6d1ba72dd6417f6372fc83833bf1be7afd691795d8"
+              }
+            },
+            "name": "Component Licenses"
+          },
+          "context": {
+            "depth": {
+              "value": -1
+            },
+            "includeFiles": {
+              "type": "bool",
+              "default": false,
+              "description": "Whether components that are files are checked too. By default only packages are."
             }
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
           "tenets": [
             {
-              "id": "licenses",
-              "code": "size(outputs.licenses) > 0 && outputs.licenses.all(l, size(l) > 0 && l.all(x, x != ''))",
+              "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
               "outputs": {
-                "licenses": {
-                  "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, size(n.licenses) > 0 ? n.licenses : [n.license_concluded]) : []"
+                "missing": {
+                  "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(size(n.licenses) > 0 ? n.licenses.all(x, x != \"\") : n.license_concluded != \"\")).map(n, n.name != \"\" ? n.name : n.id)) : []"
                 }
               },
               "error": {
-                "message": "One or more top level components carry no license information",
-                "guidance": "Add license identifiers to each top level component or explicitly mark the license as unknown"
+                "message": "Components of the SBOM carry no license information",
+                "guidance": "Give each component listed in the `missing` output its license as an SPDX identifier or expression, or state that it is not known."
               },
               "assessment": {
-                "message": "All top level components carry license information"
+                "message": "The components checked carry license information"
               }
             }
           ]
@@ -945,7 +1045,7 @@
     {
       "id": "component-name",
       "meta": {
-        "description": "Top level components are named",
+        "description": "The target component and every component the SBOM lists have a **name**. The document defines the element as: *The name assigned by the component producer to a software component.*",
         "controls": [
           {
             "id": "NAME",
@@ -958,35 +1058,50 @@
         {
           "id": "PROTOBOM-NAME",
           "meta": {
-            "description": "Top level component names",
+            "description": "Checks that the SBOM **names** the software it describes and its dependencies.\n\n**Fails** when any of them has no name, or when the SBOM describes no software. The components at fault are listed in the `missing` output.\n\n**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "PROTOBOM-NAME",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-names.json",
+              "uri": "$/protobom/protobom-sbom-names.hjson",
               "digest": {
-                "sha256": "d17a9e7c23e5ca39ff8b54e2b74e31debc0e7383ce999ff473c320d5d8ac3651",
-                "sha512": "4d14cec1ae03db2422c81faec5c80f551a761a31462e4a0184b35474b3e6e7aab43834654ee07b785e5814e4ed269afd0889276094c741acfdec2f9635da149c"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-names.json"
+                "sha256": "66a588e7f7ba5f429e68e6eec794546632a48fa3e9e1dd4f7cb4504414c0ff46",
+                "sha512": "09d5409d42ddbbc02dee5fe66ce1d6b6ca23d1af7ea048b131910cebcac06836da3afcd26b16f4de603745538b19660a4dc5db8717dcf053296e543a20ea6131"
+              }
+            },
+            "name": "Component Names"
+          },
+          "context": {
+            "depth": {
+              "value": -1
+            },
+            "includeFiles": {
+              "type": "bool",
+              "default": false,
+              "description": "Whether components that are files are checked too. By default only packages are."
             }
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
           "tenets": [
             {
-              "code": "outputs.names.all(s, s != \"\")",
+              "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
               "outputs": {
-                "names": {
-                  "code": "sboms[0].get_node_list().get_root_nodes().map(s, s.name)"
+                "missing": {
+                  "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.name == \"\").map(n, n.name != \"\" ? n.name : n.id)) : []"
                 }
               },
+              "error": {
+                "message": "Components of the SBOM have no name",
+                "guidance": "Record the name its supplier gives each component listed in the `missing` output."
+              },
               "assessment": {
-                "message": "Top level components have their name set"
+                "message": "The software described and its direct dependencies have a name"
               }
             }
           ]
@@ -996,7 +1111,7 @@
     {
       "id": "component-version",
       "meta": {
-        "description": "Top level components are versioned",
+        "description": "The target component and every component the SBOM lists state their **version**. The document defines the element as: *Identifier used by the component producer to specify a change in a software component from a previously identified version or to indicate that it is the first version.*",
         "controls": [
           {
             "id": "VERSION",
@@ -1009,35 +1124,50 @@
         {
           "id": "PROTOBOM-SBOM-VERSIONS",
           "meta": {
-            "description": "Top level elements of the SBOM have version information set",
+            "description": "Checks that the SBOM records the **version** of the software it describes and of its dependencies: the identifier its supplier uses to tell one delivery of the software from another.\n\n**Fails** when any of them has no version, or when the SBOM describes no software. The components at fault are listed in the `missing` output.\n\n**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "PROTOBOM-SBOM-VERSIONS",
-              "uri": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-versions.json",
+              "uri": "$/protobom/protobom-sbom-versions.hjson",
               "digest": {
-                "sha256": "768f54ba94b6df7a740ab2810ee214aff6d1e32f3a1c9a2db56e1bede99016e5",
-                "sha512": "910ec0342fd6aa498b4b3684de94762e1ef03ea18ddd35ae602d55badb3141aeb9be51b16938051dc0e94325de2772229a0f2f2a786cfed5f6fb6bd726d9b67a"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-versions.json"
+                "sha256": "af79f6b82bf87f0848c94287ba5cefc06f82fc105ffe33209faac62a50659ef2",
+                "sha512": "00b9efe3f187899fea031d18b43064ff0249e9ce61096d0c94e54b6038a04c0fb01d3ba298a34a4fd4d0b95e3d5f576c49cb22c3e526303a2aa5519a07bca2cc"
+              }
+            },
+            "name": "Component Versions"
+          },
+          "context": {
+            "depth": {
+              "value": -1
+            },
+            "includeFiles": {
+              "type": "bool",
+              "default": false,
+              "description": "Whether components that are files are checked too. By default only packages are."
             }
           },
           "predicates": {
             "types": [
               "https://spdx.dev/Document",
+              "https://spdx.dev/Document/v3",
               "https://cyclonedx.org/bom"
             ]
           },
           "tenets": [
             {
-              "code": "outputs.versions.all(s, s != \"\")",
+              "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
               "outputs": {
-                "versions": {
-                  "code": "sboms[0].get_node_list().get_root_nodes().map(s, s.version)"
+                "missing": {
+                  "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.version == \"\").map(n, n.name != \"\" ? n.name : n.id)) : []"
                 }
               },
+              "error": {
+                "message": "Components of the SBOM have no version",
+                "guidance": "Record the version of each component listed in the `missing` output, as its supplier states it: `versionInfo` of an SPDX package, or the `version` of a CycloneDX component."
+              },
               "assessment": {
-                "message": "All top level components have versions"
+                "message": "The software described and its direct dependencies have a version"
               }
             }
           ]

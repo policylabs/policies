@@ -1,316 +1,345 @@
 {
-    id: CISA-SBOM-2026
-
+    id: "CISA-SBOM-2026"
     meta: {
         name: "CISA 2026 SBOM Minimum Elements"
         description:
             '''
-            Checks an SBOM's conformance to the data field elements of the
-            2026 Minimum Elements for a Software Bill of Materials (SBOM),
-            published by CISA and partner agencies on July 29, 2026. The
-            document updates and replaces the 2021 NTIA SBOM Minimum
-            Elements.
+            Checks that a Software Bill of Materials carries the **data fields** of the [2026 Minimum Elements for a Software Bill of Materials (SBOM)](https://www.cisa.gov/sites/default/files/2026-07/2026_cisa_sbom_minimum_elements_508c.pdf), published by CISA and its partner agencies on July 29, 2026. The document updates and replaces the minimum elements NTIA published in 2021.
 
-            The group defines one block per minimum element, covering the
-            nine SBOM Metadata elements and the eight Component Data
-            elements. Each block can host one or more policies verifying its
-            element; all blocks must pass for the SBOM to conform.
+            The group has **one block per element**: the nine *SBOM Metadata* elements, about the document itself, and the eight *Component Data* elements, about the target component and its subcomponents. Every block has to pass for the SBOM to conform; the *SBOM Author Signature* is advisory.
 
-            The Practices and Processes elements of the document describe
-            organizational behavior and are not verifiable against a single
-            SBOM document, so they are not part of this group.
+            The component fields are checked on **every component** the SBOM lists: the document's *Coverage* element sets no minimum depth and asks for all the components that make up the software.
 
-            All blocks reference the standalone policies under protobom/,
-            pinned at commit 3c00b05.
+            The document's *Practices and Processes* elements are about how SBOMs are produced and shared and cannot be checked against one document, so they are not part of this group. That information which is missing is said to be unknown, which the document also asks, is only honoured for licenses.
+
+            Each block references the framework-agnostic policies under `protobom/` that do the check and lays the control it answers over them.
+
+            For the minimum elements of 2021 see the `NIST-SBOM-ME` set.
             '''
-        version: 1
+        // The policies read people, references and fields that the protobom
+        // plugin exposes since v1, and the group references its policies
+        // from its own repository: an engine that has protobom v1 supports
+        // both.
+        runtime: "cel@v1?plugin:protobom=v1"
+        version: 2
     }
-
     blocks: [
-        // ------------------------------------------------------------------
-        // SBOM Metadata elements
-        // ------------------------------------------------------------------
+        // SBOM Metadata: the SBOM document itself.
 
-        // SBOM Author: name of the entity that created the SBOM data
+        // SBOM Author: The name of the entity that creates the SBOM data for
+        // the target component.
         {
-            id: sbom-author
+            id: "sbom-author"
             meta: {
-                description: "The SBOM records the entity that created it"
+                description: "The SBOM names its **author**, the entity that created the SBOM data. The document defines the element as: *The name of the entity that creates the SBOM data for the target component.*"
                 controls: [ { framework: "CISA-SBOM-2026", class: "SBOM-METADATA", id: "AUTHOR" } ]
             }
             policies: [
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-author.json" }
+                        location: { uri: "$/protobom/protobom-sbom-author.hjson" }
                     }
                 }
             ]
         }
-
-        // SBOM Author Signature: digital signature attributable to the SBOM
-        // author. The standalone policy enforces the signature; the group
-        // overrides it to advisory (enforce OFF) as most SBOMs are still
-        // distributed unsigned.
+        // SBOM Author Signature: A digital signature attributable to the SBOM
+        // author. Advisory: most SBOMs are still distributed unsigned.
         {
-            id: sbom-author-signature
+            id: "sbom-author-signature"
             meta: {
-                description: "The SBOM attestation carries a verifiable signature"
+                description: "The attestation that carries the SBOM is **signed**. The document defines the element as: *A digital signature attributable to the SBOM author.* Most SBOMs are still distributed unsigned, so this check is **advisory**: a failure is reported and does not fail the group."
                 controls: [ { framework: "CISA-SBOM-2026", class: "SBOM-METADATA", id: "AUTHOR-SIGNATURE" } ]
             }
             policies: [
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-signed.hjson" }
+                        location: { uri: "$/protobom/protobom-sbom-signed.hjson" }
                     }
                     meta: {
-                        enforce: OFF
+                        enforce: "OFF"
                     }
                 }
             ]
         }
-
-        // SBOM Data Format Name
+        // SBOM Data Format Name: The name of the data format used to represent
+        // the SBOM data.
         {
-            id: sbom-data-format-name
+            id: "sbom-data-format-name"
             meta: {
-                description: "The SBOM is in a widely used machine-processable data format"
+                description: "The SBOM is in a widely used, machine-processable **data format**: SPDX or CycloneDX. The document defines the element as: *The name of the data format used to represent the SBOM data.*"
                 controls: [ { framework: "CISA-SBOM-2026", class: "SBOM-METADATA", id: "DATA-FORMAT-NAME" } ]
             }
             policies: [
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-format-name.hjson" }
+                        location: { uri: "$/protobom/protobom-sbom-format-name.hjson" }
                     }
                 }
             ]
         }
-
-        // SBOM Data Format Version
+        // SBOM Data Format Version: Identifier designated by the SBOM data
+        // format to specify the version of the data format.
         {
-            id: sbom-data-format-version
+            id: "sbom-data-format-version"
             meta: {
-                description: "The version of the SBOM's data format can be determined"
+                description: "The **version** of the SBOM's data format can be told. The document defines the element as: *Identifier designated by the SBOM data format to specify the version of the data format.*"
                 controls: [ { framework: "CISA-SBOM-2026", class: "SBOM-METADATA", id: "DATA-FORMAT-VERSION" } ]
             }
             policies: [
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-format-version.hjson" }
+                        location: { uri: "$/protobom/protobom-sbom-format-version.hjson" }
                     }
                 }
             ]
         }
-
-        // SBOM Generation Context: lifecycle phase the SBOM was generated in.
-        // SPDX 2.x cannot express it, so SPDX documents are exempt.
+        // SBOM Generation Context: The relative software lifecycle phase and
+        // data available at the time the SBOM author generated the SBOM. SPDX 2
+        // cannot express it, so those documents are exempt.
         {
-            id: sbom-generation-context
+            id: "sbom-generation-context"
             meta: {
-                description: "The SBOM declares the lifecycle phase it was generated in"
+                description: "The SBOM says **at which point of the software lifecycle** it was generated. The document defines the element as: *The relative software lifecycle phase and data available at the time the SBOM author generated the SBOM.*"
                 controls: [ { framework: "CISA-SBOM-2026", class: "SBOM-METADATA", id: "GENERATION-CONTEXT" } ]
             }
             policies: [
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-generation-context.hjson" }
+                        location: { uri: "$/protobom/protobom-sbom-generation-context.hjson" }
                     }
                 }
             ]
         }
-
-        // SBOM Timestamp: date and time of the last update to the SBOM data
+        // SBOM Timestamp: Record of the date and time of the most recent update
+        // to the SBOM data.
         {
-            id: sbom-timestamp
+            id: "sbom-timestamp"
             meta: {
-                description: "The SBOM records when it was produced or last updated"
+                description: "The SBOM records **when its data was last updated**. The document defines the element as: *Record of the date and time of the most recent update to the SBOM data.*"
                 controls: [ { framework: "CISA-SBOM-2026", class: "SBOM-METADATA", id: "TIMESTAMP" } ]
             }
             policies: [
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-timestamp.json" }
+                        location: { uri: "$/protobom/protobom-sbom-timestamp.hjson" }
                     }
                 }
             ]
         }
-
-        // SBOM Tool Name
+        // SBOM Tool Name: The name of the tool used by the SBOM author to
+        // generate or amend the SBOM.
         {
-            id: sbom-tool-name
+            id: "sbom-tool-name"
             meta: {
-                description: "The SBOM records the tool used to generate it"
+                description: "The SBOM names the **tool** that generated it. The document defines the element as: *The name of the tool used by the SBOM author to generate or amend the SBOM.*"
                 controls: [ { framework: "CISA-SBOM-2026", class: "SBOM-METADATA", id: "TOOL-NAME" } ]
             }
             policies: [
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-tool-name.hjson" }
+                        location: { uri: "$/protobom/protobom-sbom-tool-name.hjson" }
                     }
                 }
             ]
         }
-
-        // SBOM Tool Version
+        // SBOM Tool Version: Identifier for the version of the tool identified
+        // in the SBOM Tool Name element.
         {
-            id: sbom-tool-version
+            id: "sbom-tool-version"
             meta: {
-                description: "The SBOM records the version of the tool used to generate it"
+                description: "The SBOM records the **version of the tool** that generated it. The document defines the element as: *Identifier for the version of the tool identified in the SBOM Tool Name element.*"
                 controls: [ { framework: "CISA-SBOM-2026", class: "SBOM-METADATA", id: "TOOL-VERSION" } ]
             }
             policies: [
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-tool-version.hjson" }
+                        location: { uri: "$/protobom/protobom-sbom-tool-version.hjson" }
                     }
                 }
             ]
         }
-
-        // SBOM Version: version or unique identifier of the SBOM document
-        // itself.
+        // SBOM Version: Identifier designated by the SBOM author to specify a
+        // change in the SBOM document from a previously identified version or
+        // to indicate that it is the first version.
         {
-            id: sbom-version
+            id: "sbom-version"
             meta: {
-                description: "The SBOM document is versioned or uniquely identified"
+                description: "The SBOM document is **versioned or uniquely identified**. The document defines the element as: *Identifier designated by the SBOM author to specify a change in the SBOM document from a previously identified version or to indicate that it is the first version.*"
                 controls: [ { framework: "CISA-SBOM-2026", class: "SBOM-METADATA", id: "SBOM-VERSION" } ]
             }
             policies: [
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-doc-version.hjson" }
+                        location: { uri: "$/protobom/protobom-sbom-doc-version.hjson" }
                     }
                 }
             ]
         }
 
-        // ------------------------------------------------------------------
-        // Component Data elements
-        // ------------------------------------------------------------------
+        // Component Data: the target component and all enumerated
+        // subcomponents. Coverage has no minimum depth, so every component
+        // the SBOM lists is checked.
 
-        // Component Producer
+        // Component Producer: The name of an entity that creates, defines, and
+        // identifies components.
         {
-            id: component-producer
+            id: "component-producer"
             meta: {
-                description: "Top level components identify the entity that created them"
+                description: "The target component and every component the SBOM lists name their **producer**. The document defines the element as: *The name of an entity that creates, defines, and identifies components.*"
                 controls: [ { framework: "CISA-SBOM-2026", class: "COMPONENT-DATA", id: "PRODUCER" } ]
             }
             policies: [
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-producers.hjson" }
+                        location: { uri: "$/protobom/protobom-sbom-producers.hjson" }
+                    }
+                    context: {
+                        depth: { value: -1 }
                     }
                 }
             ]
         }
-
-        // Component Dependency Relationship. The referenced policy ships with
-        // enforce OFF, so this block is advisory until it is enforced.
+        // Component Dependency Relationship: The relationship between two
+        // components, where one component is necessary for the operation of
+        // the other.
         {
-            id: component-dependency-relationship
+            id: "component-dependency-relationship"
             meta: {
-                description: "The SBOM captures the dependency relationships of its components"
+                description: "The SBOM records the **dependency relationships** of the target component. The document defines the element as: *The relationship between two components, where one component is necessary for the operation of the other.*"
                 controls: [ { framework: "CISA-SBOM-2026", class: "COMPONENT-DATA", id: "DEPENDENCY-RELATIONSHIP" } ]
             }
             policies: [
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-relationships.json" }
+                        location: { uri: "$/protobom/protobom-sbom-relationships.hjson" }
                     }
                 }
             ]
         }
-
-        // Component Hash Value
+        // Component Hash Value: The output generated from applying a
+        // cryptographic hash algorithm to an executable component artifact.
         {
-            id: component-hash-value
+            id: "component-hash-value"
             meta: {
-                description: "Top level components carry cryptographic hashes"
+                description: "The target component and every component the SBOM lists carry a **hash** of their artifact. The document defines the element as: *The output generated from applying a cryptographic hash algorithm to an executable component artifact.* The hash may be the component's own, one of a reference to its artifact or one of its distribution artifact."
                 controls: [ { framework: "CISA-SBOM-2026", class: "COMPONENT-DATA", id: "HASH-VALUE" } ]
             }
             policies: [
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-hashes.hjson" }
+                        location: { uri: "$/protobom/protobom-sbom-artifact-hashes.hjson" }
+                    }
+                    context: {
+                        depth: { value: -1 }
                     }
                 }
             ]
         }
-
-        // Component Hash Algorithm
+        // Component Hash Algorithm: The cryptographic algorithm used to compute
+        // the Component Hash Value of the software component.
         {
-            id: component-hash-algorithm
+            id: "component-hash-algorithm"
             meta: {
-                description: "Component hashes identify the algorithm that produced them"
+                description: "The hashes of the target component and every component the SBOM lists name the **algorithm** that produced them. The document defines the element as: *The cryptographic algorithm used to compute the Component Hash Value of the software component.*"
                 controls: [ { framework: "CISA-SBOM-2026", class: "COMPONENT-DATA", id: "HASH-ALGORITHM" } ]
             }
             policies: [
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-hash-algorithms.hjson" }
+                        location: { uri: "$/protobom/protobom-sbom-hash-algorithms.hjson" }
+                    }
+                    context: {
+                        depth: { value: -1 }
                     }
                 }
             ]
         }
-
-        // Component Identifiers: machine-processable identifiers (purl, CPE)
+        // Component Identifiers: Identifiers used to identify a component or
+        // serve as a look-up key for relevant databases. The target component
+        // has to carry one; of its dependencies, at least one has to.
         {
-            id: component-identifiers
+            id: "component-identifiers"
             meta: {
-                description: "Top level components carry machine-processable software identifiers"
+                description: "The target component carries a **software identifier**, such as a package URL or a CPE, and so does at least one of its dependencies. The document defines the element as: *Identifiers used to identify a component or serve as a look-up key for relevant databases*, and asks for *at least one software identifier associated with the target component*."
                 controls: [ { framework: "CISA-SBOM-2026", class: "COMPONENT-DATA", id: "IDENTIFIERS" } ]
             }
             policies: [
+                // The standalone policy is advisory; the document asks for
+                // an identifier of the target component, so here it is
+                // enforced.
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-identifiers.json" }
+                        location: { uri: "$/protobom/protobom-sbom-identifiers.hjson" }
+                    }
+                    meta: {
+                        enforce: "ON"
+                    }
+                }
+                {
+                    source: {
+                        location: { uri: "$/protobom/protobom-sbom-dependency-identifiers.hjson" }
+                    }
+                    context: {
+                        depth: { value: -1 }
                     }
                 }
             ]
         }
-
-        // Component License
+        // Component License: The identifier(s) for the license(s) under which
+        // the software component is available. Saying that the license is not
+        // known satisfies it.
         {
-            id: component-license
+            id: "component-license"
             meta: {
-                description: "Top level components carry license information"
+                description: "The target component and every component the SBOM lists carry **license information**. The document defines the element as: *The identifier(s) for the license(s) under which the software component is available.* A statement that the license is not known counts, as the document asks for it."
                 controls: [ { framework: "CISA-SBOM-2026", class: "COMPONENT-DATA", id: "LICENSE" } ]
             }
             policies: [
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-licenses.hjson" }
+                        location: { uri: "$/protobom/protobom-sbom-licenses.hjson" }
+                    }
+                    context: {
+                        depth: { value: -1 }
                     }
                 }
             ]
         }
-
-        // Component Name
+        // Component Name: The name assigned by the component producer to a
+        // software component.
         {
-            id: component-name
+            id: "component-name"
             meta: {
-                description: "Top level components are named"
+                description: "The target component and every component the SBOM lists have a **name**. The document defines the element as: *The name assigned by the component producer to a software component.*"
                 controls: [ { framework: "CISA-SBOM-2026", class: "COMPONENT-DATA", id: "NAME" } ]
             }
             policies: [
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-names.json" }
+                        location: { uri: "$/protobom/protobom-sbom-names.hjson" }
+                    }
+                    context: {
+                        depth: { value: -1 }
                     }
                 }
             ]
         }
-
-        // Component Version
+        // Component Version: Identifier used by the component producer to
+        // specify a change in a software component from a previously
+        // identified version or to indicate that it is the first version.
         {
-            id: component-version
+            id: "component-version"
             meta: {
-                description: "Top level components are versioned"
+                description: "The target component and every component the SBOM lists state their **version**. The document defines the element as: *Identifier used by the component producer to specify a change in a software component from a previously identified version or to indicate that it is the first version.*"
                 controls: [ { framework: "CISA-SBOM-2026", class: "COMPONENT-DATA", id: "VERSION" } ]
             }
             policies: [
                 {
                     source: {
-                        location: { uri: "git+https://github.com/policylabs/policies@3c00b05a78e32dd79385dcbfbdfa91b405e386c4#protobom/protobom-sbom-versions.json" }
+                        location: { uri: "$/protobom/protobom-sbom-versions.hjson" }
+                    }
+                    context: {
+                        depth: { value: -1 }
                     }
                 }
             ]

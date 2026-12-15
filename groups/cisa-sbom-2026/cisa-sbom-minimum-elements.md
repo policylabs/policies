@@ -1,22 +1,16 @@
 # CISA 2026 SBOM Minimum Elements
 
-Checks an SBOM's conformance to the data field elements of the
-2026 Minimum Elements for a Software Bill of Materials (SBOM),
-published by CISA and partner agencies on July 29, 2026. The
-document updates and replaces the 2021 NTIA SBOM Minimum
-Elements.
+Checks that a Software Bill of Materials carries the **data fields** of the [2026 Minimum Elements for a Software Bill of Materials (SBOM)](https://www.cisa.gov/sites/default/files/2026-07/2026_cisa_sbom_minimum_elements_508c.pdf), published by CISA and its partner agencies on July 29, 2026. The document updates and replaces the minimum elements NTIA published in 2021.
 
-The group defines one block per minimum element, covering the
-nine SBOM Metadata elements and the eight Component Data
-elements. Each block can host one or more policies verifying its
-element; all blocks must pass for the SBOM to conform.
+The group has **one block per element**: the nine *SBOM Metadata* elements, about the document itself, and the eight *Component Data* elements, about the target component and its subcomponents. Every block has to pass for the SBOM to conform; the *SBOM Author Signature* is advisory.
 
-The Practices and Processes elements of the document describe
-organizational behavior and are not verifiable against a single
-SBOM document, so they are not part of this group.
+The component fields are checked on **every component** the SBOM lists: the document's *Coverage* element sets no minimum depth and asks for all the components that make up the software.
 
-All blocks reference the standalone policies under protobom/,
-pinned at commit 3c00b05.
+The document's *Practices and Processes* elements are about how SBOMs are produced and shared and cannot be checked against one document, so they are not part of this group. That information which is missing is said to be unknown, which the document also asks, is only honoured for licenses.
+
+Each block references the framework-agnostic policies under `protobom/` that do the check and lays the control it answers over them.
+
+For the minimum elements of 2021 see the `NIST-SBOM-ME` set.
 
 ## Overview
 
@@ -24,7 +18,7 @@ pinned at commit 3c00b05.
 |----------|-------|
 | **Type** | PolicyGroup |
 | **ID** | `CISA-SBOM-2026` |
-| **Version** | 1 |
+| **Version** | 2 |
 | **Blocks** | 17 |
 | **Enforce** | ON |
 
@@ -35,46 +29,53 @@ flowchart TD
     G["📂 CISA-SBOM-2026"]
     G --> G_M{"ALL blocks must pass"}
     G_M --> G_B0["⚡ sbom-author"]
-    G_B0 --> G_B0_P0["🛡️ PROTOBOM-AUTHOR"]
+    G_B0 --> G_B0_P0["🛡️ SBOM Author"]
     G_M --> G_B1["⚡ sbom-author-signature"]
-    G_B1 --> G_B1_P0["🛡️ PROTOBOM-SBOM-SIGNED"]
+    G_B1 --> G_B1_P0["🛡️ SBOM Author Signature"]
     G_M --> G_B2["⚡ sbom-data-format-name"]
-    G_B2 --> G_B2_P0["🛡️ PROTOBOM-SBOM-FORMAT-NAME"]
+    G_B2 --> G_B2_P0["🛡️ SBOM Data Format Name"]
     G_M --> G_B3["⚡ sbom-data-format-version"]
-    G_B3 --> G_B3_P0["🛡️ PROTOBOM-SBOM-FORMAT-VERSION"]
+    G_B3 --> G_B3_P0["🛡️ SBOM Data Format Version"]
     G_M --> G_B4["⚡ sbom-generation-context"]
-    G_B4 --> G_B4_P0["🛡️ PROTOBOM-SBOM-GENERATION-CONTEXT"]
+    G_B4 --> G_B4_P0["🛡️ SBOM Generation Context"]
     G_M --> G_B5["⚡ sbom-timestamp"]
-    G_B5 --> G_B5_P0["🛡️ PROTOBOM-TIMESTAMP"]
+    G_B5 --> G_B5_P0["🛡️ SBOM Timestamp"]
     G_M --> G_B6["⚡ sbom-tool-name"]
-    G_B6 --> G_B6_P0["🛡️ PROTOBOM-SBOM-TOOL-NAME"]
+    G_B6 --> G_B6_P0["🛡️ SBOM Tool Name"]
     G_M --> G_B7["⚡ sbom-tool-version"]
-    G_B7 --> G_B7_P0["🛡️ PROTOBOM-SBOM-TOOL-VERSION"]
+    G_B7 --> G_B7_P0["🛡️ SBOM Tool Version"]
     G_M --> G_B8["⚡ sbom-version"]
-    G_B8 --> G_B8_P0["🛡️ PROTOBOM-SBOM-DOC-VERSION"]
+    G_B8 --> G_B8_P0["🛡️ SBOM Version"]
     G_M --> G_B9["⚡ component-producer"]
-    G_B9 --> G_B9_P0["🛡️ PROTOBOM-SBOM-PRODUCERS"]
+    G_B9 --> G_B9_P0["🛡️ Component Producers"]
     G_M --> G_B10["⚡ component-dependency-relationship"]
-    G_B10 --> G_B10_P0["🛡️ PROTOBOM-RELATONSHIPS"]
+    G_B10 --> G_B10_P0["🛡️ Dependency Relationships"]
     G_M --> G_B11["⚡ component-hash-value"]
-    G_B11 --> G_B11_P0["🛡️ PROTOBOM-SBOM-HASHES"]
+    G_B11 --> G_B11_P0["🛡️ Deployable Component Hashes"]
     G_M --> G_B12["⚡ component-hash-algorithm"]
-    G_B12 --> G_B12_P0["🛡️ PROTOBOM-SBOM-HASH-ALGORITHMS"]
-    G_M --> G_B13["⚡ component-identifiers"]
-    G_B13 --> G_B13_P0["🛡️ PROTOBOM-IDENTIFIERS"]
+    G_B12 --> G_B12_P0["🛡️ Component Hash Algorithms"]
+    G_M --> G_B13{"⚡ component-identifiers<br/>ALL policies must pass"}
+    G_B13 --> G_B13_P0["🛡️ Component Identifiers"]
+    G_B13 --> G_B13_P1["🛡️ Dependency Identifiers"]
     G_M --> G_B14["⚡ component-license"]
-    G_B14 --> G_B14_P0["🛡️ PROTOBOM-SBOM-LICENSES"]
+    G_B14 --> G_B14_P0["🛡️ Component Licenses"]
     G_M --> G_B15["⚡ component-name"]
-    G_B15 --> G_B15_P0["🛡️ PROTOBOM-NAME"]
+    G_B15 --> G_B15_P0["🛡️ Component Names"]
     G_M --> G_B16["⚡ component-version"]
-    G_B16 --> G_B16_P0["🛡️ PROTOBOM-SBOM-VERSIONS"]
+    G_B16 --> G_B16_P0["🛡️ Component Versions"]
 ```
 
 ## Block: `sbom-author` (assert: AND)
 
-### Policy: `PROTOBOM-AUTHOR`
+### SBOM Author
 
-SBOM has author data
+Checks that the SBOM names the **author of the SBOM data**: the entity that created the SBOM, which is not necessarily the author of the software it describes.
+
+**Fails** when the SBOM names no author.
+
+With the context value `requireContact` set, a name is not enough: at least one author has to carry an **email address or a URL**, its own or that of one of its contacts, as guidelines such as BSI TR-03183 ask. Reading an author's contact needs AMPEL v1.5.1 or newer.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike: the author is a creator of an SPDX document and an author or the manufacturer of a CycloneDX one.
 
 #### Overview
 
@@ -86,26 +87,34 @@ SBOM has author data
 | **Tenets** | 1 |
 | **Enforce** | ON |
 
+#### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `requireContact` | bool | no | `false` |
+
 #### Tenets
 
 ##### Tenet: `tenet-1`
 
 **Evaluation:**
 ```cel
-size(outputs.authors) > 0
+size(outputs.authors) > 0 && (!context.requireContact || outputs.reachable)
 ```
 
 **Outputs:**
 - `authors`: `size(sboms) > 0 ? sboms[0].get_authors() : []`
+- `reachable`: `size(sboms) > 0 && context.requireContact && sboms[0].get_authors().exists(a,...`
 
-**On pass:** SBOM author defined
+**On pass:** The SBOM names the author of its data
+
+**On fail:** The SBOM names no author of its data, or none that can be reached
+**Guidance:** Record who created the SBOM in its metadata: the creators of an SPDX document (`creationInfo.creators`, a `Person` or an `Organization`), or `metadata.authors` or `metadata.manufacturer` in CycloneDX. Where a contact is required, give the author an email address or a URL: in SPDX, `Organization: ACME (sbom@acme.example)`; in CycloneDX, the manufacturer's `url` or a contact's `email`.
 
 
 ## Block: `sbom-author-signature` (assert: AND)
 
-### Policy: `PROTOBOM-SBOM-SIGNED`
-
-# SBOM Author Signature
+### SBOM Author Signature
 
 Checks that the SBOM was ingested from a signed attestation and that
 AMPEL verified its signature. This implements the _SBOM Author
@@ -147,9 +156,7 @@ size(predicates) > 0 && predicates.all(p, size(p.verification.signers) > 0)
 
 ## Block: `sbom-data-format-name` (assert: AND)
 
-### Policy: `PROTOBOM-SBOM-FORMAT-NAME`
-
-# SBOM Data Format Name
+### SBOM Data Format Name
 
 Checks that the SBOM is expressed in one of the widely used,
 machine-processable SBOM data formats: SPDX or CycloneDX. This
@@ -189,9 +196,7 @@ outputs.format.startsWith('text/spdx') || outputs.format.startsWith('application
 
 ## Block: `sbom-data-format-version` (assert: AND)
 
-### Policy: `PROTOBOM-SBOM-FORMAT-VERSION`
-
-# SBOM Data Format Version
+### SBOM Data Format Version
 
 Checks that the version of the SBOM's data format can be
 determined. This implements the _SBOM Data Format Version_ element
@@ -231,9 +236,7 @@ outputs.format.contains(';version=') && !outputs.format.endsWith('=')
 
 ## Block: `sbom-generation-context` (assert: AND)
 
-### Policy: `PROTOBOM-SBOM-GENERATION-CONTEXT`
-
-# SBOM Generation Context
+### SBOM Generation Context
 
 Checks that the SBOM declares the software lifecycle phase it was
 generated in (before build, build, after build, etc). This
@@ -283,9 +286,13 @@ outputs.format.startsWith('text/spdx') || size(outputs.lifecycles) > 0
 
 ## Block: `sbom-timestamp` (assert: AND)
 
-### Policy: `PROTOBOM-TIMESTAMP`
+### SBOM Timestamp
 
-SBOM has a timestamp
+Checks that the SBOM records its **timestamp**: the date and time its data was assembled.
+
+**Fails** when the SBOM carries no timestamp.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
 
 #### Overview
 
@@ -303,20 +310,21 @@ SBOM has a timestamp
 
 **Evaluation:**
 ```cel
-int(outputs.date) > 0
+outputs.date > 0
 ```
 
 **Outputs:**
-- `date`: `size(sboms) > 0 ? sboms[0].get_metadata().date : null`
+- `date`: `size(sboms) > 0 ? int(sboms[0].get_metadata().date) : 0`
 
-**On pass:** SBOM contains a timestamp
+**On pass:** The SBOM records when it was created
+
+**On fail:** The SBOM does not record when it was created
+**Guidance:** Record the date and time the SBOM was generated in its metadata: `creationInfo.created` in SPDX, or `metadata.timestamp` in CycloneDX.
 
 
 ## Block: `sbom-tool-name` (assert: AND)
 
-### Policy: `PROTOBOM-SBOM-TOOL-NAME`
-
-# SBOM Tool Name
+### SBOM Tool Name
 
 Checks that the SBOM records the name of the tool used to generate
 it. This implements the _SBOM Tool Name_ element of the CISA 2026
@@ -362,9 +370,7 @@ size(outputs.tools) > 0 && outputs.tools.all(t, has(t.name) && t.name != '')
 
 ## Block: `sbom-tool-version` (assert: AND)
 
-### Policy: `PROTOBOM-SBOM-TOOL-VERSION`
-
-# SBOM Tool Version
+### SBOM Tool Version
 
 Checks that the SBOM records the version of the tool used to
 generate it. This implements the _SBOM Tool Version_ element of
@@ -414,9 +420,7 @@ size(outputs.tools) > 0 && outputs.tools.all(t, (has(t.version) && t.version != 
 
 ## Block: `sbom-version` (assert: AND)
 
-### Policy: `PROTOBOM-SBOM-DOC-VERSION`
-
-# SBOM Version
+### SBOM Version
 
 Checks that the SBOM document itself is versioned, either through
 a version identifier or through a unique document identifier
@@ -425,8 +429,11 @@ CISA 2026 SBOM Minimum Elements, which admits both semantic
 versions and RFC 9562 style unique identifiers.
 
 CycloneDX captures this in the document `version` and
-`serialNumber` fields. SPDX conveys it through the unique document
-namespace.
+`serialNumber` fields, which must be stated explicitly: a document
+that omits `version` is version 1 by the CycloneDX default, but it
+does not identify its revision. SPDX 2 conveys it through the unique
+document namespace, SPDX 3 through the `spdxId` of the document's
+`SpdxDocument` element.
 
 Not to be confused with PROTOBOM-SBOM-VERSIONS, which checks the
 versions of the components listed in the SBOM.
@@ -447,37 +454,34 @@ versions of the components listed in the SBOM.
 
 **Evaluation:**
 ```cel
-(outputs.version != '' && outputs.version != '0') || outputs.identifier != ''
+outputs.version != '' || outputs.serial != '' || outputs.namespace != '' || outputs.spdxId != ''
 ```
 
 **Outputs:**
-- `identifier`: `size(sboms) > 0 ? sboms[0].get_metadata().id : ''`
-- `version`: `size(sboms) > 0 ? sboms[0].get_metadata().version : ''`
+- `namespace`: `size(predicates) > 0 && has(predicates[0].data.documentNamespace) ? predicate...`
+- `serial`: `size(predicates) > 0 && has(predicates[0].data.serialNumber) ? predicates[0]....`
+- `spdxId`: `size(predicates) > 0 && '@graph' in predicates[0].data ? (predicates[0].data[...`
+- `version`: `size(predicates) > 0 && has(predicates[0].data.version) ? string(predicates[0...`
 
 **On pass:** SBOM document is versioned
 
 **On fail:** The SBOM document has no version or unique identifier
-**Guidance:** Set the CycloneDX version/serialNumber or the SPDX document namespace to identify this revision of the SBOM
+**Guidance:** Set the CycloneDX version/serialNumber, the SPDX 2 document namespace or the SPDX 3 SpdxDocument spdxId to identify this revision of the SBOM
 
 
 ## Block: `component-producer` (assert: AND)
 
-### Policy: `PROTOBOM-SBOM-PRODUCERS`
+### Component Producers
 
-# Component Producer
+Checks that the SBOM names the **producer** of the software it describes and of its dependencies: the entity that created or developed the component.
 
-Checks that the top level components of the SBOM identify the
-entity that created them. This implements the _Component Producer_
-element of the CISA 2026 SBOM Minimum Elements, which replaces the
-2021 _Supplier Name_ element.
+**Fails** when any of them names no producer, or when the SBOM describes no software. The components at fault are listed in the `missing` output.
 
-The check looks at each root component's originators and falls
-back to its suppliers, as most SBOM generators record the
-producing entity in the supplier field.
+The producer is read from the component's **originators** and, where it names none, from its **suppliers**: most SBOM generators record the producing entity as the supplier. To ask for a creator apart from the supplier, see `PROTOBOM-ORIGINATORS`.
 
-Note: protobom does not yet populate supplier data when reading
-CycloneDX documents, so CycloneDX SBOMs currently fail this check
-even when the component supplier is set.
+**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
 
 #### Overview
 
@@ -489,39 +493,12 @@ even when the component supplier is set.
 | **Tenets** | 1 |
 | **Enforce** | ON |
 
-#### Tenets
+#### Context Values
 
-##### Tenet: `producers`
-
-**Evaluation:**
-```cel
-size(outputs.producers) > 0 && outputs.producers.all(p, size(p) > 0 && p.all(e, e.name != ''))
-```
-
-**Outputs:**
-- `producers`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, size(n.ori...`
-
-**On pass:** All top level components identify their producer
-
-**On fail:** One or more top level components do not identify the entity that produced them
-**Guidance:** Set the originator (SPDX) or supplier of each top level component, or explicitly mark it as of unknown provenance
-
-
-## Block: `component-dependency-relationship` (assert: AND)
-
-### Policy: `PROTOBOM-RELATONSHIPS`
-
-Dependency relationships
-
-#### Overview
-
-| Property | Value |
-|----------|-------|
-| **Type** | Policy |
-| **ID** | `PROTOBOM-RELATONSHIPS` |
-| **Assert mode** | AND |
-| **Tenets** | 1 |
-| **Enforce** | OFF |
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `depth` |  | no |  |
+| `includeFiles` | bool | no | `false` |
 
 #### Tenets
 
@@ -529,68 +506,140 @@ Dependency relationships
 
 **Evaluation:**
 ```cel
-outputs.descendants.all(nl, size(nl.get_edges()) > 0)
+size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)
 ```
 
 **Outputs:**
-- `descendants`: `sboms[0].get_node_list().get_root_nodes().map(n, sboms[0].get_node_list().get...`
+- `missing`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(conte...`
 
-**On pass:** All top level components have depedency relationships
+**On pass:** The components checked name their producer
+
+**On fail:** Components of the SBOM name no producer
+**Guidance:** Record who produced each component listed in the `missing` output: the originator or the supplier of an SPDX package, the manufacturer or the supplier of a CycloneDX component.
 
 
-## Block: `component-hash-value` (assert: AND)
+## Block: `component-dependency-relationship` (assert: AND)
 
-### Policy: `PROTOBOM-SBOM-HASHES`
+### Dependency Relationships
 
-# Component Hash Value
+Checks that the SBOM records **what the software it describes includes**: every top-level component has at least one relationship to another component.
 
-Checks that the top level components of the SBOM carry at least
-one cryptographic hash of the component artifact. This implements
-the _Component Hash Value_ element of the CISA 2026 SBOM Minimum
-Elements.
+**Fails** when a top-level component has none, or when the SBOM describes no software.
+
+An SBOM cannot say through protobom that a component has no dependencies, so software that truly has none fails this check.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
 
 #### Overview
 
 | Property | Value |
 |----------|-------|
 | **Type** | Policy |
-| **ID** | `PROTOBOM-SBOM-HASHES` |
+| **ID** | `PROTOBOM-RELATIONSHIPS` |
 | **Assert mode** | AND |
 | **Tenets** | 1 |
 | **Enforce** | ON |
 
 #### Tenets
 
-##### Tenet: `hashes`
+##### Tenet: `tenet-1`
 
 **Evaluation:**
 ```cel
-size(outputs.hashes) > 0 && outputs.hashes.all(h, size(h) > 0 && h.all(alg, h[alg] != ''))
+size(outputs.edges) > 0 && outputs.edges.all(e, e > 0)
 ```
 
 **Outputs:**
-- `hashes`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.hashes) ...`
+- `edges`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, size(sboms...`
 
-**On pass:** All top level components have hash values
+**On pass:** The software described records its dependency relationships
 
-**On fail:** One or more top level components have no cryptographic hash of the component artifact
-**Guidance:** Add checksums (SPDX) or hashes (CycloneDX) to each top level component, or explicitly mark the hash as unknown
+**On fail:** The software described records no dependency relationships
+**Guidance:** List the direct dependencies of the software and relate them to it: a `DEPENDS_ON` or `CONTAINS` relationship in SPDX, or an entry of the `dependencies` graph in CycloneDX.
+
+
+## Block: `component-hash-value` (assert: AND)
+
+### Deployable Component Hashes
+
+Checks that the SBOM records a **hash of the deployable form** of the software it describes and of its dependencies: a checksum of the file a component is delivered as, by which the file can be checked against the SBOM.
+
+**Fails** when any of them records no such hash, or when the SBOM describes no software. The components at fault are listed in the `missing` output of each tenet.
+
+The context value `algorithm` names the hash algorithm that has to be there, as protobom names it (`SHA256`, `SHA512`). Left empty, the default, any hash will do. BSI TR-03183 asks for `SHA512`.
+
+**Two shapes are accepted**, as the formats differ in where they keep what is known about the file a component is delivered as. In CycloneDX it is recorded on the component itself. In SPDX 3 the file is an element of its own, tied to the package as its *distribution artifact* (`hasDistributionArtifact`). The policy passes when every component checked is in order one way or the other. On a CycloneDX component the hash is one of the component's own or one of an external reference of it, where the BSI guideline puts it (the `distribution` reference). In SPDX 3 it is a hash of the distribution artifact.
+
+**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom). Reading the hashes of a reference needs AMPEL v1.5.1 or newer.
+
+#### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `PROTOBOM-ARTIFACT-HASHES` |
+| **Assert mode** | OR |
+| **Tenets** | 2 |
+| **Enforce** | ON |
+
+#### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `algorithm` | string | no | `` |
+| `depth` |  | no |  |
+| `includeFiles` | bool | no | `false` |
+
+#### Tenets
+
+##### Tenet: `component`
+
+**Evaluation:**
+```cel
+size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)
+```
+
+**Outputs:**
+- `missing`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(conte...`
+
+**On pass:** The components checked record a hash of their deployable form
+
+**On fail:** Components of the SBOM record no hash of their deployable form, or none of the algorithm asked for
+**Guidance:** In CycloneDX, give each component listed in the `missing` output the hash of the file it is delivered as: in the `hashes` of its `distribution` external reference, or in its own.
+
+##### Tenet: `artifact`
+
+**Evaluation:**
+```cel
+size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)
+```
+
+**Outputs:**
+- `missing`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(conte...`
+
+**On pass:** The components checked have a distribution artifact with a hash
+
+**On fail:** Components of the SBOM have no distribution artifact with a hash, or none of the algorithm asked for
+**Guidance:** In SPDX 3, tie each package listed in the `missing` output to the file it is delivered as by a `hasDistributionArtifact` relationship, and give that file a hash in `verifiedUsing`.
 
 
 ## Block: `component-hash-algorithm` (assert: AND)
 
-### Policy: `PROTOBOM-SBOM-HASH-ALGORITHMS`
+### Component Hash Algorithms
 
-# Component Hash Algorithm
+Checks that the hashes of the software the SBOM describes and of its dependencies say **which algorithm** produced them, so they can be computed again.
 
-Checks that the hashes of the SBOM's top level components identify
-the cryptographic algorithm that produced them. This implements
-the _Component Hash Algorithm_ element of the CISA 2026 SBOM
-Minimum Elements.
+**Fails** when any of them carries no hash, or one of an algorithm that is not recognized, or when the SBOM describes no software. The components at fault are listed in the `missing` output.
 
-Protobom normalizes hash algorithm names when ingesting the SBOM,
-so the check requires every hash entry to be keyed by a recognized
-algorithm.
+protobom normalizes the names of the algorithms when it reads the SBOM: a hash of an algorithm it does not know is read as `UNKNOWN`.
+
+**Two shapes are accepted**, as the formats differ in where they keep the hash of the file a component is delivered as. The hashes are the component's own or, where it has none, those of its external references, as CycloneDX may record them. Or, in SPDX 3, they are those of the package's *distribution artifact*. The policy passes when every component checked is in order one way or the other. Reading the hashes of a reference or of an artifact needs AMPEL v1.5.1 or newer.
+
+**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
 
 #### Overview
 
@@ -598,33 +647,61 @@ algorithm.
 |----------|-------|
 | **Type** | Policy |
 | **ID** | `PROTOBOM-SBOM-HASH-ALGORITHMS` |
-| **Assert mode** | AND |
-| **Tenets** | 1 |
+| **Assert mode** | OR |
+| **Tenets** | 2 |
 | **Enforce** | ON |
+
+#### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `depth` |  | no |  |
+| `includeFiles` | bool | no | `false` |
 
 #### Tenets
 
-##### Tenet: `hash-algorithms`
+##### Tenet: `component`
 
 **Evaluation:**
 ```cel
-size(outputs.hashes) > 0 && outputs.hashes.all(h, size(h) > 0 && h.all(alg, alg != 'UNKNOWN'))
+size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)
 ```
 
 **Outputs:**
-- `hashes`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.hashes) ...`
+- `missing`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(conte...`
 
-**On pass:** All top level component hashes identify their algorithm
+**On pass:** The hashes of the components checked name their algorithm
 
-**On fail:** One or more top level components have no hash keyed by a recognized cryptographic algorithm
-**Guidance:** Identify the hash algorithm of each component checksum using standard algorithm names (for example SHA256)
+**On fail:** Components of the SBOM carry no hash of a recognized algorithm
+**Guidance:** Name the algorithm of each hash of the components listed in the `missing` output by its standard name: `SHA256`.
+
+##### Tenet: `artifact`
+
+**Evaluation:**
+```cel
+size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)
+```
+
+**Outputs:**
+- `missing`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(conte...`
+
+**On pass:** The hashes of the distribution artifacts of the components checked name their algorithm
+
+**On fail:** Components of the SBOM have no distribution artifact with a hash of a recognized algorithm
+**Guidance:** In SPDX 3, tie each package listed in the `missing` output to the file it is delivered as by a `hasDistributionArtifact` relationship, and give that file a hash in `verifiedUsing` with its `algorithm`.
 
 
 ## Block: `component-identifiers` (assert: AND)
 
-### Policy: `PROTOBOM-IDENTIFIERS`
+### Component Identifiers
 
-Software identifiers
+Checks that the software the SBOM describes carries at least one **software identifier**, such as a package URL (purl) or a CPE.
+
+Software does not always have one, so the policy is **advisory**: when a top-level component has none, or the SBOM describes no software, it fails softly. A set that requires the identifier turns enforcement on.
+
+The identifiers of its dependencies are checked by `PROTOBOM-DEPENDENCY-IDENTIFIERS`.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
 
 #### Overview
 
@@ -642,33 +719,82 @@ Software identifiers
 
 **Evaluation:**
 ```cel
-outputs.identifiers.all(s, size(s) > 0)
+size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)
 ```
 
 **Outputs:**
-- `identifiers`: `sboms[0].get_node_list().get_root_nodes().map(n, n.identifiers)`
+- `missing`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].g...`
 
-**On pass:** Top level components have software identifiers
+**On pass:** The software described carries a software identifier
+
+**On fail:** The software described carries no software identifier
+**Guidance:** Give the software the SBOM describes an identifier others can look it up by, such as a package URL (purl) or a CPE: an external reference (`externalRefs`) of an SPDX package, or the `purl` or `cpe` of a CycloneDX component.
+
+### Dependency Identifiers
+
+Checks that the dependencies of the software the SBOM describes carry **software identifiers**, such as package URLs (purl) or CPEs.
+
+An identifier may not exist for every component, so not all of them need one: at least one identified dependency is taken as the sign that whoever made the SBOM looked up what could be looked up.
+
+**Fails** when the software has dependencies within the depth checked and none of them carries an identifier, or when the SBOM describes no software. Software with no dependencies passes. The dependencies with no identifier are listed in the `missing` output.
+
+**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks nothing and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
+
+The identifiers of the software itself are checked by `PROTOBOM-IDENTIFIERS`.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
+
+#### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `PROTOBOM-DEPENDENCY-IDENTIFIERS` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+#### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `depth` |  | no |  |
+| `includeFiles` | bool | no | `false` |
+
+#### Tenets
+
+##### Tenet: `tenet-1`
+
+**Evaluation:**
+```cel
+size(outputs.counts) > 0 && outputs.counts.all(c, c[0] == 0 || c[1] > 0)
+```
+
+**Outputs:**
+- `counts`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, [size((int...`
+- `missing`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(conte...`
+
+**On pass:** Direct dependencies of the software described carry software identifiers
+
+**On fail:** None of the direct dependencies of the software described carries a software identifier
+**Guidance:** Record the identifiers of the dependencies that have one, such as a package URL (purl) or a CPE: an external reference (`externalRefs`) of an SPDX package, or the `purl` or `cpe` of a CycloneDX component. Most SBOM generators add them when they know the package ecosystem.
 
 
 ## Block: `component-license` (assert: AND)
 
-### Policy: `PROTOBOM-SBOM-LICENSES`
+### Component Licenses
 
-# Component License
+Checks that the SBOM carries **license information** for the software it describes and for its dependencies.
 
-Checks that the top level components of the SBOM carry license
-information. This implements the _Component License_ element of
-the CISA 2026 SBOM Minimum Elements.
+**Fails** when any of them carries none, or when the SBOM describes no software. The components at fault are listed in the `missing` output.
 
-The check accepts declared license lists or a concluded license on
-each root component. Explicit unknown markers (such as SPDX
-NOASSERTION) satisfy the element, as CISA requires unknown license
-information to be explicitly indicated rather than omitted.
+Either the declared licenses or the concluded license will do. A statement that the license is not known (the `NOASSERTION` of SPDX) **counts as license information**: guidelines such as the CISA minimum elements ask that what is unknown be said so and not left out. To ask for a licence that is known, see `PROTOBOM-CONCLUDED-LICENSES` and `PROTOBOM-DECLARED-LICENSES`.
 
-This policy only checks for the presence of license data. To
-enforce that licenses are OSI/FSF approved, pair it with
-sbom-licenses-are-foss.
+This policy only checks that license data is there. To check that the licenses are OSI or FSF approved, pair it with `sbom-licenses-are-foss`.
+
+**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
 
 #### Overview
 
@@ -680,29 +806,42 @@ sbom-licenses-are-foss.
 | **Tenets** | 1 |
 | **Enforce** | ON |
 
+#### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `depth` |  | no |  |
+| `includeFiles` | bool | no | `false` |
+
 #### Tenets
 
-##### Tenet: `licenses`
+##### Tenet: `tenet-1`
 
 **Evaluation:**
 ```cel
-size(outputs.licenses) > 0 && outputs.licenses.all(l, size(l) > 0 && l.all(x, x != ''))
+size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)
 ```
 
 **Outputs:**
-- `licenses`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, size(n.lic...`
+- `missing`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(conte...`
 
-**On pass:** All top level components carry license information
+**On pass:** The components checked carry license information
 
-**On fail:** One or more top level components carry no license information
-**Guidance:** Add license identifiers to each top level component or explicitly mark the license as unknown
+**On fail:** Components of the SBOM carry no license information
+**Guidance:** Give each component listed in the `missing` output its license as an SPDX identifier or expression, or state that it is not known.
 
 
 ## Block: `component-name` (assert: AND)
 
-### Policy: `PROTOBOM-NAME`
+### Component Names
 
-Top level component names
+Checks that the SBOM **names** the software it describes and its dependencies.
+
+**Fails** when any of them has no name, or when the SBOM describes no software. The components at fault are listed in the `missing` output.
+
+**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
 
 #### Overview
 
@@ -714,26 +853,42 @@ Top level component names
 | **Tenets** | 1 |
 | **Enforce** | ON |
 
+#### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `depth` |  | no |  |
+| `includeFiles` | bool | no | `false` |
+
 #### Tenets
 
 ##### Tenet: `tenet-1`
 
 **Evaluation:**
 ```cel
-outputs.names.all(s, s != "")
+size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)
 ```
 
 **Outputs:**
-- `names`: `sboms[0].get_node_list().get_root_nodes().map(s, s.name)`
+- `missing`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(conte...`
 
-**On pass:** Top level components have their name set
+**On pass:** The software described and its direct dependencies have a name
+
+**On fail:** Components of the SBOM have no name
+**Guidance:** Record the name its supplier gives each component listed in the `missing` output.
 
 
 ## Block: `component-version` (assert: AND)
 
-### Policy: `PROTOBOM-SBOM-VERSIONS`
+### Component Versions
 
-Top level elements of the SBOM have version information set
+Checks that the SBOM records the **version** of the software it describes and of its dependencies: the identifier its supplier uses to tell one delivery of the software from another.
+
+**Fails** when any of them has no version, or when the SBOM describes no software. The components at fault are listed in the `missing` output.
+
+**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
 
 #### Overview
 
@@ -745,18 +900,28 @@ Top level elements of the SBOM have version information set
 | **Tenets** | 1 |
 | **Enforce** | ON |
 
+#### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `depth` |  | no |  |
+| `includeFiles` | bool | no | `false` |
+
 #### Tenets
 
 ##### Tenet: `tenet-1`
 
 **Evaluation:**
 ```cel
-outputs.versions.all(s, s != "")
+size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)
 ```
 
 **Outputs:**
-- `versions`: `sboms[0].get_node_list().get_root_nodes().map(s, s.version)`
+- `missing`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(conte...`
 
-**On pass:** All top level components have versions
+**On pass:** The software described and its direct dependencies have a version
+
+**On fail:** Components of the SBOM have no version
+**Guidance:** Record the version of each component listed in the `missing` output, as its supplier states it: `versionInfo` of an SPDX package, or the `version` of a CycloneDX component.
 
 

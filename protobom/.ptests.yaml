@@ -36,6 +36,8 @@
 #   spdx3-bsi-no-origin - spdx3-bsi whose dependency has no distribution
 #                      artifact, no source and no licences
 #   cdx-complete     - CycloneDX 1.6 SBOM carrying every minimum element
+#   cdx-legacy-tools - cdx-complete with its tool in the legacy tools
+#                      array, the only form protobom reads
 #   cdx-minimal      - CycloneDX 1.6 SBOM without serialNumber, version or
 #                      lifecycles
 #
@@ -1278,3 +1280,38 @@ tests:
     context:
       - name: depth
         value: 0
+
+  # The hash algorithm is read wherever the hash is: on a reference of a
+  # CycloneDX component, on the distribution artifact of an SPDX 3 package.
+  - name: hash-algorithms-pass-with-cyclonedx-references
+    policy: protobom-sbom-hash-algorithms.hjson
+    expect: PASS
+    subject: "sha256:b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5"
+    attestations:
+      - ../testdata/protobom/cdx-bsi.intoto.json
+    context:
+      - name: depth
+        value: -1
+    ampel-version: v1.5.1-0
+
+  - name: hash-algorithms-pass-with-spdx3-artifacts
+    policy: protobom-sbom-hash-algorithms.hjson
+    expect: PASS
+    subject: "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi.intoto.json
+    context:
+      - name: depth
+        value: -1
+    ampel-version: v1.5.1-0
+
+  - name: hash-algorithms-fail-without-an-artifact
+    policy: protobom-sbom-hash-algorithms.hjson
+    expect: FAIL
+    subject: "sha256:b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi-no-artifact.intoto.json
+    context:
+      - name: depth
+        value: -1
+    ampel-version: v1.5.1-0
