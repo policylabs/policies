@@ -1,0 +1,77 @@
+{
+    id: "PROTOBOM-SOURCE-LOCATIONS"
+    meta: {
+        name: "Component Source Locations"
+        description:
+            '''
+            Checks that the SBOM says **where the source code** of the software it describes and of its dependencies is: a URI of the source the component was built from, the version used in its repository or, failing that, the repository itself.
+
+            **Fails** when any of them states no such location, or when the SBOM describes no software. The components at fault are listed in the `missing` output of each tenet.
+
+            **Two shapes are accepted**, as the formats differ. In CycloneDX the location is an external reference of the component: its source distribution or its version control system. In SPDX 3 the source is an element of its own that *generates* the package (`generates`) and carries the location as an external reference. The policy passes when every component checked is in order one way or the other.
+
+            Not every component has source code to point at, and guidelines such as BSI TR-03183 ask for the location only where it exists: a set would usually make this check advisory.
+
+            **Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
+
+            The SBOM is read through [protobom](https://github.com/protobom/protobom). Reading a component's references needs AMPEL v1.5.1 or newer.
+            '''
+        assert_mode: "OR"
+    }
+    context: {
+        depth: {
+            type: "int"
+            default: 1
+            description: "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+        }
+        includeFiles: {
+            type: "bool"
+            default: false
+            description: "Whether components that are files are checked too. By default only packages are."
+        }
+    }
+    predicates: {
+        types: [
+            "https://spdx.dev/Document"
+            "https://spdx.dev/Document/v3"
+            "https://cyclonedx.org/bom"
+        ]
+    }
+    tenets: [
+        {
+            // A reference on the component itself: how CycloneDX records it.
+            id: "component"
+            outputs: {
+                missing: {
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(n.external_references.exists(e, e.type in [\"SOURCE_ARTIFACT\", \"VCS\"] && e.url != \"\"))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                }
+            }
+            code: "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)"
+            assessment: {
+                message: "The components checked reference their source code"
+            }
+            error: {
+                message: "Components of the SBOM reference no source code"
+                guidance: "In CycloneDX, give each component listed in the `missing` output an external reference of type `source-distribution` to the source it was built from, or one of type `vcs` to its repository."
+            }
+        }
+        {
+            // An element that generates the component and says where it is: how
+            // SPDX 3 records it.
+            id: "artifact"
+            outputs: {
+                missing: {
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(sboms[0].get_node_list().get_edges().exists(e, e.type == protobom.protobom.Edge.Type.generates && n.id in e.to && dyn(sboms[0].get_node_list().get_node_by_id(e.from)).external_references.exists(x, x.url != \"\")))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                }
+            }
+            code: "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)"
+            assessment: {
+                message: "The components checked are generated from a source that states its location"
+            }
+            error: {
+                message: "Components of the SBOM are generated from no source that states its location"
+                guidance: "In SPDX 3, describe the source of each package listed in the `missing` output as an element with an external reference of type `sourceArtifact`, tied to the package by a `generates` relationship."
+            }
+        }
+    ]
+}

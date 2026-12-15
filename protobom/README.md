@@ -8,7 +8,10 @@
 | [`PROTOBOM-ARTIFACT-HASHES`](protobom-sbom-artifact-hashes.md) | Deployable Component Hashes |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-AUTHOR`](protobom-sbom-author.md) | SBOM Author |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-COMPONENT-PROPERTY`](protobom-sbom-component-property.md) | Component Property |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
+| [`PROTOBOM-CONCLUDED-LICENSES`](protobom-sbom-concluded-licenses.md) | Concluded Component Licenses |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
+| [`PROTOBOM-DECLARED-LICENSES`](protobom-sbom-declared-licenses.md) | Declared Component Licenses |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-DEPENDENCY-IDENTIFIERS`](protobom-sbom-dependency-identifiers.md) | Dependency Identifiers |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
+| [`PROTOBOM-DOWNLOAD-LOCATIONS`](protobom-sbom-download-locations.md) | Deployable Component Locations |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-FILENAMES`](protobom-sbom-filenames.md) | Component Filenames |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-IDENTIFIERS`](protobom-sbom-identifiers.md) | Component Identifiers |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-NAME`](protobom-sbom-names.md) | Component Names |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
@@ -26,6 +29,7 @@
 | [`PROTOBOM-SBOM-TOOL-NAME`](protobom-sbom-tool-name.md) | SBOM Tool Name |  | `application/protobom`<br>`https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-SBOM-TOOL-VERSION`](protobom-sbom-tool-version.md) | SBOM Tool Version |  | `application/protobom`<br>`https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-SBOM-VERSIONS`](protobom-sbom-versions.md) | Component Versions |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
+| [`PROTOBOM-SOURCE-LOCATIONS`](protobom-sbom-source-locations.md) | Component Source Locations |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-SUPPLIERS`](protobom-sbom-suppliers.md) | Component Suppliers |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-TIMESTAMP`](protobom-sbom-timestamp.md) | SBOM Timestamp |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 <!-- policyctl:index:policies:end -->

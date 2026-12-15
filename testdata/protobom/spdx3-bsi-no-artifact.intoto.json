@@ -88,7 +88,15 @@
             "hashValue": "9789007996c31d9c9caf1569ff1df7caf89602935350a38f96c956aceb5637253574457e52c07a52fcffeb8a6b7e7b4170cf80878601c05cfd60cd4238815114"
           }
         ],
-        "software_downloadLocation": "https://dl.acme-app.example/acme-app-1.2.3.tgz"
+        "externalRef": [
+          {
+            "type": "ExternalRef",
+            "externalRefType": "binaryArtifact",
+            "locator": [
+              "https://dl.acme-app.example/acme-app-1.2.3.tgz"
+            ]
+          }
+        ]
       },
       {
         "type": "software_File",
