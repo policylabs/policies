@@ -1,6 +1,10 @@
 # SBOM Timestamp
 
-Checks that the SBOM records when it was generated. The SBOM is read through protobom, so SPDX and CycloneDX documents are handled alike.
+Checks that the SBOM records its **timestamp**: the date and time its data was assembled.
+
+**Fails** when the SBOM carries no timestamp.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
 
 ## Overview
 
@@ -32,11 +36,14 @@ flowchart TD
 
 **Evaluation:**
 ```cel
-int(outputs.date) > 0
+outputs.date > 0
 ```
 
 **Outputs:**
-- `date`: `size(sboms) > 0 ? sboms[0].get_metadata().date : null`
+- `date`: `size(sboms) > 0 ? int(sboms[0].get_metadata().date) : 0`
 
-**On pass:** SBOM contains a timestamp
+**On pass:** The SBOM records when it was created
+
+**On fail:** The SBOM does not record when it was created
+**Guidance:** Record the date and time the SBOM was generated in its metadata: `creationInfo.created` in SPDX, or `metadata.timestamp` in CycloneDX.
 

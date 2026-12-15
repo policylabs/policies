@@ -1,6 +1,12 @@
 # Component Names
 
-Checks that every top-level component of the SBOM has a name. The SBOM is read through protobom, so SPDX and CycloneDX documents are handled alike.
+Checks that the SBOM **names** the software it describes and each of its direct dependencies.
+
+**Fails** when any of them has no name, or when the SBOM describes no software. The components at fault are listed in the `missing` output.
+
+Only packages are looked at, not files.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
 
 ## Overview
 
@@ -32,11 +38,14 @@ flowchart TD
 
 **Evaluation:**
 ```cel
-outputs.names.all(s, s != "")
+size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)
 ```
 
 **Outputs:**
-- `names`: `sboms[0].get_node_list().get_root_nodes().map(s, s.name)`
+- `missing`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].g...`
 
-**On pass:** Top level components have their name set
+**On pass:** The software described and its direct dependencies have a name
+
+**On fail:** Components of the SBOM have no name
+**Guidance:** Record the name its supplier gives each component listed in the `missing` output.
 

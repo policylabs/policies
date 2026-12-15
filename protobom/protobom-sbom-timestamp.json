@@ -1,14 +1,14 @@
 {
   "id": "PROTOBOM-TIMESTAMP",
   "meta": {
-    "description": "Checks that the SBOM records when it was generated. The SBOM is read through protobom, so SPDX and CycloneDX documents are handled alike.",
+    "description": "Checks that the SBOM records its **timestamp**: the date and time its data was assembled.\n\n**Fails** when the SBOM carries no timestamp.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-timestamp.hjson",
       "digest": {
-        "sha256": "f9b1fa2cf77505db436be2bb7d0e31092935a24d0a601e67f34a47775f217376",
-        "sha512": "972586c14ca288727cdeec121f27a0171571b4be7ec9d0820eac8c248c695cb33721567006366ee7d975a05db2284f6c6a4896c402b419572bb0c3005823a8db"
+        "sha256": "4c4d06712caffce9503390eed6fc05481426a0d85c95ab12b96beff8f49921f6",
+        "sha512": "74596617968c28f98affc63622cf5feb8ad214dba6acc147409d6da5ad56aefdda9fd0c82eee6be7d15d935eb9dada3f614a63c439246fb85f4bb217ceb5d31d"
       }
     },
     "name": "SBOM Timestamp"
@@ -22,14 +22,18 @@
   },
   "tenets": [
     {
-      "code": "int(outputs.date) > 0",
+      "code": "outputs.date > 0",
       "outputs": {
         "date": {
-          "code": "size(sboms) > 0 ? sboms[0].get_metadata().date : null"
+          "code": "size(sboms) > 0 ? int(sboms[0].get_metadata().date) : 0"
         }
       },
+      "error": {
+        "message": "The SBOM does not record when it was created",
+        "guidance": "Record the date and time the SBOM was generated in its metadata: `creationInfo.created` in SPDX, or `metadata.timestamp` in CycloneDX."
+      },
       "assessment": {
-        "message": "SBOM contains a timestamp"
+        "message": "The SBOM records when it was created"
       }
     }
   ]

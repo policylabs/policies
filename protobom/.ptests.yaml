@@ -5,6 +5,10 @@
 #   spdx-complete    - SPDX 2.3 SBOM carrying every minimum element
 #   spdx-incomplete  - SPDX 2.3 SBOM missing author, timestamp, tools and
 #                      all component data except the name
+#   spdx-dependency-incomplete - spdx-complete with a dependency that
+#                      carries a name and nothing else
+#   spdx-dependency-partial - spdx-complete with a second dependency
+#                      that has no identifier
 #   cdx-complete     - CycloneDX 1.6 SBOM carrying every minimum element
 #   cdx-minimal      - CycloneDX 1.6 SBOM without serialNumber, version or
 #                      lifecycles
@@ -222,3 +226,208 @@ tests:
     subject: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
     attestations:
       - ../testdata/protobom/spdx-incomplete.intoto.json
+
+  # The data fields the NTIA minimum elements of 2021 share with the CISA
+  # ones: author, timestamp, and the supplier, name, version, identifiers
+  # and relationships of the software described and its direct
+  # dependencies. spdx-dependency-incomplete is spdx-complete with a
+  # dependency that carries a name and nothing else.
+  - name: author-passes-with-spdx
+    policy: protobom-sbom-author.hjson
+    expect: PASS
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json
+
+  - name: author-fails-without-creators
+    policy: protobom-sbom-author.hjson
+    expect: FAIL
+    subject: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    attestations:
+      - ../testdata/protobom/spdx-incomplete.intoto.json
+
+  - name: timestamp-passes-with-spdx
+    policy: protobom-sbom-timestamp.hjson
+    expect: PASS
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json
+
+  - name: timestamp-passes-with-cyclonedx
+    policy: protobom-sbom-timestamp.hjson
+    expect: PASS
+    subject: "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    attestations:
+      - ../testdata/protobom/cdx-complete.intoto.json
+
+  - name: timestamp-fails-without-created
+    policy: protobom-sbom-timestamp.hjson
+    expect: FAIL
+    subject: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    attestations:
+      - ../testdata/protobom/spdx-incomplete.intoto.json
+
+  - name: suppliers-pass-with-spdx
+    policy: protobom-sbom-suppliers.hjson
+    expect: PASS
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json
+
+  - name: suppliers-pass-with-cyclonedx
+    policy: protobom-sbom-suppliers.hjson
+    expect: PASS
+    subject: "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    attestations:
+      - ../testdata/protobom/cdx-complete.intoto.json
+
+  - name: suppliers-fail-when-the-software-has-no-supplier
+    policy: protobom-sbom-suppliers.hjson
+    expect: FAIL
+    subject: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    attestations:
+      - ../testdata/protobom/spdx-incomplete.intoto.json
+
+  - name: suppliers-fail-when-a-dependency-has-no-supplier
+    policy: protobom-sbom-suppliers.hjson
+    expect: FAIL
+    subject: "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-incomplete.intoto.json
+
+  - name: versions-pass-with-spdx
+    policy: protobom-sbom-versions.hjson
+    expect: PASS
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json
+
+  - name: versions-pass-with-cyclonedx
+    policy: protobom-sbom-versions.hjson
+    expect: PASS
+    subject: "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    attestations:
+      - ../testdata/protobom/cdx-complete.intoto.json
+
+  - name: versions-fail-when-the-software-has-no-version
+    policy: protobom-sbom-versions.hjson
+    expect: FAIL
+    subject: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    attestations:
+      - ../testdata/protobom/spdx-incomplete.intoto.json
+
+  - name: versions-fail-when-a-dependency-has-no-version
+    policy: protobom-sbom-versions.hjson
+    expect: FAIL
+    subject: "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-incomplete.intoto.json
+
+  - name: names-pass-with-spdx
+    policy: protobom-sbom-names.hjson
+    expect: PASS
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json
+
+  - name: names-pass-with-cyclonedx
+    policy: protobom-sbom-names.hjson
+    expect: PASS
+    subject: "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    attestations:
+      - ../testdata/protobom/cdx-complete.intoto.json
+
+  - name: names-pass-when-only-names-are-set
+    policy: protobom-sbom-names.hjson
+    expect: PASS
+    subject: "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-incomplete.intoto.json
+
+  - name: identifiers-pass-with-spdx
+    policy: protobom-sbom-identifiers.hjson
+    expect: PASS
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json
+
+  - name: identifiers-pass-with-cyclonedx
+    policy: protobom-sbom-identifiers.hjson
+    expect: PASS
+    subject: "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    attestations:
+      - ../testdata/protobom/cdx-complete.intoto.json
+
+  # Advisory: the software described does not always have an identifier,
+  # so the policy fails softly. The harness expects PASS or FAIL only and
+  # counts a soft failure as PASS: this case shows the policy does not
+  # fail hard, not that the check itself works.
+  - name: identifiers-do-not-fail-hard-when-the-software-has-none
+    policy: protobom-sbom-identifiers.hjson
+    expect: PASS
+    subject: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    attestations:
+      - ../testdata/protobom/spdx-incomplete.intoto.json
+
+  - name: identifiers-pass-when-only-a-dependency-has-none
+    policy: protobom-sbom-identifiers.hjson
+    expect: PASS
+    subject: "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-incomplete.intoto.json
+
+  - name: dependency-identifiers-pass-with-spdx
+    policy: protobom-sbom-dependency-identifiers.hjson
+    expect: PASS
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json
+
+  - name: dependency-identifiers-pass-with-cyclonedx
+    policy: protobom-sbom-dependency-identifiers.hjson
+    expect: PASS
+    subject: "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    attestations:
+      - ../testdata/protobom/cdx-complete.intoto.json
+
+  - name: dependency-identifiers-fail-when-no-dependency-has-one
+    policy: protobom-sbom-dependency-identifiers.hjson
+    expect: FAIL
+    subject: "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-incomplete.intoto.json
+
+  - name: dependency-identifiers-pass-with-no-dependencies
+    policy: protobom-sbom-dependency-identifiers.hjson
+    expect: PASS
+    subject: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    attestations:
+      - ../testdata/protobom/spdx-incomplete.intoto.json
+
+  - name: relationships-pass-with-spdx
+    policy: protobom-sbom-relationships.hjson
+    expect: PASS
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json
+
+  - name: relationships-pass-with-cyclonedx
+    policy: protobom-sbom-relationships.hjson
+    expect: PASS
+    subject: "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    attestations:
+      - ../testdata/protobom/cdx-complete.intoto.json
+
+  - name: relationships-fail-with-no-dependencies
+    policy: protobom-sbom-relationships.hjson
+    expect: FAIL
+    subject: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    attestations:
+      - ../testdata/protobom/spdx-incomplete.intoto.json
+
+  - name: dependency-identifiers-pass-when-some-dependencies-have-one
+    policy: protobom-sbom-dependency-identifiers.hjson
+    expect: PASS
+    subject: "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-partial.intoto.json

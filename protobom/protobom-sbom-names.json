@@ -1,14 +1,14 @@
 {
   "id": "PROTOBOM-NAME",
   "meta": {
-    "description": "Checks that every top-level component of the SBOM has a name. The SBOM is read through protobom, so SPDX and CycloneDX documents are handled alike.",
+    "description": "Checks that the SBOM **names** the software it describes and each of its direct dependencies.\n\n**Fails** when any of them has no name, or when the SBOM describes no software. The components at fault are listed in the `missing` output.\n\nOnly packages are looked at, not files.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-names.hjson",
       "digest": {
-        "sha256": "c89e331aa0d1b7502eb300532db71b8aa645c0da4a724c4612696eb8126e2fa4",
-        "sha512": "819ef6d8163a252b83ebd2accca9f3566b9126fd6085880eabf949c6aa15e81a06214cf241716bdba817356eb80555946e135da2eeb04c9ca53908f5b34e7d22"
+        "sha256": "7a709ad85e5efcc3ab231027de1e403cfbd9a5de193cc57f17b8af4aa8152c0b",
+        "sha512": "d482e95cc9b7027fcf2115aac278edaff40891914f39fededffa504dc7341e6a3dd7794710d02b3ab19b6bb7c6bef2fef2c596306baa79dd949a87df2ad7f4fb"
       }
     },
     "name": "Component Names"
@@ -22,14 +22,18 @@
   },
   "tenets": [
     {
-      "code": "outputs.names.all(s, s != \"\")",
+      "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
       "outputs": {
-        "names": {
-          "code": "sboms[0].get_node_list().get_root_nodes().map(s, s.name)"
+        "missing": {
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.name == \"\").map(n, n.name != \"\" ? n.name : n.id)) : []"
         }
       },
+      "error": {
+        "message": "Components of the SBOM have no name",
+        "guidance": "Record the name its supplier gives each component listed in the `missing` output."
+      },
       "assessment": {
-        "message": "Top level components have their name set"
+        "message": "The software described and its direct dependencies have a name"
       }
     }
   ]

@@ -1,8 +1,12 @@
 # Component Versions
 
-Checks that every top-level component of the SBOM has a version. The SBOM is read through protobom, so SPDX and CycloneDX documents are handled alike.
+Checks that the SBOM records the **version** of the software it describes and of each of its direct dependencies: the identifier its supplier uses to tell one delivery of the software from another.
 
-Not to be confused with `PROTOBOM-SBOM-DOC-VERSION`, which checks the version of the SBOM document itself.
+**Fails** when any of them has no version, or when the SBOM describes no software. The components at fault are listed in the `missing` output.
+
+Only packages are looked at, not files.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
 
 ## Overview
 
@@ -34,11 +38,14 @@ flowchart TD
 
 **Evaluation:**
 ```cel
-outputs.versions.all(s, s != "")
+size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)
 ```
 
 **Outputs:**
-- `versions`: `sboms[0].get_node_list().get_root_nodes().map(s, s.version)`
+- `missing`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].g...`
 
-**On pass:** All top level components have versions
+**On pass:** The software described and its direct dependencies have a version
+
+**On fail:** Components of the SBOM have no version
+**Guidance:** Record the version of each component listed in the `missing` output, as its supplier states it: `versionInfo` of an SPDX package, or the `version` of a CycloneDX component.
 

@@ -1,14 +1,14 @@
 {
   "id": "PROTOBOM-IDENTIFIERS",
   "meta": {
-    "description": "Checks that every top-level component of the SBOM carries at least one software identifier, such as a package URL or a CPE. The SBOM is read through protobom, so SPDX and CycloneDX documents are handled alike.",
+    "description": "Checks that the software the SBOM describes carries at least one **software identifier**, such as a package URL (purl) or a CPE.\n\nSoftware does not always have one, so the policy is **advisory**: when a top-level component has none, or the SBOM describes no software, it fails softly. A set that requires the identifier turns enforcement on.\n\nThe identifiers of its dependencies are checked by `PROTOBOM-DEPENDENCY-IDENTIFIERS`.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
     "assertMode": "AND",
-    "enforce": "ON",
+    "enforce": "OFF",
     "origin": {
       "name": "protobom-sbom-identifiers.hjson",
       "digest": {
-        "sha256": "4d083ced36fb94b74abc35a121ecff2c0711098744662384c74e007c99847381",
-        "sha512": "de53cd8a6211991d50b9d1101522298d490fbf8bc2ae69c8e6aacb6373505a9a2f5fca62f555d90e17d7d9dc067f4b46a5ebd7c884fe861cd249eb957c8be259"
+        "sha256": "8f5ba6400aff217c66b68f0319e07582758731fc16d473616532ff7ea768c72c",
+        "sha512": "cdb7cc7ac3658ff3ee0745a4feb9451f2eff438a9d677ad450c107b012eefb39de40e31c153d1cf74039c29b1e3b9928a0343f3470bd381ac7ae05fbc531330b"
       }
     },
     "name": "Component Identifiers"
@@ -22,14 +22,18 @@
   },
   "tenets": [
     {
-      "code": "outputs.identifiers.all(s, size(s) > 0)",
+      "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
       "outputs": {
-        "identifiers": {
-          "code": "sboms[0].get_node_list().get_root_nodes().map(n, n.identifiers)"
+        "missing": {
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].get_node_list().get_node_descendants(r.id, 0).get_nodes().filter(n, n.type == \"PACKAGE\" && size(n.identifiers) == 0).map(n, n.name != \"\" ? n.name : n.id)) : []"
         }
       },
+      "error": {
+        "message": "The software described carries no software identifier",
+        "guidance": "Give the software the SBOM describes an identifier others can look it up by, such as a package URL (purl) or a CPE: an external reference (`externalRefs`) of an SPDX package, or the `purl` or `cpe` of a CycloneDX component."
+      },
       "assessment": {
-        "message": "Top level components have software identifiers"
+        "message": "The software described carries a software identifier"
       }
     }
   ]

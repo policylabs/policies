@@ -1,14 +1,14 @@
 {
   "id": "PROTOBOM-SBOM-VERSIONS",
   "meta": {
-    "description": "Checks that every top-level component of the SBOM has a version. The SBOM is read through protobom, so SPDX and CycloneDX documents are handled alike.\n\nNot to be confused with `PROTOBOM-SBOM-DOC-VERSION`, which checks the version of the SBOM document itself.",
+    "description": "Checks that the SBOM records the **version** of the software it describes and of each of its direct dependencies: the identifier its supplier uses to tell one delivery of the software from another.\n\n**Fails** when any of them has no version, or when the SBOM describes no software. The components at fault are listed in the `missing` output.\n\nOnly packages are looked at, not files.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-versions.hjson",
       "digest": {
-        "sha256": "084d50e05c7e63f88d27c52bafeedd5bb1a11aa75ad8d3e8193c51da7c0d495d",
-        "sha512": "3ef6d11a770e22bdb64234840eff961e8f84a0dcd178ad5da3b434f2cbb89132bbb7444db4108d71f654184fbedd359165fff8c4b8b39111ea69601cc2029529"
+        "sha256": "50cc67f7d1c461108736136ec91f2d23fcd1c7f2637f1b7f1e93000d2338609c",
+        "sha512": "21b9467582ad91fdab09be860bd3dfc15add85a61ea4125ec5420a5e3a158d6c932f70749c5136ddb5a15f0481b6c06a6019473d59615d3a4f34942608e08e77"
       }
     },
     "name": "Component Versions"
@@ -22,14 +22,18 @@
   },
   "tenets": [
     {
-      "code": "outputs.versions.all(s, s != \"\")",
+      "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
       "outputs": {
-        "versions": {
-          "code": "sboms[0].get_node_list().get_root_nodes().map(s, s.version)"
+        "missing": {
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.version == \"\").map(n, n.name != \"\" ? n.name : n.id)) : []"
         }
       },
+      "error": {
+        "message": "Components of the SBOM have no version",
+        "guidance": "Record the version of each component listed in the `missing` output, as its supplier states it: `versionInfo` of an SPDX package, or the `version` of a CycloneDX component."
+      },
       "assessment": {
-        "message": "All top level components have versions"
+        "message": "The software described and its direct dependencies have a version"
       }
     }
   ]
