@@ -4,16 +4,30 @@
         name: "Dependency Identifiers"
         description:
             '''
-            Checks that the direct dependencies of the software the SBOM describes carry **software identifiers**, such as package URLs (purl) or CPEs.
+            Checks that the dependencies of the software the SBOM describes carry **software identifiers**, such as package URLs (purl) or CPEs.
 
             An identifier may not exist for every component, so not all of them need one: at least one identified dependency is taken as the sign that whoever made the SBOM looked up what could be looked up.
 
-            **Fails** when the software has dependencies and none of them carries an identifier, or when the SBOM describes no software. Software with no dependencies passes. The dependencies with no identifier are listed in the `missing` output.
+            **Fails** when the software has dependencies within the depth checked and none of them carries an identifier, or when the SBOM describes no software. Software with no dependencies passes. The dependencies with no identifier are listed in the `missing` output.
+
+            **Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks nothing and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
 
             The identifiers of the software itself are checked by `PROTOBOM-IDENTIFIERS`.
 
             The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
             '''
+    }
+    context: {
+        depth: {
+            type: "int"
+            default: 1
+            description: "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+        }
+        includeFiles: {
+            type: "bool"
+            default: false
+            description: "Whether components that are files are checked too. By default only packages are."
+        }
     }
     predicates: {
         types: [
@@ -28,10 +42,10 @@
                 // Per top-level component: how many direct dependencies
                 // it has and how many of them carry an identifier.
                 counts: {
-                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, [size(sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.id != r.id)), size(sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.id != r.id).filter(n, size(n.identifiers) > 0))]) : []"
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, [size((int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.id != r.id)), size((int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.id != r.id).filter(n, size(n.identifiers) > 0))]) : []"
                 }
                 missing: {
-                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.id != r.id).filter(n, size(n.identifiers) == 0).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.id != r.id).filter(n, size(n.identifiers) == 0).map(n, n.name != \"\" ? n.name : n.id)) : []"
                 }
             }
             code: "size(outputs.counts) > 0 && outputs.counts.all(c, c[0] == 0 || c[1] > 0)"

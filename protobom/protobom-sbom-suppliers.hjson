@@ -4,14 +4,26 @@
         name: "Component Suppliers"
         description:
             '''
-            Checks that the SBOM names the **supplier** of the software it describes and of each of its direct dependencies: the entity that creates, defines and identifies the component.
+            Checks that the SBOM names the **supplier** of the software it describes and of its dependencies: the entity that creates, defines and identifies the component.
 
             **Fails** when any of them has no supplier, or when the SBOM describes no software. The components at fault are listed in the `missing` output.
 
-            Only packages are looked at, not files.
+            **Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
 
             The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
             '''
+    }
+    context: {
+        depth: {
+            type: "int"
+            default: 1
+            description: "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+        }
+        includeFiles: {
+            type: "bool"
+            default: false
+            description: "Whether components that are files are checked too. By default only packages are."
+        }
     }
     predicates: {
         types: [
@@ -24,7 +36,7 @@
         {
             outputs: {
                 missing: {
-                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && size(n.suppliers) == 0).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && size(n.suppliers) == 0).map(n, n.name != \"\" ? n.name : n.id)) : []"
                 }
             }
             code: "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)"

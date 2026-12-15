@@ -9,6 +9,10 @@
 #                      carries a name and nothing else
 #   spdx-dependency-partial - spdx-complete with a second dependency
 #                      that has no identifier
+#   spdx-author-contact - spdx-complete whose author carries an email
+#                      address
+#   spdx-transitive-incomplete - spdx-complete whose dependency has a
+#                      dependency that carries a name and nothing else
 #   cdx-complete     - CycloneDX 1.6 SBOM carrying every minimum element
 #   cdx-minimal      - CycloneDX 1.6 SBOM without serialNumber, version or
 #                      lifecycles
@@ -431,3 +435,124 @@ tests:
     subject: "sha256:2222222222222222222222222222222222222222222222222222222222222222"
     attestations:
       - ../testdata/protobom/spdx-dependency-partial.intoto.json
+
+  # How deep the component checks go is a context value: the first level
+  # by default (NTIA), every component for the guidelines that ask it of
+  # each one (BSI TR-03183).
+
+  - name: suppliers-pass-at-the-default-depth-with-an-incomplete-transitive-dependency
+    policy: protobom-sbom-suppliers.hjson
+    expect: PASS
+    subject: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    attestations:
+      - ../testdata/protobom/spdx-transitive-incomplete.intoto.json
+
+  - name: suppliers-fail-at-depth-2-with-an-incomplete-transitive-dependency
+    policy: protobom-sbom-suppliers.hjson
+    expect: FAIL
+    subject: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    attestations:
+      - ../testdata/protobom/spdx-transitive-incomplete.intoto.json
+    context:
+      - name: depth
+        value: 2
+
+  - name: suppliers-fail-on-every-component-with-an-incomplete-transitive-dependency
+    policy: protobom-sbom-suppliers.hjson
+    expect: FAIL
+    subject: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    attestations:
+      - ../testdata/protobom/spdx-transitive-incomplete.intoto.json
+    context:
+      - name: depth
+        value: -1
+
+  - name: suppliers-pass-at-depth-0-with-an-incomplete-dependency
+    policy: protobom-sbom-suppliers.hjson
+    expect: PASS
+    subject: "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-incomplete.intoto.json
+    context:
+      - name: depth
+        value: 0
+
+  - name: versions-pass-at-the-default-depth-with-an-incomplete-transitive-dependency
+    policy: protobom-sbom-versions.hjson
+    expect: PASS
+    subject: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    attestations:
+      - ../testdata/protobom/spdx-transitive-incomplete.intoto.json
+
+  - name: versions-fail-at-depth-2-with-an-incomplete-transitive-dependency
+    policy: protobom-sbom-versions.hjson
+    expect: FAIL
+    subject: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    attestations:
+      - ../testdata/protobom/spdx-transitive-incomplete.intoto.json
+    context:
+      - name: depth
+        value: 2
+
+  - name: versions-fail-on-every-component-with-an-incomplete-transitive-dependency
+    policy: protobom-sbom-versions.hjson
+    expect: FAIL
+    subject: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    attestations:
+      - ../testdata/protobom/spdx-transitive-incomplete.intoto.json
+    context:
+      - name: depth
+        value: -1
+
+  - name: versions-pass-at-depth-0-with-an-incomplete-dependency
+    policy: protobom-sbom-versions.hjson
+    expect: PASS
+    subject: "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-incomplete.intoto.json
+    context:
+      - name: depth
+        value: 0
+
+  - name: dependency-identifiers-pass-on-every-component-when-some-have-one
+    policy: protobom-sbom-dependency-identifiers.hjson
+    expect: PASS
+    subject: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    attestations:
+      - ../testdata/protobom/spdx-transitive-incomplete.intoto.json
+    context:
+      - name: depth
+        value: -1
+
+  # An author that can be reached, where a set asks for it (BSI TR-03183).
+  # Reading the author's URL needs the protobom CEL library of AMPEL
+  # v1.5.1, so the cases that turn the requirement on are floored there.
+
+  - name: author-passes-with-a-name-alone-by-default
+    policy: protobom-sbom-author.hjson
+    expect: PASS
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json
+
+  - name: author-fails-with-a-name-alone-when-a-contact-is-required
+    policy: protobom-sbom-author.hjson
+    expect: FAIL
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json
+    context:
+      - name: requireContact
+        value: true
+    ampel-version: v1.5.1-0
+
+  - name: author-passes-with-an-email-when-a-contact-is-required
+    policy: protobom-sbom-author.hjson
+    expect: PASS
+    subject: "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    attestations:
+      - ../testdata/protobom/spdx-author-contact.intoto.json
+    context:
+      - name: requireContact
+        value: true
+    ampel-version: v1.5.1-0
