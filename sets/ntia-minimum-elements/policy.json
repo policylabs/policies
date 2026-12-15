@@ -1,26 +1,63 @@
 {
   "id": "NIST-SBOM-ME",
   "meta": {
-    "description": "Checks that a Software Bill of Materials carries the minimum elements defined by NTIA in *The Minimum Elements for a Software Bill of Materials* (2021): the author and timestamp of the SBOM, and the supplier, name, version, identifiers and dependency relationships of every top-level component.\n\nFor the 2026 update of these elements by CISA see the `CISA-SBOM-2026` group.",
+    "runtime": "cel@v1?plugin:protobom=v1",
+    "description": "Checks that a Software Bill of Materials carries the **data fields** of [The Minimum Elements For a Software Bill of Materials (SBOM)](https://www.ntia.gov/files/ntia/publications/sbom_minimum_elements_report.pdf), published by the United States Department of Commerce and NTIA on July 12, 2021: the supplier, name, version, identifiers and dependency relationships of its components, and the author and timestamp of the SBOM itself.\n\nThe component fields are checked on the software the SBOM describes and on its **direct dependencies**, the depth the report asks for at a minimum (\"all top-level dependencies must be listed with enough detail to seek out the transitive dependencies recursively\").\n\nThe report's other minimum elements, *Automation Support* and *Practices and Processes*, are about how SBOMs are produced and shared and cannot be checked against one document, so they are not part of this set. Its *Known Unknowns* practice cannot be checked either.\n\nEach policy references the framework-agnostic policy under `protobom/` that does the check and lays the control it answers over it. The identifiers are named `NIST-ME` after the set, though the publisher is NTIA.\n\nFor the 2026 update of these elements by CISA see the `CISA-SBOM-2026` group.",
+    "version": "2",
     "enforce": "ON",
+    "frameworks": [
+      {
+        "id": "NIST-ME",
+        "name": "NTIA Minimum Elements for an SBOM (2021)",
+        "definition": {
+          "uri": "https://www.ntia.gov/files/ntia/publications/sbom_minimum_elements_report.pdf"
+        }
+      }
+    ],
     "origin": {
       "name": "policy.hjson",
       "digest": {
-        "sha256": "cc2e332a8c8b436c07a4ca06697dbfe5d71b5a93be9ce113f26a6bbdccea4c9c",
-        "sha512": "9fc870987c2891a39de44a38cc6b8f4009dfead9d19a7d525a91d0add4b3eb7345f90f50fb3fc6dbc4ae8fb6afdf9ac3d8b6ef6da42af090c8fda405bb369e71"
+        "sha256": "897b964afa94f89c29c16e395d275c19c6b6de2a3292d4da5a0eac17e351240d",
+        "sha512": "26c5783c06330e020489e4f30969b843f2487d27cf97b76c25582951880a838e0a3b662cf5660a32b80ec2b60528250dafa59c960e50c300099c9a6b348e75d7"
       }
     },
-    "name": "NTIA SBOM Minimum Elements"
+    "name": "NTIA Minimum Elements for an SBOM"
   },
   "common": {},
   "policies": [
     {
-      "id": "NIST-ME-AUTHOR",
+      "id": "NIST-ME-SUPPLIER",
       "meta": {
-        "description": "Checks that the SBOM names the author of the SBOM data.",
+        "description": "Checks that the software the SBOM describes and each of its direct dependencies names its **supplier**, the originator or manufacturer of the component. The report defines the field as: *The name of an entity that creates, defines, and identifies components.*",
         "assertMode": "AND",
+        "controls": [
+          {
+            "id": "SUPPLIER",
+            "framework": "NIST-ME"
+          }
+        ],
         "enforce": "ON",
-        "name": "SBOM Author"
+        "origin": {
+          "name": "PROTOBOM-SUPPLIERS",
+          "uri": "$/protobom/protobom-sbom-suppliers.hjson",
+          "digest": {
+            "sha256": "9246635bdebb353ea127a1b2cdcb9c62daf93aaae6e9b80d6d08612dfbda5a76",
+            "sha512": "50f115fbdc169a301dfc2275ff0de337f3137257299576d6016597c9d91f734059beb34f6ba8e959228141b4c834f71b7312eea608c157b54f1f4a913b08326b"
+          }
+        },
+        "name": "Supplier Name"
+      },
+      "context": {
+        "depth": {
+          "type": "int",
+          "default": 1,
+          "description": "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        }
       },
       "predicates": {
         "types": [
@@ -31,134 +68,18 @@
       },
       "tenets": [
         {
-          "code": "size(outputs.authors) > 0",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
           "outputs": {
-            "authors": {
-              "code": "size(sboms) > 0 ? sboms[0].get_authors() : []"
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && size(n.suppliers) == 0).map(n, n.name != \"\" ? n.name : n.id)) : []"
             }
           },
           "error": {
-            "message": "SBOM document has no authors defined",
-            "guidance": "Ensure the document has author information set in its metadata"
+            "message": "Components of the SBOM name no supplier",
+            "guidance": "Record the supplier of each component listed in the `missing` output: the `supplier` of an SPDX package or of a CycloneDX component."
           },
           "assessment": {
-            "message": "SBOM author defined"
-          }
-        }
-      ]
-    },
-    {
-      "id": "NIST-ME-TIMESTAMP",
-      "meta": {
-        "description": "Checks that the SBOM records when it was generated.",
-        "assertMode": "AND",
-        "enforce": "ON",
-        "name": "SBOM Timestamp"
-      },
-      "predicates": {
-        "types": [
-          "https://spdx.dev/Document",
-          "https://spdx.dev/Document/v3",
-          "https://cyclonedx.org/bom"
-        ]
-      },
-      "tenets": [
-        {
-          "code": "int(outputs.date) > 0",
-          "outputs": {
-            "date": {
-              "code": "size(sboms) > 0 ? sboms[0].get_metadata().date : null"
-            }
-          },
-          "assessment": {
-            "message": "SBOM contains a timestamp"
-          }
-        }
-      ]
-    },
-    {
-      "id": "NIST-ME-SUPPLIER",
-      "meta": {
-        "description": "Checks that every top-level component of the SBOM names its supplier.",
-        "assertMode": "AND",
-        "enforce": "ON",
-        "name": "Component Suppliers"
-      },
-      "predicates": {
-        "types": [
-          "https://spdx.dev/Document",
-          "https://spdx.dev/Document/v3",
-          "https://cyclonedx.org/bom"
-        ]
-      },
-      "tenets": [
-        {
-          "code": "outputs.suppliers.all(s, size(s) > 0)",
-          "outputs": {
-            "suppliers": {
-              "code": "sboms[0].get_node_list().get_root_nodes().map(n, n.suppliers)"
-            }
-          },
-          "assessment": {
-            "message": "All top level components have supplier info"
-          }
-        }
-      ]
-    },
-    {
-      "id": "NIST-ME-VERSION",
-      "meta": {
-        "description": "Checks that every top-level component of the SBOM has a version.",
-        "assertMode": "AND",
-        "enforce": "ON",
-        "name": "Component Versions"
-      },
-      "predicates": {
-        "types": [
-          "https://spdx.dev/Document",
-          "https://spdx.dev/Document/v3",
-          "https://cyclonedx.org/bom"
-        ]
-      },
-      "tenets": [
-        {
-          "code": "outputs.versions.all(s, s != \"\")",
-          "outputs": {
-            "versions": {
-              "code": "sboms[0].get_node_list().get_root_nodes().map(s, s.version)"
-            }
-          },
-          "assessment": {
-            "message": "All top level components have versions"
-          }
-        }
-      ]
-    },
-    {
-      "id": "NIST-ME-IDENTIFIERS",
-      "meta": {
-        "description": "Checks that every top-level component of the SBOM carries at least one software identifier, such as a package URL or a CPE.",
-        "assertMode": "AND",
-        "enforce": "ON",
-        "name": "Component Identifiers"
-      },
-      "predicates": {
-        "types": [
-          "https://spdx.dev/Document",
-          "https://spdx.dev/Document/v3",
-          "https://cyclonedx.org/bom"
-        ]
-      },
-      "tenets": [
-        {
-          "code": "outputs.identifiers.all(s, size(s) > 0)",
-          "outputs": {
-            "identifiers": {
-              "code": "sboms[0].get_node_list().get_root_nodes().map(n, n.identifiers)"
-            }
-          },
-          "assessment": {
-            "message": "Top level components have software identifiers"
+            "message": "The software described and its direct dependencies name their supplier"
           }
         }
       ]
@@ -166,10 +87,36 @@
     {
       "id": "NIST-ME-NAME",
       "meta": {
-        "description": "Checks that every top-level component of the SBOM has a name.",
+        "description": "Checks that the software the SBOM describes and each of its direct dependencies has a **name**. The report defines the field as: *Designation assigned to a unit of software defined by the original supplier.*",
         "assertMode": "AND",
+        "controls": [
+          {
+            "id": "NAME",
+            "framework": "NIST-ME"
+          }
+        ],
         "enforce": "ON",
-        "name": "Component Names"
+        "origin": {
+          "name": "PROTOBOM-NAME",
+          "uri": "$/protobom/protobom-sbom-names.hjson",
+          "digest": {
+            "sha256": "66a588e7f7ba5f429e68e6eec794546632a48fa3e9e1dd4f7cb4504414c0ff46",
+            "sha512": "09d5409d42ddbbc02dee5fe66ce1d6b6ca23d1af7ea048b131910cebcac06836da3afcd26b16f4de603745538b19660a4dc5db8717dcf053296e543a20ea6131"
+          }
+        },
+        "name": "Component Name"
+      },
+      "context": {
+        "depth": {
+          "type": "int",
+          "default": 1,
+          "description": "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        }
       },
       "predicates": {
         "types": [
@@ -180,25 +127,55 @@
       },
       "tenets": [
         {
-          "code": "outputs.names.all(s, s != \"\")",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
           "outputs": {
-            "names": {
-              "code": "sboms[0].get_node_list().get_root_nodes().map(s, s.name)"
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.name == \"\").map(n, n.name != \"\" ? n.name : n.id)) : []"
             }
           },
+          "error": {
+            "message": "Components of the SBOM have no name",
+            "guidance": "Record the name its supplier gives each component listed in the `missing` output."
+          },
           "assessment": {
-            "message": "Top level components have their name set"
+            "message": "The software described and its direct dependencies have a name"
           }
         }
       ]
     },
     {
-      "id": "NIST-ME-RELATONSHIPS",
+      "id": "NIST-ME-VERSION",
       "meta": {
-        "description": "Checks that every top-level component of the SBOM records its dependency relationships.",
+        "description": "Checks that the software the SBOM describes and each of its direct dependencies has a **version**. The report defines the field as: *Identifier used by the supplier to specify a change in software from a previously identified version.*",
         "assertMode": "AND",
-        "enforce": "OFF",
-        "name": "Dependency Relationships"
+        "controls": [
+          {
+            "id": "VERSION",
+            "framework": "NIST-ME"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-SBOM-VERSIONS",
+          "uri": "$/protobom/protobom-sbom-versions.hjson",
+          "digest": {
+            "sha256": "af79f6b82bf87f0848c94287ba5cefc06f82fc105ffe33209faac62a50659ef2",
+            "sha512": "00b9efe3f187899fea031d18b43064ff0249e9ce61096d0c94e54b6038a04c0fb01d3ba298a34a4fd4d0b95e3d5f576c49cb22c3e526303a2aa5519a07bca2cc"
+          }
+        },
+        "name": "Version of the Component"
+      },
+      "context": {
+        "depth": {
+          "type": "int",
+          "default": 1,
+          "description": "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        }
       },
       "predicates": {
         "types": [
@@ -209,14 +186,280 @@
       },
       "tenets": [
         {
-          "code": "outputs.descendants.all(nl, size(nl.get_edges()) > 0)",
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
           "outputs": {
-            "descendants": {
-              "code": "sboms[0].get_node_list().get_root_nodes().map(n, sboms[0].get_node_list().get_node_descendants(n.id, 1))"
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.version == \"\").map(n, n.name != \"\" ? n.name : n.id)) : []"
             }
           },
+          "error": {
+            "message": "Components of the SBOM have no version",
+            "guidance": "Record the version of each component listed in the `missing` output, as its supplier states it: `versionInfo` of an SPDX package, or the `version` of a CycloneDX component."
+          },
           "assessment": {
-            "message": "All top level components have depedency relationships"
+            "message": "The software described and its direct dependencies have a version"
+          }
+        }
+      ]
+    },
+    {
+      "id": "NIST-ME-IDENTIFIERS",
+      "meta": {
+        "description": "Checks that the software the SBOM describes carries a **software identifier**, such as a package URL or a CPE. The report says these identifiers \"may not be available for every piece of software, but should be used if they exist\", so this check is **advisory**: it fails softly. The report defines the field as: *Other identifiers that are used to identify a component, or serve as a look-up key for relevant databases.*",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "IDENTIFIERS",
+            "framework": "NIST-ME",
+            "item": "01"
+          }
+        ],
+        "enforce": "OFF",
+        "origin": {
+          "name": "PROTOBOM-IDENTIFIERS",
+          "uri": "$/protobom/protobom-sbom-identifiers.hjson",
+          "digest": {
+            "sha256": "8f5ba6400aff217c66b68f0319e07582758731fc16d473616532ff7ea768c72c",
+            "sha512": "cdb7cc7ac3658ff3ee0745a4feb9451f2eff438a9d677ad450c107b012eefb39de40e31c153d1cf74039c29b1e3b9928a0343f3470bd381ac7ae05fbc531330b"
+          }
+        },
+        "name": "Other Unique Identifiers of the Software"
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].get_node_list().get_node_descendants(r.id, 0).get_nodes().filter(n, n.type == \"PACKAGE\" && size(n.identifiers) == 0).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "The software described carries no software identifier",
+            "guidance": "Give the software the SBOM describes an identifier others can look it up by, such as a package URL (purl) or a CPE: an external reference (`externalRefs`) of an SPDX package, or the `purl` or `cpe` of a CycloneDX component."
+          },
+          "assessment": {
+            "message": "The software described carries a software identifier"
+          }
+        }
+      ]
+    },
+    {
+      "id": "NIST-ME-DEPENDENCY-IDENTIFIERS",
+      "meta": {
+        "description": "Checks that the direct dependencies of the software carry **software identifiers**. Not every component has one, so not all of them need it: at least one identified dependency is taken as the sign that the SBOM's author looked up what could be looked up. The report defines the field as: *Other identifiers that are used to identify a component, or serve as a look-up key for relevant databases.*",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "IDENTIFIERS",
+            "framework": "NIST-ME",
+            "item": "02"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-DEPENDENCY-IDENTIFIERS",
+          "uri": "$/protobom/protobom-sbom-dependency-identifiers.hjson",
+          "digest": {
+            "sha256": "6939cea95f17845c5b2b86970e07c105ac7a0fadafa06ac6ac7c9c6c7ada29c9",
+            "sha512": "b5fabfd52181054a5d78408e5a6f61d89fbfccf546b6678f7a3b40b0112c4a5f46e76f573df63891f6111b6447cb9104bdb4d87a50dd8c441714a6691ce70583"
+          }
+        },
+        "name": "Other Unique Identifiers of the Dependencies"
+      },
+      "context": {
+        "depth": {
+          "type": "int",
+          "default": 1,
+          "description": "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+        },
+        "includeFiles": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether components that are files are checked too. By default only packages are."
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "size(outputs.counts) > 0 && outputs.counts.all(c, c[0] == 0 || c[1] > 0)",
+          "outputs": {
+            "counts": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, [size((int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.id != r.id)), size((int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.id != r.id).filter(n, size(n.identifiers) > 0))]) : []"
+            },
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.id != r.id).filter(n, size(n.identifiers) == 0).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "None of the direct dependencies of the software described carries a software identifier",
+            "guidance": "Record the identifiers of the dependencies that have one, such as a package URL (purl) or a CPE: an external reference (`externalRefs`) of an SPDX package, or the `purl` or `cpe` of a CycloneDX component. Most SBOM generators add them when they know the package ecosystem."
+          },
+          "assessment": {
+            "message": "Direct dependencies of the software described carry software identifiers"
+          }
+        }
+      ]
+    },
+    {
+      "id": "NIST-ME-RELATIONSHIPS",
+      "meta": {
+        "description": "Checks that the SBOM records **what the software it describes includes**: every top-level component is related to at least one other component. Software with no dependencies at all fails, since an SBOM cannot say so through protobom. The report defines the field as: *Characterizing the relationship that an upstream component X is included in software Y.*",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "RELATIONSHIPS",
+            "framework": "NIST-ME"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-RELATIONSHIPS",
+          "uri": "$/protobom/protobom-sbom-relationships.hjson",
+          "digest": {
+            "sha256": "4fa8521dc197247540c016a748135567ab0b7982e7697c17a590e7cae9454955",
+            "sha512": "02399329bfab5b3f7806fe46a258e49fdd14e4b0ddfe1cda1aa616e891adebb89d1de3e4ab992ba3dbeaf5f5c3479a50b1323597eee888c8609d7045adcab47c"
+          }
+        },
+        "name": "Dependency Relationship"
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "size(outputs.edges) > 0 && outputs.edges.all(e, e > 0)",
+          "outputs": {
+            "edges": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, size(sboms[0].get_node_list().get_node_descendants(r.id, 1).get_edges())) : []"
+            }
+          },
+          "error": {
+            "message": "The software described records no dependency relationships",
+            "guidance": "List the direct dependencies of the software and relate them to it: a `DEPENDS_ON` or `CONTAINS` relationship in SPDX, or an entry of the `dependencies` graph in CycloneDX."
+          },
+          "assessment": {
+            "message": "The software described records its dependency relationships"
+          }
+        }
+      ]
+    },
+    {
+      "id": "NIST-ME-AUTHOR",
+      "meta": {
+        "description": "Checks that the SBOM names the **author of its data**, which is the source of the SBOM and not necessarily the author of the software. The report defines the field as: *The name of the entity that creates the SBOM data for this component.*",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "AUTHOR",
+            "framework": "NIST-ME"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-AUTHOR",
+          "uri": "$/protobom/protobom-sbom-author.hjson",
+          "digest": {
+            "sha256": "f1fe8161317189a6c3a1488510743abbbba058b77e5879781a44c0108603a0c3",
+            "sha512": "75e28f6d6e945aa416993e355ced4316fa55d8a4181414a1ce88957e31e1ce6768a35131f015a0feebc5f0ff71f5973163eb1e8da9b40badd41237c6bcd3b76c"
+          }
+        },
+        "name": "Author of SBOM Data"
+      },
+      "context": {
+        "requireContact": {
+          "type": "bool",
+          "default": false,
+          "description": "Whether an author must be reachable: when true, at least one author has to carry an email address or a URL, not only a name."
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "size(outputs.authors) > 0 && (!context.requireContact || outputs.reachable)",
+          "outputs": {
+            "authors": {
+              "code": "size(sboms) > 0 ? sboms[0].get_authors() : []"
+            },
+            "reachable": {
+              "code": "size(sboms) > 0 && context.requireContact && sboms[0].get_metadata().authors.exists(a, a.email != \"\" || a.url != \"\")"
+            }
+          },
+          "error": {
+            "message": "The SBOM names no author of its data, or none that can be reached",
+            "guidance": "Record who created the SBOM in its metadata: the creators of an SPDX document (`creationInfo.creators`, a `Person` or an `Organization`), or `metadata.authors` in CycloneDX. Where a contact is required, give the author an email address or a URL: in SPDX, `Organization: ACME (sbom@acme.example)`."
+          },
+          "assessment": {
+            "message": "The SBOM names the author of its data"
+          }
+        }
+      ]
+    },
+    {
+      "id": "NIST-ME-TIMESTAMP",
+      "meta": {
+        "description": "Checks that the SBOM records **when it was assembled**. The report defines the field as: *Record of the date and time of the SBOM data assembly.*",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "TIMESTAMP",
+            "framework": "NIST-ME"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-TIMESTAMP",
+          "uri": "$/protobom/protobom-sbom-timestamp.hjson",
+          "digest": {
+            "sha256": "4c4d06712caffce9503390eed6fc05481426a0d85c95ab12b96beff8f49921f6",
+            "sha512": "74596617968c28f98affc63622cf5feb8ad214dba6acc147409d6da5ad56aefdda9fd0c82eee6be7d15d935eb9dada3f614a63c439246fb85f4bb217ceb5d31d"
+          }
+        },
+        "name": "Timestamp"
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "outputs.date > 0",
+          "outputs": {
+            "date": {
+              "code": "size(sboms) > 0 ? int(sboms[0].get_metadata().date) : 0"
+            }
+          },
+          "error": {
+            "message": "The SBOM does not record when it was created",
+            "guidance": "Record the date and time the SBOM was generated in its metadata: `creationInfo.created` in SPDX, or `metadata.timestamp` in CycloneDX."
+          },
+          "assessment": {
+            "message": "The SBOM records when it was created"
           }
         }
       ]

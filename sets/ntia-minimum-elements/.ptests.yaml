@@ -1,0 +1,55 @@
+# Tests for the NTIA minimum elements policy set.
+#
+# The set requires the protobom plugin at v1 and references its policies
+# from its own repository ($/), so every case is floored at the first
+# AMPEL with both.
+#
+# Fixtures (in ../../testdata/protobom): see ../../protobom/.ptests.yaml.
+tests:
+  - name: ntia-minimum-elements-pass-with-complete-spdx
+    policy: policy.hjson
+    expect: PASS
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../../testdata/protobom/spdx-complete.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: ntia-minimum-elements-fail-with-incomplete-spdx
+    policy: policy.hjson
+    expect: FAIL
+    subject: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    attestations:
+      - ../../testdata/protobom/spdx-incomplete.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: ntia-minimum-elements-fail-when-a-dependency-is-incomplete
+    policy: policy.hjson
+    expect: FAIL
+    subject: "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    attestations:
+      - ../../testdata/protobom/spdx-dependency-incomplete.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: ntia-minimum-elements-pass-when-some-dependencies-are-identified
+    policy: policy.hjson
+    expect: PASS
+    subject: "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    attestations:
+      - ../../testdata/protobom/spdx-dependency-partial.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: ntia-minimum-elements-pass-with-an-incomplete-transitive-dependency
+    policy: policy.hjson
+    expect: PASS
+    subject: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    attestations:
+      - ../../testdata/protobom/spdx-transitive-incomplete.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: ntia-minimum-elements-with-cyclonedx
+    policy: policy.hjson
+    expect: PASS
+    subject: "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    attestations:
+      - ../../testdata/protobom/cdx-complete.intoto.json
+    ampel-version: v1.5.1-0

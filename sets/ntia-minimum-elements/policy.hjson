@@ -1,208 +1,129 @@
 {
     id: "NIST-SBOM-ME"
     meta: {
-        name: "NTIA SBOM Minimum Elements"
+        name: "NTIA Minimum Elements for an SBOM"
         description:
             '''
-            Checks that a Software Bill of Materials carries the minimum elements defined by NTIA in *The Minimum Elements for a Software Bill of Materials* (2021): the author and timestamp of the SBOM, and the supplier, name, version, identifiers and dependency relationships of every top-level component.
+            Checks that a Software Bill of Materials carries the **data fields** of [The Minimum Elements For a Software Bill of Materials (SBOM)](https://www.ntia.gov/files/ntia/publications/sbom_minimum_elements_report.pdf), published by the United States Department of Commerce and NTIA on July 12, 2021: the supplier, name, version, identifiers and dependency relationships of its components, and the author and timestamp of the SBOM itself.
+
+            The component fields are checked on the software the SBOM describes and on its **direct dependencies**, the depth the report asks for at a minimum ("all top-level dependencies must be listed with enough detail to seek out the transitive dependencies recursively").
+
+            The report's other minimum elements, *Automation Support* and *Practices and Processes*, are about how SBOMs are produced and shared and cannot be checked against one document, so they are not part of this set. Its *Known Unknowns* practice cannot be checked either.
+
+            Each policy references the framework-agnostic policy under `protobom/` that does the check and lays the control it answers over it. The identifiers are named `NIST-ME` after the set, though the publisher is NTIA.
 
             For the 2026 update of these elements by CISA see the `CISA-SBOM-2026` group.
             '''
+        // The policies read people and fields that the protobom plugin
+        // exposes since v1, and the set references its policies from its own
+        // repository: an engine that has protobom v1 supports both.
+        runtime: "cel@v1?plugin:protobom=v1"
+        version: 2
+        frameworks: [
+            {
+                id: "NIST-ME"
+                name: "NTIA Minimum Elements for an SBOM (2021)"
+                definition: { uri: "https://www.ntia.gov/files/ntia/publications/sbom_minimum_elements_report.pdf" }
+            }
+        ]
     }
     policies: [
-        {
-            id: "NIST-ME-AUTHOR"
-            meta: {
-                name: "SBOM Author"
-                description: "Checks that the SBOM names the author of the SBOM data."
-            }
-            predicates: {
-                types: [
-                    "https://spdx.dev/Document"
-                    "https://spdx.dev/Document/v3"
-                    "https://cyclonedx.org/bom"
-                ]
-            }
-            tenets: [
-                {
-                    outputs: {
-                        authors: {
-                            code: "size(sboms) > 0 ? sboms[0].get_authors() : []"
-                        }
-                    }
-                    code: "size(outputs.authors) > 0"
-                    assessment: {
-                        message: "SBOM author defined"
-                    }
-                    error: {
-                        message: "SBOM document has no authors defined"
-                        guidance: "Ensure the document has author information set in its metadata"
-                    }
-                }
-            ]
-        }
-        {
-            id: "NIST-ME-TIMESTAMP"
-            meta: {
-                name: "SBOM Timestamp"
-                description: "Checks that the SBOM records when it was generated."
-            }
-            predicates: {
-                types: [
-                    "https://spdx.dev/Document"
-                    "https://spdx.dev/Document/v3"
-                    "https://cyclonedx.org/bom"
-                ]
-            }
-            tenets: [
-                {
-                    outputs: {
-                        date: {
-                            code: "size(sboms) > 0 ? sboms[0].get_metadata().date : null"
-                        }
-                    }
-                    code: "int(outputs.date) > 0"
-                    assessment: {
-                        message: "SBOM contains a timestamp"
-                    }
-                }
-            ]
-        }
+        // Supplier Name: The name of an entity that creates, defines, and identifies components.
         {
             id: "NIST-ME-SUPPLIER"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-suppliers.hjson" }
+            }
             meta: {
-                name: "Component Suppliers"
-                description: "Checks that every top-level component of the SBOM names its supplier."
+                name: "Supplier Name"
+                description: "Checks that the software the SBOM describes and each of its direct dependencies names its **supplier**, the originator or manufacturer of the component. The report defines the field as: *The name of an entity that creates, defines, and identifies components.*"
+                controls: [ { framework: "NIST-ME", id: "SUPPLIER" } ]
             }
-            predicates: {
-                types: [
-                    "https://spdx.dev/Document"
-                    "https://spdx.dev/Document/v3"
-                    "https://cyclonedx.org/bom"
-                ]
-            }
-            tenets: [
-                {
-                    outputs: {
-                        suppliers: {
-                            code: "sboms[0].get_node_list().get_root_nodes().map(n, n.suppliers)"
-                        }
-                    }
-                    code: "outputs.suppliers.all(s, size(s) > 0)"
-                    assessment: {
-                        message: "All top level components have supplier info"
-                    }
-                }
-            ]
         }
-        {
-            id: "NIST-ME-VERSION"
-            meta: {
-                name: "Component Versions"
-                description: "Checks that every top-level component of the SBOM has a version."
-            }
-            predicates: {
-                types: [
-                    "https://spdx.dev/Document"
-                    "https://spdx.dev/Document/v3"
-                    "https://cyclonedx.org/bom"
-                ]
-            }
-            tenets: [
-                {
-                    outputs: {
-                        versions: {
-                            code: "sboms[0].get_node_list().get_root_nodes().map(s, s.version)"
-                        }
-                    }
-                    code: "outputs.versions.all(s, s != \"\")"
-                    assessment: {
-                        message: "All top level components have versions"
-                    }
-                }
-            ]
-        }
-        {
-            id: "NIST-ME-IDENTIFIERS"
-            meta: {
-                name: "Component Identifiers"
-                description: "Checks that every top-level component of the SBOM carries at least one software identifier, such as a package URL or a CPE."
-            }
-            predicates: {
-                types: [
-                    "https://spdx.dev/Document"
-                    "https://spdx.dev/Document/v3"
-                    "https://cyclonedx.org/bom"
-                ]
-            }
-            tenets: [
-                {
-                    outputs: {
-                        identifiers: {
-                            code: "sboms[0].get_node_list().get_root_nodes().map(n, n.identifiers)"
-                        }
-                    }
-                    code: "outputs.identifiers.all(s, size(s) > 0)"
-                    assessment: {
-                        message: "Top level components have software identifiers"
-                    }
-                }
-            ]
-        }
+        // Component Name: Designation assigned to a unit of software defined by the original supplier.
         {
             id: "NIST-ME-NAME"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-names.hjson" }
+            }
             meta: {
-                name: "Component Names"
-                description: "Checks that every top-level component of the SBOM has a name."
+                name: "Component Name"
+                description: "Checks that the software the SBOM describes and each of its direct dependencies has a **name**. The report defines the field as: *Designation assigned to a unit of software defined by the original supplier.*"
+                controls: [ { framework: "NIST-ME", id: "NAME" } ]
             }
-            predicates: {
-                types: [
-                    "https://spdx.dev/Document"
-                    "https://spdx.dev/Document/v3"
-                    "https://cyclonedx.org/bom"
-                ]
-            }
-            tenets: [
-                {
-                    outputs: {
-                        names: {
-                            code: "sboms[0].get_node_list().get_root_nodes().map(s, s.name)"
-                        }
-                    }
-                    code: "outputs.names.all(s, s != \"\")"
-                    assessment: {
-                        message: "Top level components have their name set"
-                    }
-                }
-            ]
         }
+        // Version of the Component: Identifier used by the supplier to specify a change in software from a previously identified version.
         {
-            id: "NIST-ME-RELATONSHIPS"
+            id: "NIST-ME-VERSION"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-versions.hjson" }
+            }
             meta: {
-                name: "Dependency Relationships"
-                description: "Checks that every top-level component of the SBOM records its dependency relationships."
+                name: "Version of the Component"
+                description: "Checks that the software the SBOM describes and each of its direct dependencies has a **version**. The report defines the field as: *Identifier used by the supplier to specify a change in software from a previously identified version.*"
+                controls: [ { framework: "NIST-ME", id: "VERSION" } ]
+            }
+        }
+        // Other Unique Identifiers: Other identifiers that are used to identify a component, or serve as a look-up key for relevant databases.
+        {
+            id: "NIST-ME-IDENTIFIERS"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-identifiers.hjson" }
+            }
+            meta: {
+                name: "Other Unique Identifiers of the Software"
+                description: "Checks that the software the SBOM describes carries a **software identifier**, such as a package URL or a CPE. The report says these identifiers \"may not be available for every piece of software, but should be used if they exist\", so this check is **advisory**: it fails softly. The report defines the field as: *Other identifiers that are used to identify a component, or serve as a look-up key for relevant databases.*"
                 enforce: "OFF"
+                controls: [ { framework: "NIST-ME", id: "IDENTIFIERS", item: "01" } ]
             }
-            predicates: {
-                types: [
-                    "https://spdx.dev/Document"
-                    "https://spdx.dev/Document/v3"
-                    "https://cyclonedx.org/bom"
-                ]
+        }
+        // Other Unique Identifiers: Other identifiers that are used to identify a component, or serve as a look-up key for relevant databases.
+        {
+            id: "NIST-ME-DEPENDENCY-IDENTIFIERS"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-dependency-identifiers.hjson" }
             }
-            tenets: [
-                {
-                    outputs: {
-                        descendants: {
-                            code: "sboms[0].get_node_list().get_root_nodes().map(n, sboms[0].get_node_list().get_node_descendants(n.id, 1))"
-                        }
-                    }
-                    code: "outputs.descendants.all(nl, size(nl.get_edges()) > 0)"
-                    assessment: {
-                        message: "All top level components have depedency relationships"
-                    }
-                }
-            ]
+            meta: {
+                name: "Other Unique Identifiers of the Dependencies"
+                description: "Checks that the direct dependencies of the software carry **software identifiers**. Not every component has one, so not all of them need it: at least one identified dependency is taken as the sign that the SBOM's author looked up what could be looked up. The report defines the field as: *Other identifiers that are used to identify a component, or serve as a look-up key for relevant databases.*"
+                controls: [ { framework: "NIST-ME", id: "IDENTIFIERS", item: "02" } ]
+            }
+        }
+        // Dependency Relationship: Characterizing the relationship that an upstream component X is included in software Y.
+        {
+            id: "NIST-ME-RELATIONSHIPS"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-relationships.hjson" }
+            }
+            meta: {
+                name: "Dependency Relationship"
+                description: "Checks that the SBOM records **what the software it describes includes**: every top-level component is related to at least one other component. Software with no dependencies at all fails, since an SBOM cannot say so through protobom. The report defines the field as: *Characterizing the relationship that an upstream component X is included in software Y.*"
+                controls: [ { framework: "NIST-ME", id: "RELATIONSHIPS" } ]
+            }
+        }
+        // Author of SBOM Data: The name of the entity that creates the SBOM data for this component.
+        {
+            id: "NIST-ME-AUTHOR"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-author.hjson" }
+            }
+            meta: {
+                name: "Author of SBOM Data"
+                description: "Checks that the SBOM names the **author of its data**, which is the source of the SBOM and not necessarily the author of the software. The report defines the field as: *The name of the entity that creates the SBOM data for this component.*"
+                controls: [ { framework: "NIST-ME", id: "AUTHOR" } ]
+            }
+        }
+        // Timestamp: Record of the date and time of the SBOM data assembly.
+        {
+            id: "NIST-ME-TIMESTAMP"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-timestamp.hjson" }
+            }
+            meta: {
+                name: "Timestamp"
+                description: "Checks that the SBOM records **when it was assembled**. The report defines the field as: *Record of the date and time of the SBOM data assembly.*"
+                controls: [ { framework: "NIST-ME", id: "TIMESTAMP" } ]
+            }
         }
     ]
 }
