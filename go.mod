@@ -5,9 +5,9 @@ go 1.27.0
 require github.com/carabiner-dev/lexecutor v0.0.2-0.20261105032841-384d62044700
 
 require (
-	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20260825204119-511051f7f437.2 // indirect
+	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20261204210525-474a40234d2e.2 // indirect
 	buf.build/go/protovalidate v1.4.1 // indirect
-	cel.dev/cel-go v0.33.2 // indirect
+	cel.dev/cel-go v0.33.4 // indirect
 	cel.dev/expr v0.25.3 // indirect
 	cloud.google.com/go v0.123.0 // indirect
 	cloud.google.com/go/auth v0.20.0 // indirect
@@ -177,20 +177,21 @@ require (
 	github.com/olekukonko/tablewriter v1.1.5 // indirect
 	github.com/opencontainers/go-digest v1.0.0 // indirect
 	github.com/opencontainers/image-spec v1.1.1 // indirect
-	github.com/openvex/go-vex v0.2.9 // indirect
+	github.com/openvex/go-vex v0.2.10 // indirect
 	github.com/ossf/osv-schema/bindings/go v0.0.0-20260730052020-9509daabeece // indirect
 	github.com/package-url/packageurl-go v0.1.7 // indirect
 	github.com/pandatix/go-cvss v0.6.4 // indirect
 	github.com/pjbgf/sha1cd v0.8.0 // indirect
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	github.com/policylabs/ampel v1.5.1-0.20261108194937-48f8f042a69b // indirect
+	github.com/policylabs/ampel v1.5.1-0.20261215045059-40d08f3e0500 // indirect
 	github.com/policylabs/attestation v0.3.2-0.20261211003600-09477f96d2af // indirect
 	github.com/policylabs/collector v0.5.0 // indirect
-	github.com/policylabs/policy v0.7.1-0.20261211054117-d087824c21d2 // indirect
+	github.com/policylabs/compliance v0.1.2-0.20261210232453-989e833fc5d0 // indirect
+	github.com/policylabs/policy v0.7.1-0.20261215011909-8fbbd1493b43 // indirect
 	github.com/policylabs/predicates v0.6.2 // indirect
 	github.com/policylabs/signer v0.8.0 // indirect
-	github.com/protobom/cel v0.1.5 // indirect
+	github.com/protobom/cel v0.1.7-0.20261215042227-4462fb1c6713 // indirect
 	github.com/protobom/protobom v0.7.0 // indirect
 	github.com/regclient/regclient v0.12.0 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
