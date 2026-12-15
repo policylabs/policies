@@ -184,15 +184,15 @@ require (
 	github.com/pjbgf/sha1cd v0.8.0 // indirect
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	github.com/policylabs/ampel v1.5.1-0.20261215045059-40d08f3e0500 // indirect
+	github.com/policylabs/ampel v1.5.1-0.20261215065928-89b1cb835a28 // indirect
 	github.com/policylabs/attestation v0.3.2-0.20261211003600-09477f96d2af // indirect
 	github.com/policylabs/collector v0.5.0 // indirect
 	github.com/policylabs/compliance v0.1.2-0.20261210232453-989e833fc5d0 // indirect
-	github.com/policylabs/policy v0.7.1-0.20261215011909-8fbbd1493b43 // indirect
+	github.com/policylabs/policy v0.7.1-0.20261215024234-a6b041345eaa // indirect
 	github.com/policylabs/predicates v0.6.2 // indirect
 	github.com/policylabs/signer v0.8.0 // indirect
-	github.com/protobom/cel v0.1.7-0.20261215042227-4462fb1c6713 // indirect
-	github.com/protobom/protobom v0.7.0 // indirect
+	github.com/protobom/cel v0.1.7-0.20261215064929-8cdafd79c061 // indirect
+	github.com/protobom/protobom v0.7.1-0.20261215064510-f36ceeedf5bd // indirect
 	github.com/regclient/regclient v0.12.0 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
 	github.com/ryanuber/go-glob v1.0.0 // indirect
