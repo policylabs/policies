@@ -5,8 +5,11 @@
 <!-- policyctl:index:policies:begin -->
 | ID | Name | Version | Predicate types |
 |----|------|---------|-----------------|
+| [`PROTOBOM-ARTIFACT-HASHES`](protobom-sbom-artifact-hashes.md) | Deployable Component Hashes |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-AUTHOR`](protobom-sbom-author.md) | SBOM Author |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
+| [`PROTOBOM-COMPONENT-PROPERTY`](protobom-sbom-component-property.md) | Component Property |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-DEPENDENCY-IDENTIFIERS`](protobom-sbom-dependency-identifiers.md) | Dependency Identifiers |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
+| [`PROTOBOM-FILENAMES`](protobom-sbom-filenames.md) | Component Filenames |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-IDENTIFIERS`](protobom-sbom-identifiers.md) | Component Identifiers |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-NAME`](protobom-sbom-names.md) | Component Names |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-ORIGINATORS`](protobom-sbom-originators.md) | Component Creators |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |

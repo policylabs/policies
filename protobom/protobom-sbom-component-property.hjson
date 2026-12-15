@@ -1,0 +1,87 @@
+{
+    id: "PROTOBOM-COMPONENT-PROPERTY"
+    meta: {
+        name: "Component Property"
+        description:
+            '''
+            Checks that the SBOM states a **property** of the software it describes and of its dependencies: one of the facts about the file a component is delivered as that the formats have no field for, such as whether it is executable, an archive or a structured file.
+
+            The property is named by the context value `property`, which has to be set: `bsi:component:executable`, `bsi:component:archive` or `bsi:component:structured` of the [BSI taxonomy](https://github.com/BSI-Bund/tr-03183-cyclonedx-property-taxonomy), or any other. The context value `values` lists the values it may take, separated by commas; left empty, any value will do.
+
+            **Fails** when any of the components states no such property or a value that is not allowed, or when the SBOM describes no software. The components at fault are listed in the `missing` output of each tenet.
+
+            **Two shapes are accepted**, as the formats differ in where they keep what is known about the file a component is delivered as. In CycloneDX it is recorded on the component itself. In SPDX 3 the file is an element of its own, tied to the package as its *distribution artifact* (`hasDistributionArtifact`). The policy passes when every component checked is in order one way or the other. On a CycloneDX component the property is one of its `properties`. In SPDX 3 these facts are purposes of the distribution artifact (`software_additionalPurpose`), which are listed when they hold and left out when they do not: **nothing there tells a component that is not executable from one that does not say**. So for SPDX 3 the policy can only check that the component has a distribution artifact to carry them.
+
+            **Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
+
+            The SBOM is read through [protobom](https://github.com/protobom/protobom). Reading a component's properties needs AMPEL v1.5.1 or newer.
+            '''
+        assert_mode: "OR"
+    }
+    context: {
+        depth: {
+            type: "int"
+            default: 1
+            description: "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+        }
+        includeFiles: {
+            type: "bool"
+            default: false
+            description: "Whether components that are files are checked too. By default only packages are."
+        }
+        property: {
+            type: "string"
+            required: true
+            description: "The name of the property each component has to state: bsi:component:executable."
+        }
+        values: {
+            type: "string"
+            default: ""
+            description: "The values the property may take, separated by commas: executable,non-executable. Empty accepts any value that is not empty."
+        }
+    }
+    predicates: {
+        types: [
+            "https://spdx.dev/Document"
+            "https://spdx.dev/Document/v3"
+            "https://cyclonedx.org/bom"
+        ]
+    }
+    tenets: [
+        {
+            // The field on the component itself: how CycloneDX records it.
+            id: "component"
+            outputs: {
+                missing: {
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(n.properties.exists(p, p.name == context.property && (context.values == \"\" ? p.data != \"\" : p.data in context.values.split(\",\"))))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                }
+            }
+            code: "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)"
+            assessment: {
+                message: "The components checked state the property"
+            }
+            error: {
+                message: "Components of the SBOM do not state the property, or state a value that is not allowed"
+                guidance: "In CycloneDX, give each component listed in the `missing` output the property with one of its allowed values, in `properties`."
+            }
+        }
+        {
+            // The field on the component's distribution artifact: how
+            // SPDX 3 records it.
+            id: "artifact"
+            outputs: {
+                missing: {
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(n.type == \"FILE\" || sboms[0].get_node_list().get_edges().filter(e, e.from == n.id && e.type == protobom.protobom.Edge.Type.distributionArtifact).map(e, e.to.map(id, sboms[0].get_node_list().get_node_by_id(id))).exists(l, size(l) > 0))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                }
+            }
+            code: "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)"
+            assessment: {
+                message: "The components checked have a distribution artifact to carry the property"
+            }
+            error: {
+                message: "Components of the SBOM have no distribution artifact"
+                guidance: "In SPDX 3, tie each package listed in the `missing` output to the file it is delivered as by a `hasDistributionArtifact` relationship, and list what holds of the file in its `software_additionalPurpose`."
+            }
+        }
+    ]
+}

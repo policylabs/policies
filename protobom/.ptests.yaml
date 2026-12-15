@@ -21,6 +21,11 @@
 #                      dependency's carry a name and nothing else
 #   spdx3-bsi        - the same SBOM as SPDX 3.0.1, where the guideline
 #                      puts the file's fields on a distribution artifact
+#   cdx-bsi-no-file-data - cdx-bsi whose dependency has no filename, an
+#                      executable property of a value that is not one,
+#                      and a SHA-256 hash in place of the SHA-512
+#   spdx3-bsi-no-artifact - spdx3-bsi whose dependency has no distribution
+#                      artifact
 #   cdx-complete     - CycloneDX 1.6 SBOM carrying every minimum element
 #   cdx-minimal      - CycloneDX 1.6 SBOM without serialNumber, version or
 #                      lifecycles
@@ -667,4 +672,204 @@ tests:
     subject: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
     attestations:
       - ../testdata/protobom/spdx-incomplete.intoto.json
+    ampel-version: v1.5.1-0
+
+  # What is known about the file a component is delivered as. A CycloneDX
+  # document keeps it on the component, an SPDX 3 one on the package's
+  # distribution artifact: each policy has a tenet for either and passes
+  # on one.
+
+  # Component Filenames
+  - name: filenames-pass-with-cyclonedx-properties
+    policy: protobom-sbom-filenames.hjson
+    expect: PASS
+    subject: "sha256:b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5"
+    attestations:
+      - ../testdata/protobom/cdx-bsi.intoto.json
+    context:
+      - name: depth
+        value: -1
+    ampel-version: v1.5.1-0
+  - name: filenames-pass-with-spdx3-artifacts
+    policy: protobom-sbom-filenames.hjson
+    expect: PASS
+    subject: "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi.intoto.json
+    context:
+      - name: depth
+        value: -1
+    ampel-version: v1.5.1-0
+  - name: filenames-fail-without-the-property
+    policy: protobom-sbom-filenames.hjson
+    expect: FAIL
+    subject: "sha256:b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8"
+    attestations:
+      - ../testdata/protobom/cdx-bsi-no-file-data.intoto.json
+    context:
+      - name: depth
+        value: -1
+    ampel-version: v1.5.1-0
+  - name: filenames-fail-without-an-artifact
+    policy: protobom-sbom-filenames.hjson
+    expect: FAIL
+    subject: "sha256:b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi-no-artifact.intoto.json
+    context:
+      - name: depth
+        value: -1
+    ampel-version: v1.5.1-0
+  - name: filenames-pass-on-the-software-alone
+    policy: protobom-sbom-filenames.hjson
+    expect: PASS
+    subject: "sha256:b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8"
+    attestations:
+      - ../testdata/protobom/cdx-bsi-no-file-data.intoto.json
+    context:
+      - name: depth
+        value: 0
+    ampel-version: v1.5.1-0
+
+  # Deployable Component Hashes
+  - name: artifact-hashes-pass-with-cyclonedx-references
+    policy: protobom-sbom-artifact-hashes.hjson
+    expect: PASS
+    subject: "sha256:b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5"
+    attestations:
+      - ../testdata/protobom/cdx-bsi.intoto.json
+    context:
+      - name: depth
+        value: -1
+      - name: algorithm
+        value: SHA512
+    ampel-version: v1.5.1-0
+  - name: artifact-hashes-pass-with-spdx3-artifacts
+    policy: protobom-sbom-artifact-hashes.hjson
+    expect: PASS
+    subject: "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi.intoto.json
+    context:
+      - name: depth
+        value: -1
+      - name: algorithm
+        value: SHA512
+    ampel-version: v1.5.1-0
+  - name: artifact-hashes-fail-with-another-algorithm
+    policy: protobom-sbom-artifact-hashes.hjson
+    expect: FAIL
+    subject: "sha256:b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8"
+    attestations:
+      - ../testdata/protobom/cdx-bsi-no-file-data.intoto.json
+    context:
+      - name: depth
+        value: -1
+      - name: algorithm
+        value: SHA512
+    ampel-version: v1.5.1-0
+  - name: artifact-hashes-pass-with-any-algorithm
+    policy: protobom-sbom-artifact-hashes.hjson
+    expect: PASS
+    subject: "sha256:b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8"
+    attestations:
+      - ../testdata/protobom/cdx-bsi-no-file-data.intoto.json
+    context:
+      - name: depth
+        value: -1
+    ampel-version: v1.5.1-0
+  - name: artifact-hashes-fail-without-an-artifact
+    policy: protobom-sbom-artifact-hashes.hjson
+    expect: FAIL
+    subject: "sha256:b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi-no-artifact.intoto.json
+    context:
+      - name: depth
+        value: -1
+      - name: algorithm
+        value: SHA512
+    ampel-version: v1.5.1-0
+
+  # Component Property. For SPDX 3 a present artifact is all there is to
+  # check: a purpose that does not hold is left out.
+  - name: property-passes-with-cyclonedx-properties
+    policy: protobom-sbom-component-property.hjson
+    expect: PASS
+    subject: "sha256:b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5"
+    attestations:
+      - ../testdata/protobom/cdx-bsi.intoto.json
+    context:
+      - name: depth
+        value: -1
+      - name: property
+        value: "bsi:component:executable"
+      - name: values
+        value: "executable,non-executable"
+    ampel-version: v1.5.1-0
+  - name: property-passes-with-spdx3-artifacts
+    policy: protobom-sbom-component-property.hjson
+    expect: PASS
+    subject: "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi.intoto.json
+    context:
+      - name: depth
+        value: -1
+      - name: property
+        value: "bsi:component:executable"
+      - name: values
+        value: "executable,non-executable"
+    ampel-version: v1.5.1-0
+  - name: property-fails-with-a-value-not-allowed
+    policy: protobom-sbom-component-property.hjson
+    expect: FAIL
+    subject: "sha256:b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8"
+    attestations:
+      - ../testdata/protobom/cdx-bsi-no-file-data.intoto.json
+    context:
+      - name: depth
+        value: -1
+      - name: property
+        value: "bsi:component:executable"
+      - name: values
+        value: "executable,non-executable"
+    ampel-version: v1.5.1-0
+  - name: property-passes-with-any-value
+    policy: protobom-sbom-component-property.hjson
+    expect: PASS
+    subject: "sha256:b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8"
+    attestations:
+      - ../testdata/protobom/cdx-bsi-no-file-data.intoto.json
+    context:
+      - name: depth
+        value: -1
+      - name: property
+        value: "bsi:component:executable"
+    ampel-version: v1.5.1-0
+  - name: property-fails-when-missing
+    policy: protobom-sbom-component-property.hjson
+    expect: FAIL
+    subject: "sha256:b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8"
+    attestations:
+      - ../testdata/protobom/cdx-bsi-no-file-data.intoto.json
+    context:
+      - name: depth
+        value: -1
+      - name: property
+        value: "bsi:component:archive"
+    ampel-version: v1.5.1-0
+  - name: property-fails-without-an-artifact
+    policy: protobom-sbom-component-property.hjson
+    expect: FAIL
+    subject: "sha256:b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi-no-artifact.intoto.json
+    context:
+      - name: depth
+        value: -1
+      - name: property
+        value: "bsi:component:executable"
+      - name: values
+        value: "executable,non-executable"
     ampel-version: v1.5.1-0

@@ -1,0 +1,82 @@
+{
+    id: "PROTOBOM-ARTIFACT-HASHES"
+    meta: {
+        name: "Deployable Component Hashes"
+        description:
+            '''
+            Checks that the SBOM records a **hash of the deployable form** of the software it describes and of its dependencies: a checksum of the file a component is delivered as, by which the file can be checked against the SBOM.
+
+            **Fails** when any of them records no such hash, or when the SBOM describes no software. The components at fault are listed in the `missing` output of each tenet.
+
+            The context value `algorithm` names the hash algorithm that has to be there, as protobom names it (`SHA256`, `SHA512`). Left empty, the default, any hash will do. BSI TR-03183 asks for `SHA512`.
+
+            **Two shapes are accepted**, as the formats differ in where they keep what is known about the file a component is delivered as. In CycloneDX it is recorded on the component itself. In SPDX 3 the file is an element of its own, tied to the package as its *distribution artifact* (`hasDistributionArtifact`). The policy passes when every component checked is in order one way or the other. On a CycloneDX component the hash is one of the component's own or one of an external reference of it, where the BSI guideline puts it (the `distribution` reference). In SPDX 3 it is a hash of the distribution artifact.
+
+            **Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.
+
+            The SBOM is read through [protobom](https://github.com/protobom/protobom). Reading the hashes of a reference needs AMPEL v1.5.1 or newer.
+            '''
+        assert_mode: "OR"
+    }
+    context: {
+        depth: {
+            type: "int"
+            default: 1
+            description: "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+        }
+        includeFiles: {
+            type: "bool"
+            default: false
+            description: "Whether components that are files are checked too. By default only packages are."
+        }
+        algorithm: {
+            type: "string"
+            default: ""
+            description: "The hash algorithm a component has to carry a hash of, as protobom names it: SHA256, SHA512. Empty accepts any."
+        }
+    }
+    predicates: {
+        types: [
+            "https://spdx.dev/Document"
+            "https://spdx.dev/Document/v3"
+            "https://cyclonedx.org/bom"
+        ]
+    }
+    tenets: [
+        {
+            // The field on the component itself: how CycloneDX records it.
+            id: "component"
+            outputs: {
+                missing: {
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !((context.algorithm == \"\" ? size(n.hashes) > 0 : context.algorithm in n.hashes) || n.external_references.exists(e, (context.algorithm == \"\" ? size(e.hashes) > 0 : context.algorithm in e.hashes)))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                }
+            }
+            code: "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)"
+            assessment: {
+                message: "The components checked record a hash of their deployable form"
+            }
+            error: {
+                message: "Components of the SBOM record no hash of their deployable form, or none of the algorithm asked for"
+                guidance: "In CycloneDX, give each component listed in the `missing` output the hash of the file it is delivered as: in the `hashes` of its `distribution` external reference, or in its own."
+            }
+        }
+        {
+            // The field on the component's distribution artifact: how
+            // SPDX 3 records it.
+            id: "artifact"
+            outputs: {
+                missing: {
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(sboms[0].get_node_list().get_edges().filter(e, e.from == n.id && e.type == protobom.protobom.Edge.Type.distributionArtifact).map(e, e.to.map(id, sboms[0].get_node_list().get_node_by_id(id))).exists(l, l.exists(f, (context.algorithm == \"\" ? size(dyn(f).hashes) > 0 : context.algorithm in dyn(f).hashes))))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                }
+            }
+            code: "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)"
+            assessment: {
+                message: "The components checked have a distribution artifact with a hash"
+            }
+            error: {
+                message: "Components of the SBOM have no distribution artifact with a hash, or none of the algorithm asked for"
+                guidance: "In SPDX 3, tie each package listed in the `missing` output to the file it is delivered as by a `hasDistributionArtifact` relationship, and give that file a hash in `verifiedUsing`."
+            }
+        }
+    ]
+}

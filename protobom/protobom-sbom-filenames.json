@@ -1,0 +1,74 @@
+{
+  "id": "PROTOBOM-FILENAMES",
+  "meta": {
+    "description": "Checks that the SBOM records the **filename** of the software it describes and of its dependencies: the actual name of the file a component is delivered as, not its path.\n\n**Fails** when any of them records no filename, or when the SBOM describes no software. The components at fault are listed in the `missing` output of each tenet.\n\n**Two shapes are accepted**, as the formats differ in where they keep what is known about the file a component is delivered as. In CycloneDX it is recorded on the component itself. In SPDX 3 the file is an element of its own, tied to the package as its *distribution artifact* (`hasDistributionArtifact`). The policy passes when every component checked is in order one way or the other. On a CycloneDX component the filename is the property named by the context value `property`, by default `bsi:component:filename` of the [BSI taxonomy](https://github.com/BSI-Bund/tr-03183-cyclonedx-property-taxonomy), as the format has no field for it. In SPDX 3 it is the name of the distribution artifact. A component that is itself a file is in order when it has a name.\n\n**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom). Reading a component's properties needs AMPEL v1.5.1 or newer.",
+    "assertMode": "OR",
+    "enforce": "ON",
+    "origin": {
+      "name": "protobom-sbom-filenames.hjson",
+      "digest": {
+        "sha256": "8bacf9998321e1d2cd3c5efc8d8dc39252888120bbff89b4b29cd04148d1f911",
+        "sha512": "528964083f66671315509fb60f79b4098de39a24f373ec46db02b129b8eace7cc87516727f3289f669ef13d6c85f42d6728b1d0c9e579c5b17d7c6d5cad5f4d5"
+      }
+    },
+    "name": "Component Filenames"
+  },
+  "context": {
+    "depth": {
+      "type": "int",
+      "default": 1,
+      "description": "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+    },
+    "includeFiles": {
+      "type": "bool",
+      "default": false,
+      "description": "Whether components that are files are checked too. By default only packages are."
+    },
+    "property": {
+      "type": "string",
+      "default": "bsi:component:filename",
+      "description": "The name of the property that holds a component's filename where the format has no field for it, as CycloneDX."
+    }
+  },
+  "predicates": {
+    "types": [
+      "https://spdx.dev/Document",
+      "https://spdx.dev/Document/v3",
+      "https://cyclonedx.org/bom"
+    ]
+  },
+  "tenets": [
+    {
+      "id": "component",
+      "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+      "outputs": {
+        "missing": {
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !(n.file_name != \"\" || n.properties.exists(p, p.name == context.property && p.data != \"\"))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+        }
+      },
+      "error": {
+        "message": "Components of the SBOM record no filename",
+        "guidance": "In CycloneDX, give each component listed in the `missing` output a property holding the name of the file it is delivered as: `bsi:component:filename`."
+      },
+      "assessment": {
+        "message": "The components checked record their filename"
+      }
+    },
+    {
+      "id": "artifact",
+      "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
+      "outputs": {
+        "missing": {
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && !((n.type == \"FILE\" && n.name != \"\") || sboms[0].get_node_list().get_edges().filter(e, e.from == n.id && e.type == protobom.protobom.Edge.Type.distributionArtifact).map(e, e.to.map(id, sboms[0].get_node_list().get_node_by_id(id))).exists(l, l.exists(f, f.name != \"\")))).map(n, n.name != \"\" ? n.name : n.id)) : []"
+        }
+      },
+      "error": {
+        "message": "Components of the SBOM have no named distribution artifact",
+        "guidance": "In SPDX 3, tie each package listed in the `missing` output to the file it is delivered as, a `software_File` with a `name`, by a `hasDistributionArtifact` relationship."
+      },
+      "assessment": {
+        "message": "The components checked have a named distribution artifact"
+      }
+    }
+  ]
+}
