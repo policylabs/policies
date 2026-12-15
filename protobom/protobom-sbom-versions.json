@@ -1,17 +1,29 @@
 {
   "id": "PROTOBOM-SBOM-VERSIONS",
   "meta": {
-    "description": "Checks that the SBOM records the **version** of the software it describes and of each of its direct dependencies: the identifier its supplier uses to tell one delivery of the software from another.\n\n**Fails** when any of them has no version, or when the SBOM describes no software. The components at fault are listed in the `missing` output.\n\nOnly packages are looked at, not files.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
+    "description": "Checks that the SBOM records the **version** of the software it describes and of its dependencies: the identifier its supplier uses to tell one delivery of the software from another.\n\n**Fails** when any of them has no version, or when the SBOM describes no software. The components at fault are listed in the `missing` output.\n\n**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-versions.hjson",
       "digest": {
-        "sha256": "50cc67f7d1c461108736136ec91f2d23fcd1c7f2637f1b7f1e93000d2338609c",
-        "sha512": "21b9467582ad91fdab09be860bd3dfc15add85a61ea4125ec5420a5e3a158d6c932f70749c5136ddb5a15f0481b6c06a6019473d59615d3a4f34942608e08e77"
+        "sha256": "af79f6b82bf87f0848c94287ba5cefc06f82fc105ffe33209faac62a50659ef2",
+        "sha512": "00b9efe3f187899fea031d18b43064ff0249e9ce61096d0c94e54b6038a04c0fb01d3ba298a34a4fd4d0b95e3d5f576c49cb22c3e526303a2aa5519a07bca2cc"
       }
     },
     "name": "Component Versions"
+  },
+  "context": {
+    "depth": {
+      "type": "int",
+      "default": 1,
+      "description": "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+    },
+    "includeFiles": {
+      "type": "bool",
+      "default": false,
+      "description": "Whether components that are files are checked too. By default only packages are."
+    }
   },
   "predicates": {
     "types": [
@@ -25,7 +37,7 @@
       "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
       "outputs": {
         "missing": {
-          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.version == \"\").map(n, n.name != \"\" ? n.name : n.id)) : []"
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.version == \"\").map(n, n.name != \"\" ? n.name : n.id)) : []"
         }
       },
       "error": {

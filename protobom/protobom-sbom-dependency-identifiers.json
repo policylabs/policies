@@ -1,17 +1,29 @@
 {
   "id": "PROTOBOM-DEPENDENCY-IDENTIFIERS",
   "meta": {
-    "description": "Checks that the direct dependencies of the software the SBOM describes carry **software identifiers**, such as package URLs (purl) or CPEs.\n\nAn identifier may not exist for every component, so not all of them need one: at least one identified dependency is taken as the sign that whoever made the SBOM looked up what could be looked up.\n\n**Fails** when the software has dependencies and none of them carries an identifier, or when the SBOM describes no software. Software with no dependencies passes. The dependencies with no identifier are listed in the `missing` output.\n\nThe identifiers of the software itself are checked by `PROTOBOM-IDENTIFIERS`.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
+    "description": "Checks that the dependencies of the software the SBOM describes carry **software identifiers**, such as package URLs (purl) or CPEs.\n\nAn identifier may not exist for every component, so not all of them need one: at least one identified dependency is taken as the sign that whoever made the SBOM looked up what could be looked up.\n\n**Fails** when the software has dependencies within the depth checked and none of them carries an identifier, or when the SBOM describes no software. Software with no dependencies passes. The dependencies with no identifier are listed in the `missing` output.\n\n**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks nothing and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.\n\nThe identifiers of the software itself are checked by `PROTOBOM-IDENTIFIERS`.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-dependency-identifiers.hjson",
       "digest": {
-        "sha256": "3316a2a667bf2d3caffa314eadc7f63e3eb3638b1890bd65a45166dc3bd07ee0",
-        "sha512": "54d7fe7a8a9ddfd81ad6c77ae262d0df6d67d5964c67130493191835368b80beb4c6306197dc070c9b4003588ef7e2e68782eb14087d1d673e41b1bee68717f8"
+        "sha256": "6939cea95f17845c5b2b86970e07c105ac7a0fadafa06ac6ac7c9c6c7ada29c9",
+        "sha512": "b5fabfd52181054a5d78408e5a6f61d89fbfccf546b6678f7a3b40b0112c4a5f46e76f573df63891f6111b6447cb9104bdb4d87a50dd8c441714a6691ce70583"
       }
     },
     "name": "Dependency Identifiers"
+  },
+  "context": {
+    "depth": {
+      "type": "int",
+      "default": 1,
+      "description": "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+    },
+    "includeFiles": {
+      "type": "bool",
+      "default": false,
+      "description": "Whether components that are files are checked too. By default only packages are."
+    }
   },
   "predicates": {
     "types": [
@@ -25,10 +37,10 @@
       "code": "size(outputs.counts) > 0 && outputs.counts.all(c, c[0] == 0 || c[1] > 0)",
       "outputs": {
         "counts": {
-          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, [size(sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.id != r.id)), size(sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.id != r.id).filter(n, size(n.identifiers) > 0))]) : []"
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, [size((int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.id != r.id)), size((int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.id != r.id).filter(n, size(n.identifiers) > 0))]) : []"
         },
         "missing": {
-          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.id != r.id).filter(n, size(n.identifiers) == 0).map(n, n.name != \"\" ? n.name : n.id)) : []"
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.id != r.id).filter(n, size(n.identifiers) == 0).map(n, n.name != \"\" ? n.name : n.id)) : []"
         }
       },
       "error": {

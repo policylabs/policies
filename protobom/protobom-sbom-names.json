@@ -1,17 +1,29 @@
 {
   "id": "PROTOBOM-NAME",
   "meta": {
-    "description": "Checks that the SBOM **names** the software it describes and each of its direct dependencies.\n\n**Fails** when any of them has no name, or when the SBOM describes no software. The components at fault are listed in the `missing` output.\n\nOnly packages are looked at, not files.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
+    "description": "Checks that the SBOM **names** the software it describes and its dependencies.\n\n**Fails** when any of them has no name, or when the SBOM describes no software. The components at fault are listed in the `missing` output.\n\n**Which components are checked** is set by two context values. `depth` says how many levels of dependencies below the software described are looked at: `1`, the default, stops at its direct dependencies, `0` checks the software alone and a negative value checks every component the SBOM lists. `includeFiles` adds the components that are files; by default only packages are checked.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "protobom-sbom-names.hjson",
       "digest": {
-        "sha256": "7a709ad85e5efcc3ab231027de1e403cfbd9a5de193cc57f17b8af4aa8152c0b",
-        "sha512": "d482e95cc9b7027fcf2115aac278edaff40891914f39fededffa504dc7341e6a3dd7794710d02b3ab19b6bb7c6bef2fef2c596306baa79dd949a87df2ad7f4fb"
+        "sha256": "66a588e7f7ba5f429e68e6eec794546632a48fa3e9e1dd4f7cb4504414c0ff46",
+        "sha512": "09d5409d42ddbbc02dee5fe66ce1d6b6ca23d1af7ea048b131910cebcac06836da3afcd26b16f4de603745538b19660a4dc5db8717dcf053296e543a20ea6131"
       }
     },
     "name": "Component Names"
+  },
+  "context": {
+    "depth": {
+      "type": "int",
+      "default": 1,
+      "description": "How many levels of dependencies below the software the SBOM describes are checked: 0 checks only the software itself, 1 also its direct dependencies, 2 theirs as well. A negative value checks every component the SBOM lists."
+    },
+    "includeFiles": {
+      "type": "bool",
+      "default": false,
+      "description": "Whether components that are files are checked too. By default only packages are."
+    }
   },
   "predicates": {
     "types": [
@@ -25,7 +37,7 @@
       "code": "size(outputs.missing) > 0 && outputs.missing.all(l, size(l) == 0)",
       "outputs": {
         "missing": {
-          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.name == \"\").map(n, n.name != \"\" ? n.name : n.id)) : []"
+          "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, (int(context.depth) < 0 ? sboms[0].get_node_list().get_nodes() : sboms[0].get_node_list().get_node_descendants(r.id, int(context.depth)).get_nodes()).filter(n, (context.includeFiles || n.type == \"PACKAGE\") && n.name == \"\").map(n, n.name != \"\" ? n.name : n.id)) : []"
         }
       },
       "error": {
