@@ -1366,3 +1366,32 @@ tests:
     subject: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
     attestations:
       - ../testdata/protobom/spdx-incomplete.intoto.json
+
+  # SBOM per build: only an SBOM about the version being verified counts.
+  - name: per-build-passes-with-spdx
+    policy: protobom-sbom-per-build.hjson
+    expect: PASS
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json
+
+  - name: per-build-passes-with-spdx3
+    policy: protobom-sbom-per-build.hjson
+    expect: PASS
+    subject: "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    attestations:
+      - ../testdata/protobom/spdx3-complete.intoto.json
+
+  - name: per-build-passes-with-cyclonedx
+    policy: protobom-sbom-per-build.hjson
+    expect: PASS
+    subject: "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    attestations:
+      - ../testdata/protobom/cdx-complete.intoto.json
+
+  - name: per-build-fails-with-the-sbom-of-another-version
+    policy: protobom-sbom-per-build.hjson
+    expect: FAIL
+    subject: "sha256:0123012301230123012301230123012301230123012301230123012301230123"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json

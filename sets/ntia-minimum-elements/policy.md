@@ -1,10 +1,10 @@
 # NTIA Minimum Elements for an SBOM
 
-Checks that a Software Bill of Materials carries the **data fields** of [The Minimum Elements For a Software Bill of Materials (SBOM)](https://www.ntia.gov/files/ntia/publications/sbom_minimum_elements_report.pdf), published by the United States Department of Commerce and NTIA on July 12, 2021: the supplier, name, version, identifiers and dependency relationships of its components, and the author and timestamp of the SBOM itself. It also checks the two of the report's other minimum elements that a document can answer: its **format** and its **depth**.
+Checks that a Software Bill of Materials carries the **data fields** of [The Minimum Elements For a Software Bill of Materials (SBOM)](https://www.ntia.gov/files/ntia/publications/sbom_minimum_elements_report.pdf), published by the United States Department of Commerce and NTIA on July 12, 2021: the supplier, name, version, identifiers and dependency relationships of its components, and the author and timestamp of the SBOM itself. It also checks three of the report's other minimum elements: the SBOM's **format**, its **depth** and its **frequency**, that this version of the software has an SBOM of its own.
 
 The component fields are checked on the software the SBOM describes and on its **direct dependencies**, the depth the report asks for at a minimum ("all top-level dependencies must be listed with enough detail to seek out the transitive dependencies recursively").
 
-The report's remaining practices are not part of this set. *Frequency*, *Distribution and Delivery*, *Access Control* and *Accommodation of Mistakes* are about how SBOMs are produced and shared and cannot be checked against one document, and *Known Unknowns* is not something protobom can read from one.
+The report's remaining practices are not part of this set. *Distribution and Delivery*, *Access Control* and *Accommodation of Mistakes* are about how SBOMs are produced and shared and cannot be checked against one document, and *Known Unknowns* is not something protobom can read from one.
 
 Each policy references the framework-agnostic policy under `protobom/` that does the check and lays the control it answers over it. The identifiers are named `NIST-ME` after the set, though the publisher is NTIA.
 
@@ -16,9 +16,9 @@ For the 2026 update of these elements by CISA see the `CISA-SBOM-2026` group.
 |----------|-------|
 | **Type** | PolicySet |
 | **ID** | `NIST-SBOM-ME` |
-| **Version** | 3 |
+| **Version** | 4 |
 | **Enforce** | ON |
-| **Policies** | 10 |
+| **Policies** | 11 |
 
 ## Structure
 
@@ -45,6 +45,8 @@ flowchart TD
     P8 --> P8_T0["📋 format-name"]
     S --> P9["🛡️ Depth"]
     P9 --> P9_T0["📋 tenet-1"]
+    S --> P10["🛡️ Frequency"]
+    P10 --> P10_T0["📋 tenet-1"]
 ```
 
 ## Policies
@@ -395,4 +397,35 @@ size(outputs.counts) > 0 && outputs.counts.all(c, c > 0) && outputs.missing.all(
 
 **On fail:** The SBOM does not list direct dependencies that can all be followed to their own
 **Guidance:** List the direct dependencies of the software. Give each one in the `missing` output an identifier, such as a package URL, or its download location, or list its dependencies too.
+
+### Frequency
+
+Checks that there is an SBOM attested for **the version being verified**, not only for an earlier one. It cannot tell whether an old document was attested again. The report asks that *if the software component is updated with a new build or release, a new SBOM must be created to reflect the new version of the software.*
+
+#### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `NIST-ME-FREQUENCY` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+#### Tenets
+
+##### Tenet: `tenet-1`
+
+**Evaluation:**
+```cel
+outputs.sboms > 0
+```
+
+**Outputs:**
+- `sboms`: `size(sboms)`
+
+**On pass:** There is an SBOM for this version of the software
+
+**On fail:** There is no SBOM for this version of the software
+**Guidance:** Generate an SBOM every time the software is built or released, and attest it with the digest of that build or commit as its subject.
 

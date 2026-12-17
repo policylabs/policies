@@ -53,3 +53,11 @@ tests:
     attestations:
       - ../../testdata/protobom/cdx-complete.intoto.json
     ampel-version: v1.5.1-0
+
+  - name: ntia-minimum-elements-fail-with-the-sbom-of-another-version
+    policy: policy.hjson
+    expect: FAIL
+    subject: "sha256:0123012301230123012301230123012301230123012301230123012301230123"
+    attestations:
+      - ../../testdata/protobom/spdx-complete.intoto.json
+    ampel-version: v1.5.1-0

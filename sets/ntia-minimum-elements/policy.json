@@ -2,8 +2,8 @@
   "id": "NIST-SBOM-ME",
   "meta": {
     "runtime": "cel@v1?plugin:protobom=v1",
-    "description": "Checks that a Software Bill of Materials carries the **data fields** of [The Minimum Elements For a Software Bill of Materials (SBOM)](https://www.ntia.gov/files/ntia/publications/sbom_minimum_elements_report.pdf), published by the United States Department of Commerce and NTIA on July 12, 2021: the supplier, name, version, identifiers and dependency relationships of its components, and the author and timestamp of the SBOM itself. It also checks the two of the report's other minimum elements that a document can answer: its **format** and its **depth**.\n\nThe component fields are checked on the software the SBOM describes and on its **direct dependencies**, the depth the report asks for at a minimum (\"all top-level dependencies must be listed with enough detail to seek out the transitive dependencies recursively\").\n\nThe report's remaining practices are not part of this set. *Frequency*, *Distribution and Delivery*, *Access Control* and *Accommodation of Mistakes* are about how SBOMs are produced and shared and cannot be checked against one document, and *Known Unknowns* is not something protobom can read from one.\n\nEach policy references the framework-agnostic policy under `protobom/` that does the check and lays the control it answers over it. The identifiers are named `NIST-ME` after the set, though the publisher is NTIA.\n\nFor the 2026 update of these elements by CISA see the `CISA-SBOM-2026` group.",
-    "version": "3",
+    "description": "Checks that a Software Bill of Materials carries the **data fields** of [The Minimum Elements For a Software Bill of Materials (SBOM)](https://www.ntia.gov/files/ntia/publications/sbom_minimum_elements_report.pdf), published by the United States Department of Commerce and NTIA on July 12, 2021: the supplier, name, version, identifiers and dependency relationships of its components, and the author and timestamp of the SBOM itself. It also checks three of the report's other minimum elements: the SBOM's **format**, its **depth** and its **frequency**, that this version of the software has an SBOM of its own.\n\nThe component fields are checked on the software the SBOM describes and on its **direct dependencies**, the depth the report asks for at a minimum (\"all top-level dependencies must be listed with enough detail to seek out the transitive dependencies recursively\").\n\nThe report's remaining practices are not part of this set. *Distribution and Delivery*, *Access Control* and *Accommodation of Mistakes* are about how SBOMs are produced and shared and cannot be checked against one document, and *Known Unknowns* is not something protobom can read from one.\n\nEach policy references the framework-agnostic policy under `protobom/` that does the check and lays the control it answers over it. The identifiers are named `NIST-ME` after the set, though the publisher is NTIA.\n\nFor the 2026 update of these elements by CISA see the `CISA-SBOM-2026` group.",
+    "version": "4",
     "enforce": "ON",
     "frameworks": [
       {
@@ -17,8 +17,8 @@
     "origin": {
       "name": "policy.hjson",
       "digest": {
-        "sha256": "ce70a21b44f5cdc17372b18713995fc1c771e9884d028924097a85f3231a4293",
-        "sha512": "38082af90570d011900c82de308644e70a31b86cba61cbf5241b53ed52c1a8d2c6b1556d45ea822a6e08ee6c9ae9366581791e1a3a36d2a5bfefcbd36d79e3e9"
+        "sha256": "9aaf4c68b71a46292f08076277d4548fc92e366b161c83495250b6ef28c5c884",
+        "sha512": "038e663fe1aa919578a60dbd89934c6fbf62fcdf02b6dcf450b3f5a09731ff886df8a1d9ed9a5e1ff8ed3c5c21a011bf0705eb7b58d32c3b44cdcd3cf73d7427"
       }
     },
     "name": "NTIA Minimum Elements for an SBOM"
@@ -558,6 +558,53 @@
           },
           "assessment": {
             "message": "The direct dependencies are listed and each can be followed to its own"
+          }
+        }
+      ]
+    },
+    {
+      "id": "NIST-ME-FREQUENCY",
+      "meta": {
+        "description": "Checks that there is an SBOM attested for **the version being verified**, not only for an earlier one. It cannot tell whether an old document was attested again. The report asks that *if the software component is updated with a new build or release, a new SBOM must be created to reflect the new version of the software.*",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "FREQUENCY",
+            "framework": "NIST-ME"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-PER-BUILD",
+          "uri": "$/protobom/protobom-sbom-per-build.hjson",
+          "digest": {
+            "sha256": "92e73abc7ba68085a2ec7b281382be264cb611918faece3a703635b70c37d11b",
+            "sha512": "874eac3efce17fe5a200251f0ddbba2db0b58d6072e2151c6f79bb463ea03123376739ccd386058d7f36a2c6392739d4eef06c3866dc77524c89c179f824addb"
+          }
+        },
+        "name": "Frequency"
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "outputs.sboms > 0",
+          "outputs": {
+            "sboms": {
+              "code": "size(sboms)"
+            }
+          },
+          "error": {
+            "message": "There is no SBOM for this version of the software",
+            "guidance": "Generate an SBOM every time the software is built or released, and attest it with the digest of that build or commit as its subject."
+          },
+          "assessment": {
+            "message": "There is an SBOM for this version of the software"
           }
         }
       ]

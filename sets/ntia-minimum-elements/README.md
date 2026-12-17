@@ -11,5 +11,5 @@ answers laid over it.
 <!-- policyctl:index:sets:begin -->
 | ID | Name | Version | Policies | Groups | Predicate types |
 |----|------|---------|----------|--------|-----------------|
-| [`NIST-SBOM-ME`](policy.md) | NTIA Minimum Elements for an SBOM | 3 | 10 | 0 | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
+| [`NIST-SBOM-ME`](policy.md) | NTIA Minimum Elements for an SBOM | 4 | 11 | 0 | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 <!-- policyctl:index:sets:end -->

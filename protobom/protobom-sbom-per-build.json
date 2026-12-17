@@ -1,0 +1,40 @@
+{
+  "id": "PROTOBOM-PER-BUILD",
+  "meta": {
+    "description": "Checks that **this version of the software has an SBOM of its own**: one attested for the exact commit or artifact being verified, by its digest.\n\nA new build or revision has a new digest, so the SBOM of an earlier one is not found for it. Verifying each version this way shows that a new SBOM is made every time the software changes.\n\n**Fails** when no SBOM that can be read is found for the subject. One attested for another version does not count.\n\n**What it cannot tell** is whether the data is fresh: an old document attested again for a new version passes. And it needs the SBOM to be **attested**: a bare SBOM file handed to the verifier names no subject, so it is taken to be about whatever is being verified.\n\nThe SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.",
+    "assertMode": "AND",
+    "enforce": "ON",
+    "origin": {
+      "name": "protobom-sbom-per-build.hjson",
+      "digest": {
+        "sha256": "92e73abc7ba68085a2ec7b281382be264cb611918faece3a703635b70c37d11b",
+        "sha512": "874eac3efce17fe5a200251f0ddbba2db0b58d6072e2151c6f79bb463ea03123376739ccd386058d7f36a2c6392739d4eef06c3866dc77524c89c179f824addb"
+      }
+    },
+    "name": "SBOM for This Build"
+  },
+  "predicates": {
+    "types": [
+      "https://spdx.dev/Document",
+      "https://spdx.dev/Document/v3",
+      "https://cyclonedx.org/bom"
+    ]
+  },
+  "tenets": [
+    {
+      "code": "outputs.sboms > 0",
+      "outputs": {
+        "sboms": {
+          "code": "size(sboms)"
+        }
+      },
+      "error": {
+        "message": "There is no SBOM for this version of the software",
+        "guidance": "Generate an SBOM every time the software is built or released, and attest it with the digest of that build or commit as its subject."
+      },
+      "assessment": {
+        "message": "There is an SBOM for this version of the software"
+      }
+    }
+  ]
+}
