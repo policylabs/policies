@@ -18,6 +18,7 @@
 | [`PROTOBOM-NAME`](protobom-sbom-names.md) | Component Names |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-NO-VULNERABILITIES`](protobom-sbom-no-vulnerabilities.md) | No Vulnerability Information |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-ORIGINATORS`](protobom-sbom-originators.md) | Component Creators |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
+| [`PROTOBOM-PER-BUILD`](protobom-sbom-per-build.md) | SBOM for This Build |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-RELATIONSHIPS`](protobom-sbom-relationships.md) | Dependency Relationships |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-SBOM-DOC-VERSION`](protobom-sbom-doc-version.md) | SBOM Version |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-SBOM-FORMAT-NAME`](protobom-sbom-format-name.md) | SBOM Data Format Name |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |

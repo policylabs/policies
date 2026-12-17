@@ -4,11 +4,11 @@
         name: "NTIA Minimum Elements for an SBOM"
         description:
             '''
-            Checks that a Software Bill of Materials carries the **data fields** of [The Minimum Elements For a Software Bill of Materials (SBOM)](https://www.ntia.gov/files/ntia/publications/sbom_minimum_elements_report.pdf), published by the United States Department of Commerce and NTIA on July 12, 2021: the supplier, name, version, identifiers and dependency relationships of its components, and the author and timestamp of the SBOM itself. It also checks the two of the report's other minimum elements that a document can answer: its **format** and its **depth**.
+            Checks that a Software Bill of Materials carries the **data fields** of [The Minimum Elements For a Software Bill of Materials (SBOM)](https://www.ntia.gov/files/ntia/publications/sbom_minimum_elements_report.pdf), published by the United States Department of Commerce and NTIA on July 12, 2021: the supplier, name, version, identifiers and dependency relationships of its components, and the author and timestamp of the SBOM itself. It also checks three of the report's other minimum elements: the SBOM's **format**, its **depth** and its **frequency**, that this version of the software has an SBOM of its own.
 
             The component fields are checked on the software the SBOM describes and on its **direct dependencies**, the depth the report asks for at a minimum ("all top-level dependencies must be listed with enough detail to seek out the transitive dependencies recursively").
 
-            The report's remaining practices are not part of this set. *Frequency*, *Distribution and Delivery*, *Access Control* and *Accommodation of Mistakes* are about how SBOMs are produced and shared and cannot be checked against one document, and *Known Unknowns* is not something protobom can read from one.
+            The report's remaining practices are not part of this set. *Distribution and Delivery*, *Access Control* and *Accommodation of Mistakes* are about how SBOMs are produced and shared and cannot be checked against one document, and *Known Unknowns* is not something protobom can read from one.
 
             Each policy references the framework-agnostic policy under `protobom/` that does the check and lays the control it answers over it. The identifiers are named `NIST-ME` after the set, though the publisher is NTIA.
 
@@ -18,7 +18,7 @@
         // exposes since v1, and the set references its policies from its own
         // repository: an engine that has protobom v1 supports both.
         runtime: "cel@v1?plugin:protobom=v1"
-        version: 3
+        version: 4
         frameworks: [
             {
                 id: "NIST-ME"
@@ -147,6 +147,18 @@
                 name: "Depth"
                 description: "Checks that the SBOM lists direct dependencies of the software and that each can be **followed to its own**, by an identifier, a download location or its dependencies being listed. It cannot tell whether a direct dependency was left out. The report asks that *all top-level dependencies must be listed with enough detail to seek out the transitive dependencies recursively.*"
                 controls: [ { framework: "NIST-ME", id: "DEPTH" } ]
+            }
+        }
+        // Frequency: A new SBOM is created for each new build or release.
+        {
+            id: "NIST-ME-FREQUENCY"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-per-build.hjson" }
+            }
+            meta: {
+                name: "Frequency"
+                description: "Checks that there is an SBOM attested for **the version being verified**, not only for an earlier one. It cannot tell whether an old document was attested again. The report asks that *if the software component is updated with a new build or release, a new SBOM must be created to reflect the new version of the software.*"
+                controls: [ { framework: "NIST-ME", id: "FREQUENCY" } ]
             }
         }
     ]

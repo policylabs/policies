@@ -1,0 +1,45 @@
+{
+    id: "PROTOBOM-PER-BUILD"
+    meta: {
+        name: "SBOM for This Build"
+        description:
+            '''
+            Checks that **this version of the software has an SBOM of its own**: one attested for the exact commit or artifact being verified, by its digest.
+
+            A new build or revision has a new digest, so the SBOM of an earlier one is not found for it. Verifying each version this way shows that a new SBOM is made every time the software changes.
+
+            **Fails** when no SBOM that can be read is found for the subject. One attested for another version does not count.
+
+            **What it cannot tell** is whether the data is fresh: an old document attested again for a new version passes. And it needs the SBOM to be **attested**: a bare SBOM file handed to the verifier names no subject, so it is taken to be about whatever is being verified.
+
+            The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
+            '''
+    }
+    predicates: {
+        types: [
+            "https://spdx.dev/Document"
+            "https://spdx.dev/Document/v3"
+            "https://cyclonedx.org/bom"
+        ]
+    }
+    tenets: [
+        {
+            outputs: {
+                // How many SBOMs were found for the subject.
+                sboms: {
+                    code: "size(sboms)"
+                }
+            }
+            // The verifier only hands over the attestations about the subject,
+            // so an SBOM that is here was attested for this version.
+            code: "outputs.sboms > 0"
+            assessment: {
+                message: "There is an SBOM for this version of the software"
+            }
+            error: {
+                message: "There is no SBOM for this version of the software"
+                guidance: "Generate an SBOM every time the software is built or released, and attest it with the digest of that build or commit as its subject."
+            }
+        }
+    ]
+}
