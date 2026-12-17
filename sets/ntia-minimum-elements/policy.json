@@ -2,8 +2,8 @@
   "id": "NIST-SBOM-ME",
   "meta": {
     "runtime": "cel@v1?plugin:protobom=v1",
-    "description": "Checks that a Software Bill of Materials carries the **data fields** of [The Minimum Elements For a Software Bill of Materials (SBOM)](https://www.ntia.gov/files/ntia/publications/sbom_minimum_elements_report.pdf), published by the United States Department of Commerce and NTIA on July 12, 2021: the supplier, name, version, identifiers and dependency relationships of its components, and the author and timestamp of the SBOM itself.\n\nThe component fields are checked on the software the SBOM describes and on its **direct dependencies**, the depth the report asks for at a minimum (\"all top-level dependencies must be listed with enough detail to seek out the transitive dependencies recursively\").\n\nThe report's other minimum elements, *Automation Support* and *Practices and Processes*, are about how SBOMs are produced and shared and cannot be checked against one document, so they are not part of this set. Its *Known Unknowns* practice cannot be checked either.\n\nEach policy references the framework-agnostic policy under `protobom/` that does the check and lays the control it answers over it. The identifiers are named `NIST-ME` after the set, though the publisher is NTIA.\n\nFor the 2026 update of these elements by CISA see the `CISA-SBOM-2026` group.",
-    "version": "2",
+    "description": "Checks that a Software Bill of Materials carries the **data fields** of [The Minimum Elements For a Software Bill of Materials (SBOM)](https://www.ntia.gov/files/ntia/publications/sbom_minimum_elements_report.pdf), published by the United States Department of Commerce and NTIA on July 12, 2021: the supplier, name, version, identifiers and dependency relationships of its components, and the author and timestamp of the SBOM itself. It also checks the two of the report's other minimum elements that a document can answer: its **format** and its **depth**.\n\nThe component fields are checked on the software the SBOM describes and on its **direct dependencies**, the depth the report asks for at a minimum (\"all top-level dependencies must be listed with enough detail to seek out the transitive dependencies recursively\").\n\nThe report's remaining practices are not part of this set. *Frequency*, *Distribution and Delivery*, *Access Control* and *Accommodation of Mistakes* are about how SBOMs are produced and shared and cannot be checked against one document, and *Known Unknowns* is not something protobom can read from one.\n\nEach policy references the framework-agnostic policy under `protobom/` that does the check and lays the control it answers over it. The identifiers are named `NIST-ME` after the set, though the publisher is NTIA.\n\nFor the 2026 update of these elements by CISA see the `CISA-SBOM-2026` group.",
+    "version": "3",
     "enforce": "ON",
     "frameworks": [
       {
@@ -17,8 +17,8 @@
     "origin": {
       "name": "policy.hjson",
       "digest": {
-        "sha256": "897b964afa94f89c29c16e395d275c19c6b6de2a3292d4da5a0eac17e351240d",
-        "sha512": "26c5783c06330e020489e4f30969b843f2487d27cf97b76c25582951880a838e0a3b662cf5660a32b80ec2b60528250dafa59c960e50c300099c9a6b348e75d7"
+        "sha256": "ce70a21b44f5cdc17372b18713995fc1c771e9884d028924097a85f3231a4293",
+        "sha512": "38082af90570d011900c82de308644e70a31b86cba61cbf5241b53ed52c1a8d2c6b1556d45ea822a6e08ee6c9ae9366581791e1a3a36d2a5bfefcbd36d79e3e9"
       }
     },
     "name": "NTIA Minimum Elements for an SBOM"
@@ -460,6 +460,104 @@
           },
           "assessment": {
             "message": "The SBOM records when it was created"
+          }
+        }
+      ]
+    },
+    {
+      "id": "NIST-ME-FORMAT",
+      "meta": {
+        "description": "Checks that the SBOM is in one of the **interoperable formats** tools read: SPDX or CycloneDX. The report accepts *SWID tags* too, which this check does not read. The report asks for the element under *Automation Support*: *Support for automation, including via automatic generation and machine-readability to allow for scaling across the software ecosystem.*",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "FORMAT",
+            "framework": "NIST-ME"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-SBOM-FORMAT-NAME",
+          "uri": "$/protobom/protobom-sbom-format-name.hjson",
+          "digest": {
+            "sha256": "f1112dac1fbb2a04d89651096f7b392359e0960e3617250a160476d32886ce3f",
+            "sha512": "6c648dfcc8e00c7f3e4360bdd59cf18bff56633f75fbf41a10d4502f88bb8d00cfac1fdaf0df5893558db1260c43708594a4dd24da427cd93c914c4d39502ad1"
+          }
+        },
+        "name": "Interoperable Data Format"
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "id": "format-name",
+          "code": "outputs.format.startsWith('text/spdx') || outputs.format.startsWith('application/vnd.cyclonedx')",
+          "outputs": {
+            "format": {
+              "code": "size(sboms) > 0 ? sboms[0].get_metadata().source_data.format : ''"
+            }
+          },
+          "error": {
+            "message": "No SBOM in a widely used machine-processable data format was found",
+            "guidance": "Provide the SBOM as an SPDX or CycloneDX document"
+          },
+          "assessment": {
+            "message": "SBOM data format identified"
+          }
+        }
+      ]
+    },
+    {
+      "id": "NIST-ME-DEPTH",
+      "meta": {
+        "description": "Checks that the SBOM lists direct dependencies of the software and that each can be **followed to its own**, by an identifier, a download location or its dependencies being listed. It cannot tell whether a direct dependency was left out. The report asks that *all top-level dependencies must be listed with enough detail to seek out the transitive dependencies recursively.*",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "DEPTH",
+            "framework": "NIST-ME"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "PROTOBOM-TOP-LEVEL-DEPENDENCIES",
+          "uri": "$/protobom/protobom-sbom-top-level-dependencies.hjson",
+          "digest": {
+            "sha256": "009fc0b059c371810ab72a58fd688fd3ed7ba32dc7284e4c6de55f3997498a6c",
+            "sha512": "d2a93dee9a5e061fea976cf62155b5cd822732387efc53f2a8c84b80a51c08a27df58812bc3faf9e5de1e93b57c321f2c5c6fbb646b430aa264e1896c2177800"
+          }
+        },
+        "name": "Depth"
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "tenets": [
+        {
+          "code": "size(outputs.counts) > 0 && outputs.counts.all(c, c > 0) && outputs.missing.all(l, size(l) == 0)",
+          "outputs": {
+            "counts": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, size(sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.id != r.id))) : []"
+            },
+            "missing": {
+              "code": "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.id != r.id && size(n.identifiers) == 0 && n.url_download in [\"\", \"NOASSERTION\", \"NONE\"] && !sboms[0].get_node_list().get_edges().exists(e, e.from == n.id && e.type in [protobom.protobom.Edge.Type.dependsOn, protobom.protobom.Edge.Type.contains])).map(n, n.name != \"\" ? n.name : n.id)) : []"
+            }
+          },
+          "error": {
+            "message": "The SBOM does not list direct dependencies that can all be followed to their own",
+            "guidance": "List the direct dependencies of the software. Give each one in the `missing` output an identifier, such as a package URL, or its download location, or list its dependencies too."
+          },
+          "assessment": {
+            "message": "The direct dependencies are listed and each can be followed to its own"
           }
         }
       ]

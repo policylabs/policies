@@ -1315,3 +1315,54 @@ tests:
       - name: depth
         value: -1
     ampel-version: v1.5.1-0
+
+  # Top-level dependencies: a dependency is followed by its identifier, its
+  # download location or its own dependencies.
+  - name: top-level-dependencies-pass-with-spdx
+    policy: protobom-sbom-top-level-dependencies.hjson
+    expect: PASS
+    subject: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    attestations:
+      - ../testdata/protobom/spdx-complete.intoto.json
+
+  - name: top-level-dependencies-pass-with-cyclonedx
+    policy: protobom-sbom-top-level-dependencies.hjson
+    expect: PASS
+    subject: "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    attestations:
+      - ../testdata/protobom/cdx-complete.intoto.json
+
+  - name: top-level-dependencies-pass-with-spdx3
+    policy: protobom-sbom-top-level-dependencies.hjson
+    expect: PASS
+    subject: "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"
+    attestations:
+      - ../testdata/protobom/spdx3-bsi.intoto.json
+
+  - name: top-level-dependencies-fail-with-names-and-versions-alone
+    policy: protobom-sbom-top-level-dependencies.hjson
+    expect: FAIL
+    subject: "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    attestations:
+      - ../testdata/protobom/spdx3-complete.intoto.json
+
+  - name: top-level-dependencies-pass-when-a-dependency-only-says-where-it-is
+    policy: protobom-sbom-top-level-dependencies.hjson
+    expect: PASS
+    subject: "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-incomplete.intoto.json
+
+  - name: top-level-dependencies-fail-when-a-dependency-leads-nowhere
+    policy: protobom-sbom-top-level-dependencies.hjson
+    expect: FAIL
+    subject: "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    attestations:
+      - ../testdata/protobom/spdx-dependency-bare.intoto.json
+
+  - name: top-level-dependencies-fail-when-none-is-listed
+    policy: protobom-sbom-top-level-dependencies.hjson
+    expect: FAIL
+    subject: "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    attestations:
+      - ../testdata/protobom/spdx-incomplete.intoto.json
