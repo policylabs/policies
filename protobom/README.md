@@ -34,5 +34,6 @@
 | [`PROTOBOM-SOURCE-LOCATIONS`](protobom-sbom-source-locations.md) | Component Source Locations |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-SUPPLIERS`](protobom-sbom-suppliers.md) | Component Suppliers |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-TIMESTAMP`](protobom-sbom-timestamp.md) | SBOM Timestamp |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
+| [`PROTOBOM-TOP-LEVEL-DEPENDENCIES`](protobom-sbom-top-level-dependencies.md) | Top-Level Dependencies |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`PROTOBOM-URI`](protobom-sbom-uri.md) | SBOM URI |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 <!-- policyctl:index:policies:end -->

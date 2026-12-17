@@ -1,10 +1,10 @@
 # NTIA Minimum Elements for an SBOM
 
-Checks that a Software Bill of Materials carries the **data fields** of [The Minimum Elements For a Software Bill of Materials (SBOM)](https://www.ntia.gov/files/ntia/publications/sbom_minimum_elements_report.pdf), published by the United States Department of Commerce and NTIA on July 12, 2021: the supplier, name, version, identifiers and dependency relationships of its components, and the author and timestamp of the SBOM itself.
+Checks that a Software Bill of Materials carries the **data fields** of [The Minimum Elements For a Software Bill of Materials (SBOM)](https://www.ntia.gov/files/ntia/publications/sbom_minimum_elements_report.pdf), published by the United States Department of Commerce and NTIA on July 12, 2021: the supplier, name, version, identifiers and dependency relationships of its components, and the author and timestamp of the SBOM itself. It also checks the two of the report's other minimum elements that a document can answer: its **format** and its **depth**.
 
 The component fields are checked on the software the SBOM describes and on its **direct dependencies**, the depth the report asks for at a minimum ("all top-level dependencies must be listed with enough detail to seek out the transitive dependencies recursively").
 
-The report's other minimum elements, *Automation Support* and *Practices and Processes*, are about how SBOMs are produced and shared and cannot be checked against one document, so they are not part of this set. Its *Known Unknowns* practice cannot be checked either.
+The report's remaining practices are not part of this set. *Frequency*, *Distribution and Delivery*, *Access Control* and *Accommodation of Mistakes* are about how SBOMs are produced and shared and cannot be checked against one document, and *Known Unknowns* is not something protobom can read from one.
 
 Each policy references the framework-agnostic policy under `protobom/` that does the check and lays the control it answers over it. The identifiers are named `NIST-ME` after the set, though the publisher is NTIA.
 
@@ -16,9 +16,9 @@ For the 2026 update of these elements by CISA see the `CISA-SBOM-2026` group.
 |----------|-------|
 | **Type** | PolicySet |
 | **ID** | `NIST-SBOM-ME` |
-| **Version** | 2 |
+| **Version** | 3 |
 | **Enforce** | ON |
-| **Policies** | 8 |
+| **Policies** | 10 |
 
 ## Structure
 
@@ -41,6 +41,10 @@ flowchart TD
     P6 --> P6_T0["📋 tenet-1"]
     S --> P7["🛡️ Timestamp"]
     P7 --> P7_T0["📋 tenet-1"]
+    S --> P8["🛡️ Interoperable Data Format"]
+    P8 --> P8_T0["📋 format-name"]
+    S --> P9["🛡️ Depth"]
+    P9 --> P9_T0["📋 tenet-1"]
 ```
 
 ## Policies
@@ -328,4 +332,67 @@ outputs.date > 0
 
 **On fail:** The SBOM does not record when it was created
 **Guidance:** Record the date and time the SBOM was generated in its metadata: `creationInfo.created` in SPDX, or `metadata.timestamp` in CycloneDX.
+
+### Interoperable Data Format
+
+Checks that the SBOM is in one of the **interoperable formats** tools read: SPDX or CycloneDX. The report accepts *SWID tags* too, which this check does not read. The report asks for the element under *Automation Support*: *Support for automation, including via automatic generation and machine-readability to allow for scaling across the software ecosystem.*
+
+#### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `NIST-ME-FORMAT` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+#### Tenets
+
+##### Tenet: `format-name`
+
+**Evaluation:**
+```cel
+outputs.format.startsWith('text/spdx') || outputs.format.startsWith('application/vnd.cyclonedx')
+```
+
+**Outputs:**
+- `format`: `size(sboms) > 0 ? sboms[0].get_metadata().source_data.format : ''`
+
+**On pass:** SBOM data format identified
+
+**On fail:** No SBOM in a widely used machine-processable data format was found
+**Guidance:** Provide the SBOM as an SPDX or CycloneDX document
+
+### Depth
+
+Checks that the SBOM lists direct dependencies of the software and that each can be **followed to its own**, by an identifier, a download location or its dependencies being listed. It cannot tell whether a direct dependency was left out. The report asks that *all top-level dependencies must be listed with enough detail to seek out the transitive dependencies recursively.*
+
+#### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `NIST-ME-DEPTH` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+#### Tenets
+
+##### Tenet: `tenet-1`
+
+**Evaluation:**
+```cel
+size(outputs.counts) > 0 && outputs.counts.all(c, c > 0) && outputs.missing.all(l, size(l) == 0)
+```
+
+**Outputs:**
+- `counts`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, size(sboms...`
+- `missing`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].g...`
+
+**On pass:** The direct dependencies are listed and each can be followed to its own
+
+**On fail:** The SBOM does not list direct dependencies that can all be followed to their own
+**Guidance:** List the direct dependencies of the software. Give each one in the `missing` output an identifier, such as a package URL, or its download location, or list its dependencies too.
 

@@ -1,0 +1,53 @@
+{
+    id: "PROTOBOM-TOP-LEVEL-DEPENDENCIES"
+    meta: {
+        name: "Top-Level Dependencies"
+        description:
+            '''
+            Checks that the SBOM goes **deep enough to find the rest of the dependency graph**: it lists direct dependencies of the software it describes, and each of them can be followed to its own dependencies.
+
+            A dependency can be followed when **any** of these holds:
+
+            - It carries a software identifier, such as a package URL (purl) or a CPE.
+            - It states where it can be downloaded. `NOASSERTION` and `NONE` are no location.
+            - The SBOM already lists its dependencies.
+
+            **Fails** when a direct dependency has none of them, when the software has no dependencies listed, or when the SBOM describes no software. The dependencies at fault are listed in the `missing` output. An SBOM cannot say through protobom that software has no dependencies, so software that truly has none fails this check.
+
+            **What it cannot tell** is whether a direct dependency was left out: that takes looking at the software, and this policy reads the SBOM alone.
+
+            Only packages are looked at, not files. The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX and CycloneDX documents are handled alike.
+            '''
+    }
+    predicates: {
+        types: [
+            "https://spdx.dev/Document"
+            "https://spdx.dev/Document/v3"
+            "https://cyclonedx.org/bom"
+        ]
+    }
+    tenets: [
+        {
+            outputs: {
+                // Per top-level component: how many direct dependencies it
+                // lists.
+                counts: {
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, size(sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.id != r.id))) : []"
+                }
+                // Per top-level component: the direct dependencies that
+                // lead nowhere.
+                missing: {
+                    code: "size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(r, sboms[0].get_node_list().get_node_descendants(r.id, 1).get_nodes().filter(n, n.type == \"PACKAGE\" && n.id != r.id && size(n.identifiers) == 0 && n.url_download in [\"\", \"NOASSERTION\", \"NONE\"] && !sboms[0].get_node_list().get_edges().exists(e, e.from == n.id && e.type in [protobom.protobom.Edge.Type.dependsOn, protobom.protobom.Edge.Type.contains])).map(n, n.name != \"\" ? n.name : n.id)) : []"
+                }
+            }
+            code: "size(outputs.counts) > 0 && outputs.counts.all(c, c > 0) && outputs.missing.all(l, size(l) == 0)"
+            assessment: {
+                message: "The direct dependencies are listed and each can be followed to its own"
+            }
+            error: {
+                message: "The SBOM does not list direct dependencies that can all be followed to their own"
+                guidance: "List the direct dependencies of the software. Give each one in the `missing` output an identifier, such as a package URL, or its download location, or list its dependencies too."
+            }
+        }
+    ]
+}

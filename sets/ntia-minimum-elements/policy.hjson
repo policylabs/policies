@@ -4,11 +4,11 @@
         name: "NTIA Minimum Elements for an SBOM"
         description:
             '''
-            Checks that a Software Bill of Materials carries the **data fields** of [The Minimum Elements For a Software Bill of Materials (SBOM)](https://www.ntia.gov/files/ntia/publications/sbom_minimum_elements_report.pdf), published by the United States Department of Commerce and NTIA on July 12, 2021: the supplier, name, version, identifiers and dependency relationships of its components, and the author and timestamp of the SBOM itself.
+            Checks that a Software Bill of Materials carries the **data fields** of [The Minimum Elements For a Software Bill of Materials (SBOM)](https://www.ntia.gov/files/ntia/publications/sbom_minimum_elements_report.pdf), published by the United States Department of Commerce and NTIA on July 12, 2021: the supplier, name, version, identifiers and dependency relationships of its components, and the author and timestamp of the SBOM itself. It also checks the two of the report's other minimum elements that a document can answer: its **format** and its **depth**.
 
             The component fields are checked on the software the SBOM describes and on its **direct dependencies**, the depth the report asks for at a minimum ("all top-level dependencies must be listed with enough detail to seek out the transitive dependencies recursively").
 
-            The report's other minimum elements, *Automation Support* and *Practices and Processes*, are about how SBOMs are produced and shared and cannot be checked against one document, so they are not part of this set. Its *Known Unknowns* practice cannot be checked either.
+            The report's remaining practices are not part of this set. *Frequency*, *Distribution and Delivery*, *Access Control* and *Accommodation of Mistakes* are about how SBOMs are produced and shared and cannot be checked against one document, and *Known Unknowns* is not something protobom can read from one.
 
             Each policy references the framework-agnostic policy under `protobom/` that does the check and lays the control it answers over it. The identifiers are named `NIST-ME` after the set, though the publisher is NTIA.
 
@@ -18,7 +18,7 @@
         // exposes since v1, and the set references its policies from its own
         // repository: an engine that has protobom v1 supports both.
         runtime: "cel@v1?plugin:protobom=v1"
-        version: 2
+        version: 3
         frameworks: [
             {
                 id: "NIST-ME"
@@ -123,6 +123,30 @@
                 name: "Timestamp"
                 description: "Checks that the SBOM records **when it was assembled**. The report defines the field as: *Record of the date and time of the SBOM data assembly.*"
                 controls: [ { framework: "NIST-ME", id: "TIMESTAMP" } ]
+            }
+        }
+        // Automation Support: The SBOM is conveyed in an interoperable data format.
+        {
+            id: "NIST-ME-FORMAT"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-format-name.hjson" }
+            }
+            meta: {
+                name: "Interoperable Data Format"
+                description: "Checks that the SBOM is in one of the **interoperable formats** tools read: SPDX or CycloneDX. The report accepts *SWID tags* too, which this check does not read. The report asks for the element under *Automation Support*: *Support for automation, including via automatic generation and machine-readability to allow for scaling across the software ecosystem.*"
+                controls: [ { framework: "NIST-ME", id: "FORMAT" } ]
+            }
+        }
+        // Depth: All top-level dependencies are listed with enough detail to find the rest.
+        {
+            id: "NIST-ME-DEPTH"
+            source: {
+                location: { uri: "$/protobom/protobom-sbom-top-level-dependencies.hjson" }
+            }
+            meta: {
+                name: "Depth"
+                description: "Checks that the SBOM lists direct dependencies of the software and that each can be **followed to its own**, by an identifier, a download location or its dependencies being listed. It cannot tell whether a direct dependency was left out. The report asks that *all top-level dependencies must be listed with enough detail to seek out the transitive dependencies recursively.*"
+                controls: [ { framework: "NIST-ME", id: "DEPTH" } ]
             }
         }
     ]
