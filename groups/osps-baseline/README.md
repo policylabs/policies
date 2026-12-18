@@ -12,7 +12,7 @@
 | [`OSPS-BR-01`](osps-br-01.md) | No Untrusted Input in Build Pipelines |  | 1 | 1 | `https://scorecard.dev/result/v0.1` |
 | [`OSPS-BR-02`](osps-br-02.md) | Unique Version Identifiers |  | 1 | 1 | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document` |
 | [`OSPS-BR-04`](osps-br-04.md) | Change Log With Release |  | 1 | 1 | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document` |
-| [`OSPS-BR-05`](osps-br-05.md) | Standardized Dependency Tooling |  | 1 | 1 | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document` |
+| [`OSPS-BR-05`](osps-br-05.md) | Standardized Dependency Tooling |  | 1 | 1 | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`OSPS-BR-06`](osps-br-06.md) | Signed Releases |  | 1 | 1 | `https://slsa.dev/provenance/v0.2`<br>`https://slsa.dev/provenance/v1` |
 | [`OSPS-DO-01`](osps-do-01.md) | User Guides Published |  | 1 | 1 | `https://github.com/ossf/security-insights-spec` |
 | [`OSPS-DO-02`](osps-do-02.md) | Defect Reporting Mechanism |  | 1 | 1 | `https://github.com/ossf/security-insights-spec` |

@@ -10,7 +10,7 @@
             "policies": [
                 {
                     "source": {
-                        "location": { "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-lockfile.json" }
+                        "location": { "uri": "git+https://github.com/policylabs/policies@67c5a0fa5a4638a0773814b26946c6e9ce239948#sbom/sbom-contains-lockfile.json" }
                     }
                 }
             ]

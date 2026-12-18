@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-br-05.hjson",
       "digest": {
-        "sha256": "12e1736b2c96da2b2a8d156284b2ace1324f480a5c31c1d1553a57d207320667",
-        "sha512": "fa307c3b1046b737f652a13e39eec17d0acbdac860987c96794c0b00f140b41109d5cac17cea19c8346a2b9a29e35b9b98a3e74370458d76bb4a0430c4c38b77"
+        "sha256": "5b84edf9ac1b55d79beb9c1ead5130a76a7a9aa203822ed3e3b448924eed1fbc",
+        "sha512": "4cbf01e88e10ff0623ec151cdbc4dbeed264978d7b0fdd34f6ef1403712cd29b7833e233b4afe48fabce742fb024a716ec33c932b78fa5f665522aa00dea96fa"
       }
     },
     "name": "Standardized Dependency Tooling"
@@ -25,18 +25,19 @@
         {
           "id": "sbom-contains-lockfile",
           "meta": {
-            "description": "Checks for a language dependency lockfile among the SBOM files",
+            "description": "Looks through the files listed in the project's SBOM for a language dependency lockfile, such as those of Go, Python, npm or Ruby tooling, in any directory of the project, and fails when none is found.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "sbom-contains-lockfile",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-lockfile.json",
+              "uri": "git+https://github.com/policylabs/policies@67c5a0fa5a4638a0773814b26946c6e9ce239948#sbom/sbom-contains-lockfile.json",
               "digest": {
-                "sha256": "b0f808b2e363b8e9129dccb1615664d5412542343bc3a3f6edff9038cfae6142",
-                "sha512": "ef9c37500265f0b0ed11eb3b07ccf0c2baacb36f7fa9ff3e5589b299c12971fe8a3ed10125d5ce6000a62899d12b8643ea0900082c17b66f2f3724f1bc002fba"
+                "sha256": "9ad8176c056a714b595f0b2d0d037dda1cf71b238b0776449172309cfd11075b",
+                "sha512": "621d6dbf495aa45d1172cf4f1235faacac54e212e0e382022142704c037275c637b3519fcf86a5b03678eb0d509693d96d05c14eb2e1e26770bf37845fd66c36"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-lockfile.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@67c5a0fa5a4638a0773814b26946c6e9ce239948#sbom/sbom-contains-lockfile.json"
+            },
+            "name": "Dependency Lockfile in SBOM"
           },
           "tenets": [
             {
@@ -45,17 +46,18 @@
               "predicates": {
                 "types": [
                   "https://spdx.dev/Document",
+                  "https://spdx.dev/Document/v3",
                   "https://cyclonedx.org/bom"
                 ]
               },
               "outputs": {
                 "files": {
-                  "code": "sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'requirements.txt' || n.name == 'poetry.lock' || n.name == 'go.mod' || n.name == 'package.lock' || n.name == 'Gemfile.lock' ))"
+                  "code": "sboms[0].get_node_list().get_nodes().filter(n, ['requirements.txt', 'poetry.lock', 'go.mod', 'go.sum', 'package-lock.json', 'Gemfile.lock'].exists(f, n.name == f || n.name.endsWith('/' + f)))"
                 }
               },
               "error": {
                 "message": "Could not detect a package lock file",
-                "guidance": "Ensure your project uses go, pypy, npm or ruby gems tooling o handle dependencies"
+                "guidance": "Ensure your project uses Go, Python, npm or RubyGems tooling to handle its dependencies, and that the file it writes (go.mod, go.sum, requirements.txt, poetry.lock, package-lock.json or Gemfile.lock) is in the repository"
               },
               "assessment": {
                 "message": "Found a package lock file"
