@@ -1,14 +1,14 @@
 {
   "id": "test-results-pass",
   "meta": {
-    "description": "Checks that an attested test run exists for the artifact and that every test in it passed.",
+    "description": "Checks that **the tests of the artifact were run and passed**, by reading an attested test run in the in-toto [test result](https://github.com/in-toto/attestation/blob/main/spec/predicates/test-result.md) format.\n\nThe policy passes when there is a test result of the artifact and:\n\n- its overall `result` is `PASSED`, and\n- it lists no failed tests (`failedTests`).\n\nA run that ended with warnings (`WARNED`) or failures (`FAILED`) fails the policy. The `result` is read in any case, and `pass` is taken as `PASSED`: some tools write it that way.\n\nWhich tests ran is not read: a run with a single test passes as one with a thousand does. When there are several test results of the artifact, the first is read.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "tests-pass.hjson",
       "digest": {
-        "sha256": "636528b1c1a8fce7180c06feb9626bc212a6f31555b8f7acf2137a58341eb280",
-        "sha512": "9b87547ff24d5d62a2ebf076b94f54724535dee4d8af77e79b90306fc494850ef0cc61726a941067b2e7ee67328de777fb92e83d3515022fbb3ed7cf48042faa"
+        "sha256": "db1d6ad09be5baaa9640c7a98891a58f75afa99931b8a75a726abee0ea54cad4",
+        "sha512": "91b77048561b6e59bab069d58d6f929ec16ecdbc6c8d998a63bee3ff1754d525c9efe71036c5006c66c10c8b411e1490e461d6de1e904cd57ae93f38023d7bc1"
       }
     },
     "name": "Tests Pass"
@@ -23,32 +23,35 @@
         ]
       },
       "error": {
-        "message": "No attested test runs found",
-        "guidance": "Generate a test-run attestation to capture the results of your unit tests"
+        "message": "No attested test run of the artifact was found.",
+        "guidance": "Run the tests of the project in CI and publish their result in an in-toto test result attestation, with a tool such as beaker."
       },
       "assessment": {
-        "message": "Attested test run found"
+        "message": "Found an attested test run of the artifact."
       }
     },
     {
       "id": "01b",
-      "code": "outputs.result == 'pass' ",
+      "code": "outputs.result in ['passed', 'pass'] && outputs.failed == 0",
       "predicates": {
         "types": [
           "https://in-toto.io/attestation/test-result/v0.1"
         ]
       },
       "outputs": {
+        "failed": {
+          "code": "has(predicates[0].data.failedTests) ? size(predicates[0].data.failedTests) : 0"
+        },
         "result": {
-          "code": "has(predicates[0].data.result) ? predicates[0].data.result : '' "
+          "code": "has(predicates[0].data.result) ? predicates[0].data.result.lowerAscii() : '' "
         }
       },
       "error": {
-        "message": "Some of the attested test runs failed",
-        "guidance": "Check the output of your unit tests, ensure they are passing"
+        "message": "The attested test run did not pass, or it lists failed tests.",
+        "guidance": "Fix the tests that fail and run them again. The failedTests field of the attestation names them."
       },
       "assessment": {
-        "message": "All attested tests are passing"
+        "message": "The attested test run passed, with no failed tests."
       }
     }
   ]

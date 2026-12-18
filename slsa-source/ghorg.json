@@ -1,14 +1,14 @@
 {
   "id": "SLSA-SRC-GHORG",
   "meta": {
-    "description": "Checks the repository's SLSA source provenance to establish that the repository is hosted in a GitHub organization.",
+    "description": "Checks that **the repository is on GitHub**, by reading the repository's [SLSA source provenance](https://slsa.dev/spec/v1.2/source-requirements).\n\nThe policy takes the repository the provenance is about (`repoUri`) and passes when it is a repository on `github.com`. It is the first link of the policies that go from a commit to its repository and its organization: those that read GitHub settings build on it.\n\nIt fails for a repository on another host, and when there is no source provenance of the commit.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "ghorg.hjson",
       "digest": {
-        "sha256": "1b347db40c46274260fb320d27d1cb85bd5220cdad473fe2e00ecca0388a8f2e",
-        "sha512": "7c8d907769e84ef686b4cc8f5dd60254b3702b7963c15df56ac723a044cb50ca91845a6b542456d1e89ae7384f1508a4786c4d7a77d9daaac43278ee56dbc63c"
+        "sha256": "8cf76b02276132f954c93fcc5e3c188cf813d04d36989f454c79d4102c81c5d6",
+        "sha512": "2666109d655e036928557e7b6d30d19b96f206a0d80a83ba1a70c368e09b61a652781669d67e9467f777dd0176ed52e16a2ac280b2b3cd22af21303fcd42b472"
       }
     },
     "name": "Hosted on GitHub"
@@ -28,8 +28,12 @@
           "code": "github.orgDescriptorFromURI(predicate.data.repoUri)"
         }
       },
+      "error": {
+        "message": "The source provenance is not of a repository on GitHub.",
+        "guidance": "The policies that read GitHub settings need the repository to be on github.com. Check the repository the SLSA source provenance was generated for."
+      },
       "assessment": {
-        "message": "GitHub organization found in SLSA provenance"
+        "message": "The source provenance is of a repository on GitHub."
       }
     }
   ]

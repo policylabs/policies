@@ -1,14 +1,14 @@
 {
   "id": "OPENEOX-EXISTS",
   "meta": {
-    "description": "Checks that an [OpenEoX](https://github.com/openeox) attestation describing the end of life or end of support of the artifact is available. The policy only looks for the attestation; policies that read specific support dates can build on it.",
+    "description": "Checks that the project **says when support for the artifact ends**, by looking for an attested [OpenEoX](https://openeox.org) document about it.\n\nOpenEoX is the OASIS format for the end of life and end of security support dates of a product. The policy only looks for the attestation: the dates in it are not read, and a product whose support has ended passes as one that is supported does. Policies that read the dates can build on it.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "has-openeox.hjson",
       "digest": {
-        "sha256": "25c3dbd3efee54ca8ed115cd5b978c9d7c825da3141da24e45ed15ae725b5b75",
-        "sha512": "7adcec833ef431e6fd00a4b8895b4c9133a6ae3c142b5c44089d142868f720bc145fbd61fc939e44b1b804a9134ff6ee882bef0fa2a34f96fd2d945ac0bbcf8e"
+        "sha256": "06d4e5a2b1ea41b435481f40daec670eedbeedec2ec56e65dc706c79c39b3417",
+        "sha512": "3cc01bb4e2123f4118fc119fd76b3120b698ac5e8ea41bbda63b36c12743444f4a9f5f40b299d0836916277c3669b3c838433212843ded5042561e4b7a1c7eef"
       }
     },
     "name": "OpenEoX Data Available"
@@ -24,11 +24,11 @@
         ]
       },
       "error": {
-        "message": "No OpenEOX data found.",
-        "guidance": "Capture the project End of Support in an OpenEOX file."
+        "message": "No attested OpenEoX document about the artifact was found.",
+        "guidance": "Write the end of life and end of security support dates of the project in an OpenEoX document and publish it in an attestation."
       },
       "assessment": {
-        "message": "Found an OpenEoX statement with the artifact's EOS."
+        "message": "Found an attested OpenEoX document about the artifact."
       }
     }
   ]

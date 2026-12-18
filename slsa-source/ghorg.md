@@ -1,6 +1,10 @@
 # Hosted on GitHub
 
-Checks the repository's SLSA source provenance to establish that the repository is hosted in a GitHub organization.
+Checks that **the repository is on GitHub**, by reading the repository's [SLSA source provenance](https://slsa.dev/spec/v1.2/source-requirements).
+
+The policy takes the repository the provenance is about (`repoUri`) and passes when it is a repository on `github.com`. It is the first link of the policies that go from a commit to its repository and its organization: those that read GitHub settings build on it.
+
+It fails for a repository on another host, and when there is no source provenance of the commit.
 
 ## Overview
 
@@ -41,5 +45,8 @@ outputs.org.name.indexOf('github.com') == 0
 **Outputs:**
 - `org`: `github.orgDescriptorFromURI(predicate.data.repoUri)`
 
-**On pass:** GitHub organization found in SLSA provenance
+**On pass:** The source provenance is of a repository on GitHub.
+
+**On fail:** The source provenance is not of a repository on GitHub.
+**Guidance:** The policies that read GitHub settings need the repository to be on github.com. Check the repository the SLSA source provenance was generated for.
 

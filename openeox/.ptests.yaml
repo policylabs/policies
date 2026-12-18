@@ -1,0 +1,30 @@
+# Tests for the policy that looks for the OpenEoX document of a project.
+#
+# Fixtures (in ../testdata/openeox), about a commit:
+#   core              - an OpenEoX document under the core/v1.0 type
+#   eox-core          - the same under the eox-core/v1.0 type
+#   other-attestation - an attestation that is not an OpenEoX document
+tests:
+  # An OpenEoX document about the artifact.
+  - name: openeox-passes-with-a-document
+    policy: has-openeox.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/openeox/core.intoto.json
+
+  # The format has been attested under two types.
+  - name: openeox-passes-with-the-other-type
+    policy: has-openeox.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/openeox/eox-core.intoto.json
+
+  # An attestation that is not an OpenEoX document.
+  - name: openeox-fails-without-a-document
+    policy: has-openeox.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/openeox/other-attestation.intoto.json

@@ -1,0 +1,66 @@
+# Tests for the policy that reads the attested test run of a project.
+#
+# Fixtures (in ../testdata/test-results), in-toto test results of a commit:
+#   passed                   - PASSED, two tests passed
+#   passed-lowercase         - the same with the result written pass
+#   failed                   - FAILED, one test failed
+#   failed-lowercase         - the same with the result written fail
+#   warned                   - WARNED, one test with a warning
+#   passed-with-failed-tests - PASSED, with a test in failedTests
+#   other-attestation        - an attestation that is not a test result
+tests:
+  # PASSED, as the format has it.
+  - name: tests-pass-with-a-passed-run
+    policy: tests-pass.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/test-results/passed.intoto.json
+
+  # pass, as some tools write it.
+  - name: tests-pass-with-a-lowercase-pass
+    policy: tests-pass.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/test-results/passed-lowercase.intoto.json
+
+  # FAILED.
+  - name: tests-fail-with-a-failed-run
+    policy: tests-pass.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/test-results/failed.intoto.json
+
+  # fail, as some tools write it.
+  - name: tests-fail-with-a-lowercase-fail
+    policy: tests-pass.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/test-results/failed-lowercase.intoto.json
+
+  # A run that ended with warnings did not pass.
+  - name: tests-fail-with-a-warned-run
+    policy: tests-pass.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/test-results/warned.intoto.json
+
+  # A result that says PASSED and lists a failed test contradicts itself.
+  - name: tests-fail-when-a-passed-run-lists-failed-tests
+    policy: tests-pass.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/test-results/passed-with-failed-tests.intoto.json
+
+  # An attestation that is not a test result.
+  - name: tests-fail-with-no-test-result
+    policy: tests-pass.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/test-results/other-attestation.intoto.json
