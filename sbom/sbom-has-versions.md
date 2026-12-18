@@ -1,6 +1,13 @@
 # Component Versions in SBOM
 
-Checks that every top-level component of the SBOM has a version set.
+Checks that **what the SBOM describes has a version**: every top-level component of the SBOM, the project or the artifact the SBOM is of.
+
+The policy fails when:
+
+- a top-level component has no version, or
+- the SBOM has no top-level component.
+
+Any value counts as a version: a release number, a tag or the commit the SBOM was generated from. The versions of the dependencies are not read.
 
 ## Overview
 
@@ -37,14 +44,14 @@ flowchart TD
 
 **Evaluation:**
 ```cel
-outputs.versions.all(s, s != "")
+size(outputs.versions) > 0 && outputs.versions.all(s, s != "")
 ```
 
 **Outputs:**
 - `versions`: `sboms[0].get_node_list().get_root_nodes().map(s, s.version)`
 
-**On pass:** All top level components have versions
+**On pass:** Every top-level component of the SBOM has a version.
 
-**On fail:** Som of the top level components in the SBOM are missing versions.
-**Guidance:** Ensure the SBOM generation tool is capturing the release version.
+**On fail:** The SBOM has no top-level component, or one that has no version.
+**Guidance:** Generate the SBOM with a tool that records the version of the project in the component the SBOM describes: its release, its tag or its commit.
 

@@ -33,6 +33,11 @@
 #   licenses-project-not-foss - the project under a license that is not
 #                           approved
 #   licenses-none         - no component has a license
+#   versions-set          - two top-level components, one with a
+#                           release number and one with a commit
+#   versions-one-missing  - two top-level components, one with no
+#                           version
+#   versions-no-components - an SBOM with no components
 tests:
   - name: lockfile-passes-with-one-at-the-top
     policy: sbom-contains-lockfile.hjson
@@ -265,3 +270,27 @@ tests:
     subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
     attestations:
       - ../testdata/sbom/licenses-none.intoto.json
+
+  # A release number and a commit are both versions.
+  - name: versions-pass-when-every-top-component-has-one
+    policy: sbom-has-versions.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/versions-set.intoto.json
+
+  # One of two top-level components has no version.
+  - name: versions-fail-when-a-top-component-has-none
+    policy: sbom-has-versions.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/versions-one-missing.intoto.json
+
+  # An SBOM that describes nothing has no version to show.
+  - name: versions-fail-with-no-top-component
+    policy: sbom-has-versions.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/versions-no-components.intoto.json

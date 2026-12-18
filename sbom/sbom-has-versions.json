@@ -1,14 +1,14 @@
 {
   "id": "sbom-has-versions",
   "meta": {
-    "description": "Checks that every top-level component of the SBOM has a version set.",
+    "description": "Checks that **what the SBOM describes has a version**: every top-level component of the SBOM, the project or the artifact the SBOM is of.\n\nThe policy fails when:\n\n- a top-level component has no version, or\n- the SBOM has no top-level component.\n\nAny value counts as a version: a release number, a tag or the commit the SBOM was generated from. The versions of the dependencies are not read.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "sbom-has-versions.hjson",
       "digest": {
-        "sha256": "83b495db99964aab0d4f66b8bea7bed18ba2245af6c6c1915830fc48bb3d1aa8",
-        "sha512": "2684e5177172d56aae0aef2a301c2394d5ca9f83943a5686310c0a8c84de811d3db9a4bf909ce0e579d682d29f6e9cac9365b2c095cae82b5e9c567b29d963e7"
+        "sha256": "fe4440e72f1f15ce86fa5220c43ec520b347430cb07b141fc3415cde1f06772d",
+        "sha512": "bec7daafc37eb6d3dc6a91f9566f500e6e48fa5d0f97e10eacbecfb7bc005520cc5a8b449570fd105ee3ccd85068fa1c4c6d4593acf33c25f4e9d13b4bf7aed2"
       }
     },
     "name": "Component Versions in SBOM"
@@ -16,7 +16,7 @@
   "tenets": [
     {
       "id": "01-sbom",
-      "code": "outputs.versions.all(s, s != \"\")",
+      "code": "size(outputs.versions) > 0 && outputs.versions.all(s, s != \"\")",
       "predicates": {
         "types": [
           "https://spdx.dev/Document",
@@ -30,11 +30,11 @@
         }
       },
       "error": {
-        "message": "Som of the top level components in the SBOM are missing versions.",
-        "guidance": "Ensure the SBOM generation tool is capturing the release version."
+        "message": "The SBOM has no top-level component, or one that has no version.",
+        "guidance": "Generate the SBOM with a tool that records the version of the project in the component the SBOM describes: its release, its tag or its commit."
       },
       "assessment": {
-        "message": "All top level components have versions"
+        "message": "Every top-level component of the SBOM has a version."
       }
     }
   ]
