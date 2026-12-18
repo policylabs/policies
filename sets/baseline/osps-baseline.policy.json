@@ -12,8 +12,8 @@
     "origin": {
       "name": "osps-baseline.policy.hjson",
       "digest": {
-        "sha256": "5dcae8924adf466f1a876b20ec1d8364c4fa96b2a5382981a1985c789b4f9315",
-        "sha512": "49035533da74425878bad177fd3b6f51b9556de3c941115888553c4765bc3ceb2da1915187863a68985b370ccbacbc5b1a2586ff0f170f790f9e44bf33cd34f3"
+        "sha256": "f3bb3ca6ce1b701c2997f141a1b19a7ea6f5a1c5bc1a91422b077a2d8d75d593",
+        "sha512": "390dfba88f43c74c96ed79f462a0fb985c1f68877141bb9f69514edbbedc4317f0808904c41355e1e6dd430949a7606c14e3d3f16edd6d068b6e1d06ea798bac"
       }
     },
     "name": "OpenSSF Security Baseline"
@@ -86,7 +86,7 @@
     {
       "id": "OSPS-AC-02",
       "meta": {
-        "description": "The project's version control system MUST restrict collaborator permissions to the lowest available privileges by default.\n\nChecked through the attested GitHub organization data with the `snappy/org-exists` policy.",
+        "description": "The project's version control system MUST restrict collaborator permissions to the lowest available privileges by default.\n\nChecked through the attested GitHub organization data with the `snappy/org-exists` policy.\n\nThe evidence is about the organization, not the commit. The group gets from the commit to it in one of two ways, and either is enough: the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool), or the one named in its SPDX SBOM, as the reference to the repository of the package the SBOM describes.",
         "controls": [
           {
             "id": "02",
@@ -99,6 +99,9 @@
       },
       "blocks": [
         {
+          "meta": {
+            "assertMode": "OR"
+          },
           "policies": [
             {
               "id": "SNAPPY-ORG-EXISTS",
@@ -117,6 +120,61 @@
                 },
                 "name": "Organization Data Available"
               },
+              "chain": [
+                {
+                  "predicate": {
+                    "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+                    "selector": "github.orgDescriptorFromURI(predicate.data.repoUri)",
+                    "runtime": "cel@v1"
+                  }
+                }
+              ],
+              "tenets": [
+                {
+                  "id": "01",
+                  "code": "size(predicates) > 0",
+                  "predicates": {
+                    "types": [
+                      "http://github.com/carabiner-dev/snappy/specs/github/org.yaml",
+                      "http://github.com/carabiner-dev/snappy/specs/org.yaml"
+                    ]
+                  },
+                  "error": {
+                    "message": "No attested snapshot of the GitHub organization was found.",
+                    "guidance": "Take a snapshot of the organization with snappy (the github/org spec) and publish it in an attestation."
+                  },
+                  "assessment": {
+                    "message": "Found an attested snapshot of the GitHub organization."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "SNAPPY-ORG-EXISTS-SBOM",
+              "meta": {
+                "description": "Checks that **attested data about the GitHub organization of the project is available**: a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the organization's settings.\n\nThe policy only looks for the attestation and reads nothing in it. It is the first link of the policies that go from a repository to its organization, and those that read the settings of the organization build on it.",
+                "assertMode": "AND",
+                "enforce": "ON",
+                "origin": {
+                  "name": "SNAPPY-ORG-EXISTS",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/org-exists.json",
+                  "digest": {
+                    "sha256": "4a5273059f82707f1f258dc938a3d93e574e08371222b449c58b0cc81bc5dc34",
+                    "sha512": "ec31b4b9d7944798802b78b2fd23546c4d4d19da6dab2a4ff9f75f0ce8ec94ee2b15650f87f6eeed5cb3d92b32b3b5177669bc570f3bbc4519eead975d33d81a"
+                  },
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/org-exists.json"
+                },
+                "name": "Organization Data Available"
+              },
+              "chain": [
+                {
+                  "predicate": {
+                    "type": "https://spdx.dev/Document",
+                    "selector": "github.orgDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator)",
+                    "runtime": "cel@v1"
+                  }
+                }
+              ],
               "tenets": [
                 {
                   "id": "01",
@@ -139,21 +197,12 @@
             }
           ]
         }
-      ],
-      "chain": [
-        {
-          "predicate": {
-            "type": "https://github.com/slsa-framework/slsa-source-poc/source-provenance/v1-draft",
-            "selector": "github.orgDescriptorFromURI(predicate.data.repoUri)",
-            "runtime": "cel@v1"
-          }
-        }
       ]
     },
     {
       "id": "OSPS-AC-03",
       "meta": {
-        "description": "The project's version control system MUST prevent unintentional modification of the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-branch-protection` policy, which requires force pushes to be blocked and deletion to be restricted on the branch.",
+        "description": "The project's version control system MUST prevent unintentional modification of the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-branch-protection` policy, which requires force pushes to be blocked and deletion to be restricted on the branch.\n\nThe evidence is about the `main` branch, not the commit. The group gets from the commit to it in one of two ways, and either is enough: the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool), or the one named in its SPDX SBOM, as the reference to the repository of the package the SBOM describes.",
         "controls": [
           {
             "id": "03",
@@ -166,6 +215,9 @@
       },
       "blocks": [
         {
+          "meta": {
+            "assertMode": "OR"
+          },
           "policies": [
             {
               "id": "SNAPPY-BRANCH-PROTECTION",
@@ -184,6 +236,95 @@
                 },
                 "name": "Branch Protection Enabled"
               },
+              "chain": [
+                {
+                  "predicate": {
+                    "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+                    "selector": "github.branchDescriptorFromURI(predicate.data.repoUri, 'main')",
+                    "runtime": "cel@v1"
+                  }
+                }
+              ],
+              "tenets": [
+                {
+                  "id": "00",
+                  "code": "size(predicates) > 0",
+                  "predicates": {
+                    "types": [
+                      "http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml",
+                      "http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml"
+                    ]
+                  },
+                  "error": {
+                    "message": "No attested snapshot of the rules of the branch was found.",
+                    "guidance": "Take a snapshot of the branch rules with snappy (the github/branch-rules spec) and publish it in an attestation."
+                  },
+                  "assessment": {
+                    "message": "Found an attested snapshot of the rules of the branch."
+                  }
+                },
+                {
+                  "id": "01",
+                  "code": "has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.type == \"non_fast_forward\") : false",
+                  "predicates": {
+                    "types": [
+                      "http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml",
+                      "http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml"
+                    ]
+                  },
+                  "error": {
+                    "message": "Force pushes to the branch are not blocked.",
+                    "guidance": "Create a ruleset that targets the branch and enable \"Block force pushes\" in it. The older branch protection rules are not read."
+                  },
+                  "assessment": {
+                    "message": "Force pushes to the branch are blocked."
+                  }
+                },
+                {
+                  "id": "02",
+                  "code": "has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.type == \"deletion\") : false",
+                  "predicates": {
+                    "types": [
+                      "http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml",
+                      "http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml"
+                    ]
+                  },
+                  "error": {
+                    "message": "The branch is not protected from deletion.",
+                    "guidance": "Create a ruleset that targets the branch and enable \"Restrict deletions\" in it. The older branch protection rules are not read."
+                  },
+                  "assessment": {
+                    "message": "The branch is protected from deletion."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "SNAPPY-BRANCH-PROTECTION-SBOM",
+              "meta": {
+                "description": "Checks that the **branch is protected from force pushes and from deletion**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.\n\nThe policy passes when the branch has both rules:\n\n- **Block force pushes** (`non_fast_forward`)\n- **Restrict deletions** (`deletion`)\n\nand fails when one is missing or when there is no snapshot of the rules of the branch.\n\nOnly **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails.",
+                "assertMode": "AND",
+                "enforce": "ON",
+                "origin": {
+                  "name": "SNAPPY-BRANCH-PROTECTION",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-branch-protection.json",
+                  "digest": {
+                    "sha256": "f7181de256628315d4933c4413422e92413933b17716d682d16b8ff0865a2ead",
+                    "sha512": "074b5f14a4c637ba54aec8686840acb93109ccd8a2c344ddb75ede0b3a8360b143bd88514bfa390b94ee0fa96a62d9f5d4c84bb8c662033574dc94d78c9385b4"
+                  },
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-branch-protection.json"
+                },
+                "name": "Branch Protection Enabled"
+              },
+              "chain": [
+                {
+                  "predicate": {
+                    "type": "https://spdx.dev/Document",
+                    "selector": "github.branchDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator, 'main')",
+                    "runtime": "cel@v1"
+                  }
+                }
+              ],
               "tenets": [
                 {
                   "id": "00",
@@ -239,15 +380,6 @@
               ]
             }
           ]
-        }
-      ],
-      "chain": [
-        {
-          "predicate": {
-            "type": "https://github.com/slsa-framework/slsa-source-poc/source-provenance/v1-draft",
-            "selector": "github.branchDescriptorFromURI(predicate.data.repoUri, 'main')",
-            "runtime": "cel@v1"
-          }
         }
       ]
     },
@@ -1105,7 +1237,7 @@
     {
       "id": "OSPS-GV-02",
       "meta": {
-        "description": "The project MUST have one or more mechanisms for public discussions about proposed changes and usage obstacles.\n\nChecked through the attested repository data with the `snappy/repo-issues` policy, which requires issues to be enabled.",
+        "description": "The project MUST have one or more mechanisms for public discussions about proposed changes and usage obstacles.\n\nChecked through the attested repository data with the `snappy/repo-issues` policy, which requires issues to be enabled.\n\nThe evidence is about the repository, not the commit. The group gets from the commit to it in one of two ways, and either is enough: the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool), or the one named in its SPDX SBOM, as the reference to the repository of the package the SBOM describes.",
         "controls": [
           {
             "id": "02",
@@ -1118,6 +1250,9 @@
       },
       "blocks": [
         {
+          "meta": {
+            "assertMode": "OR"
+          },
           "policies": [
             {
               "id": "SNAPPY-REPO-HAS-ISSUES",
@@ -1136,6 +1271,83 @@
                 },
                 "name": "Issues Enabled"
               },
+              "chain": [
+                {
+                  "predicate": {
+                    "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+                    "selector": "github.repoDescriptorFromURI(predicate.data.repoUri)",
+                    "runtime": "cel@v1"
+                  }
+                }
+              ],
+              "tenets": [
+                {
+                  "id": "00",
+                  "code": "size(predicates) > 0",
+                  "predicates": {
+                    "types": [
+                      "http://github.com/carabiner-dev/snappy/specs/github/repo.yaml",
+                      "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                    ]
+                  },
+                  "error": {
+                    "message": "No attested snapshot of the repository was found.",
+                    "guidance": "Take a snapshot of the repository with snappy (the github/repo spec) and publish it in an attestation."
+                  },
+                  "assessment": {
+                    "message": "Found an attested snapshot of the repository."
+                  }
+                },
+                {
+                  "id": "01",
+                  "code": "outputs[\"issues\"]",
+                  "predicates": {
+                    "types": [
+                      "http://github.com/carabiner-dev/snappy/specs/github/repo.yaml",
+                      "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                    ]
+                  },
+                  "outputs": {
+                    "issues": {
+                      "code": "has(predicates[0].data.values.has_issues) ? predicates[0].data.values.has_issues : false"
+                    }
+                  },
+                  "error": {
+                    "message": "Issues are not enabled in the repository.",
+                    "guidance": "Turn on Issues in the settings of the repository, under Features."
+                  },
+                  "assessment": {
+                    "message": "Issues are enabled in the repository."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "SNAPPY-REPO-HAS-ISSUES-SBOM",
+              "meta": {
+                "description": "Checks that the **repository takes issues**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.\n\nThe policy passes when the issues feature of the repository is enabled (`has_issues`), and fails when it is off or when there is no snapshot of the repository.",
+                "assertMode": "AND",
+                "enforce": "ON",
+                "origin": {
+                  "name": "SNAPPY-REPO-HAS-ISSUES",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-issues.json",
+                  "digest": {
+                    "sha256": "77aa129eb79a9a1921cd7d03dcda0dadcbd0831c123f22ff2f7f28e07e2378d6",
+                    "sha512": "cfcb0e3ad04242d773de2ebb796aa9528e03ea0a62789380208d674df0bac32df3b0a70811f6036d80cc19b85103487e4ab203b67372d3aa5d23795ad84c89a8"
+                  },
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-issues.json"
+                },
+                "name": "Issues Enabled"
+              },
+              "chain": [
+                {
+                  "predicate": {
+                    "type": "https://spdx.dev/Document",
+                    "selector": "github.repoDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator)",
+                    "runtime": "cel@v1"
+                  }
+                }
+              ],
               "tenets": [
                 {
                   "id": "00",
@@ -1179,15 +1391,6 @@
               ]
             }
           ]
-        }
-      ],
-      "chain": [
-        {
-          "predicate": {
-            "type": "https://github.com/slsa-framework/slsa-source-poc/source-provenance/v1-draft",
-            "selector": "github.repoDescriptorFromURI(predicate.data.repoUri)",
-            "runtime": "cel@v1"
-          }
         }
       ]
     },
@@ -1431,7 +1634,7 @@
     {
       "id": "OSPS-QA-01",
       "meta": {
-        "description": "The project's source code and change history MUST be publicly readable and have a static URL.\n\nChecked through the attested repository data with the `snappy/repo-public-git` policy.",
+        "description": "The project's source code and change history MUST be publicly readable and have a static URL.\n\nChecked through the attested repository data with the `snappy/repo-public-git` policy.\n\nThe evidence is about the repository, not the commit. The group gets from the commit to it in one of two ways, and either is enough: the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool), or the one named in its SPDX SBOM, as the reference to the repository of the package the SBOM describes.",
         "controls": [
           {
             "id": "01",
@@ -1444,6 +1647,9 @@
       },
       "blocks": [
         {
+          "meta": {
+            "assertMode": "OR"
+          },
           "policies": [
             {
               "id": "SNAPPY-REPO-PUBLIC-GIT",
@@ -1462,6 +1668,88 @@
                 },
                 "name": "Public Git Repository"
               },
+              "chain": [
+                {
+                  "predicate": {
+                    "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+                    "selector": "github.repoDescriptorFromURI(predicate.data.repoUri)",
+                    "runtime": "cel@v1"
+                  }
+                }
+              ],
+              "tenets": [
+                {
+                  "id": "01",
+                  "code": "outputs[\"public\"]",
+                  "predicates": {
+                    "types": [
+                      "http://github.com/carabiner-dev/snappy/specs/github/repo.yaml",
+                      "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                    ]
+                  },
+                  "outputs": {
+                    "public": {
+                      "code": "has(predicates[0].data.values.visibility) ? predicates[0].data.values.visibility == \"public\" : false"
+                    }
+                  },
+                  "error": {
+                    "message": "The repository is not public.",
+                    "guidance": "Change the visibility of the repository to public in its settings."
+                  },
+                  "assessment": {
+                    "message": "The repository is public."
+                  }
+                },
+                {
+                  "id": "02",
+                  "code": "outputs[\"git\"] != ''",
+                  "predicates": {
+                    "types": [
+                      "http://github.com/carabiner-dev/snappy/specs/github/repo.yaml",
+                      "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                    ]
+                  },
+                  "outputs": {
+                    "git": {
+                      "code": "has(predicates[0].data.values.git_url) ? predicates[0].data.values.git_url : '' "
+                    }
+                  },
+                  "error": {
+                    "message": "The snapshot of the repository has no git URL.",
+                    "guidance": "Keep the code of the project in a git repository. If it is, take the snapshot again with a snappy spec that keeps git_url."
+                  },
+                  "assessment": {
+                    "message": "The code is in a git repository."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "SNAPPY-REPO-PUBLIC-GIT-SBOM",
+              "meta": {
+                "description": "Checks that the **code of the project is in a public git repository**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.\n\nThe policy passes when:\n\n- the visibility of the repository is `public`, and\n- the repository has a git URL to read it from.\n\nIt fails when the repository is private or internal.",
+                "assertMode": "AND",
+                "enforce": "ON",
+                "origin": {
+                  "name": "SNAPPY-REPO-PUBLIC-GIT",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-public-git.json",
+                  "digest": {
+                    "sha256": "695b3f32a545c7e69b45fb4f097a6479d2d2b522ca8a04ebd5544e05cb23b67b",
+                    "sha512": "2282d5ccfca3c6cef032583ff60b64ffd19a9502782b4cb41714d3fef4f6bbfa6169998fb70d6eb9c5f77f021adc83e0ac6fd1604d760caf99fc46785b0b9313"
+                  },
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-public-git.json"
+                },
+                "name": "Public Git Repository"
+              },
+              "chain": [
+                {
+                  "predicate": {
+                    "type": "https://spdx.dev/Document",
+                    "selector": "github.repoDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator)",
+                    "runtime": "cel@v1"
+                  }
+                }
+              ],
               "tenets": [
                 {
                   "id": "01",
@@ -1510,15 +1798,6 @@
               ]
             }
           ]
-        }
-      ],
-      "chain": [
-        {
-          "predicate": {
-            "type": "https://github.com/slsa-framework/slsa-source-poc/source-provenance/v1-draft",
-            "selector": "github.repoDescriptorFromURI(predicate.data.repoUri)",
-            "runtime": "cel@v1"
-          }
         }
       ]
     },
@@ -1599,7 +1878,7 @@
     {
       "id": "OSPS-QA-03",
       "meta": {
-        "description": "Automated status checks for commits MUST pass or be manually bypassed prior to merging into the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-status-checks` policy.",
+        "description": "Automated status checks for commits MUST pass or be manually bypassed prior to merging into the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-status-checks` policy.\n\nThe evidence is about the `main` branch, not the commit. The group gets from the commit to it in one of two ways, and either is enough: the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool), or the one named in its SPDX SBOM, as the reference to the repository of the package the SBOM describes.",
         "controls": [
           {
             "id": "03",
@@ -1612,6 +1891,9 @@
       },
       "blocks": [
         {
+          "meta": {
+            "assertMode": "OR"
+          },
           "policies": [
             {
               "id": "SNAPPY-BRANCH-STATUS-CHECKS",
@@ -1630,6 +1912,61 @@
                 },
                 "name": "Status Checks Required"
               },
+              "chain": [
+                {
+                  "predicate": {
+                    "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+                    "selector": "github.branchDescriptorFromURI(predicate.data.repoUri, 'main')",
+                    "runtime": "cel@v1"
+                  }
+                }
+              ],
+              "tenets": [
+                {
+                  "id": "01",
+                  "code": "has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.type == \"required_status_checks\") : false",
+                  "predicates": {
+                    "types": [
+                      "http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml",
+                      "http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml"
+                    ]
+                  },
+                  "error": {
+                    "message": "The branch does not require status checks to pass.",
+                    "guidance": "Create a ruleset that targets the branch, enable \"Require status checks to pass\" in it and add the checks a change has to pass. The older branch protection rules are not read."
+                  },
+                  "assessment": {
+                    "message": "Changes to the branch have to pass status checks."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "SNAPPY-BRANCH-STATUS-CHECKS-SBOM",
+              "meta": {
+                "description": "Checks that **changes to the branch have to pass status checks before they merge**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.\n\nThe policy passes when the branch has the **Require status checks to pass** rule (`required_status_checks`). Which checks the rule requires is not read.\n\nOnly **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails.",
+                "assertMode": "AND",
+                "enforce": "ON",
+                "origin": {
+                  "name": "SNAPPY-BRANCH-STATUS-CHECKS",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-status-checks.json",
+                  "digest": {
+                    "sha256": "d13f399424870b9dec136da8c65c551f2ab8f5741b3ef587d2f3cf206e4960cf",
+                    "sha512": "9d7289781d86537fad4e7558315c13014aa3a31922f55b29343ba3234de821c9269e98ee12e8b3b1642228d6da5f5e60f391605654398299e9d853c7d3d3466a"
+                  },
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-status-checks.json"
+                },
+                "name": "Status Checks Required"
+              },
+              "chain": [
+                {
+                  "predicate": {
+                    "type": "https://spdx.dev/Document",
+                    "selector": "github.branchDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator, 'main')",
+                    "runtime": "cel@v1"
+                  }
+                }
+              ],
               "tenets": [
                 {
                   "id": "01",
@@ -1651,15 +1988,6 @@
               ]
             }
           ]
-        }
-      ],
-      "chain": [
-        {
-          "predicate": {
-            "type": "https://github.com/slsa-framework/slsa-source-poc/source-provenance/v1-draft",
-            "selector": "github.branchDescriptorFromURI(predicate.data.repoUri, 'main')",
-            "runtime": "cel@v1"
-          }
         }
       ]
     },
