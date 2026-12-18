@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-qa-05.hjson",
       "digest": {
-        "sha256": "6baf644c76ef3951aad54237c60aea9c3ca98c7290e87591a43527f0199ecb97",
-        "sha512": "2b99ea1d27a1d27d67f3efdeee3e098f08fa4422a286778c04a9089370b6876cd2d0ce53dacaadfed21e1784aeed6f8a7f2e50d3c8a32a45847d880344ade3ef"
+        "sha256": "7cf843d5c05000211c67fa017c347fccce37bee7c006e729d8522fc27e4da653",
+        "sha512": "760c49048e1774a41197cb04f03fc4e7b3b028e814aacfca698e21fe3c77f4df9cd0e388def1329e0d07d689c7e7d9c471b2b1138e2b922ccece4e2b80b30f4d"
       }
     },
     "name": "No Executables in the Codebase"
@@ -25,23 +25,31 @@
         {
           "id": "SCORECARD-BINARY-ARTIFACTS",
           "meta": {
-            "description": "Checks for binary artifacts in the repository",
+            "description": "Checks that the repository has **no generated executables checked in**, by reading the `Binary-Artifacts` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard starts the check at 10 and takes a point off for each binary it finds, so 10 means it found none. The policy passes when the score of the check is at least the minimum.\n\nThe minimum is a context value, `minBinaryArtifactsScore`, **10** by default. Lower it to let a project keep some binaries: 8 allows two.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "SCORECARD-BINARY-ARTIFACTS",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#scorecard/binary-artifacts.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/binary-artifacts.json",
               "digest": {
-                "sha256": "86b6298821197fbe4404ff1c675820cd78a927c01722455214d2c866571d4f55",
-                "sha512": "f2a6b4b55e7e4f4d3e56f195cf30579d643d991db4e9d02245c5758a15963224e3c1aabc1026964880ea15a45db16ecc754218f07338acdfbbe539527d256c75"
+                "sha256": "33c68196360e57a200468a26a1b0e33923ca62b3d3dd3453d483af36bbf604ec",
+                "sha512": "3e04f1b82d8340fae5ce8bb32222a1de0d8a605dc2e7dc10fa1513490ab9a9a267fba4681e29423dae7c4f9b637af5223ba45409805495a6cdb711a5ca1022f5"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#scorecard/binary-artifacts.json"
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/binary-artifacts.json"
+            },
+            "name": "No Binary Artifacts"
+          },
+          "context": {
+            "minBinaryArtifactsScore": {
+              "type": "int",
+              "default": 10,
+              "description": "The lowest score of Scorecard's Binary-Artifacts check that passes, from 0 to 10. Scorecard takes a point off 10 for each binary in the repository."
             }
           },
           "tenets": [
             {
               "id": "01-scorecard",
-              "code": "outputs.bin_artifacts_checks.all(c, c.score == 10)",
+              "code": "size(outputs.bin_artifacts_checks) > 0 && outputs.bin_artifacts_checks.all(c, c.score >= int(context.minBinaryArtifactsScore))",
               "predicates": {
                 "types": [
                   "https://scorecard.dev/result/v0.1"
@@ -53,11 +61,11 @@
                 }
               },
               "error": {
-                "message": "Scorecard detected binaries in the repository",
-                "guidance": "Check your codebase and remove any checked-in executables"
+                "message": "The Scorecard Binary-Artifacts check scores below the minimum, or the results do not have it.",
+                "guidance": "Remove the executables checked into the repository and build them from source, then attest the Scorecard results again. The check's details in the Scorecard results list the files."
               },
               "assessment": {
-                "message": "Scorecard did not detect any binaries in the repo"
+                "message": "The Scorecard Binary-Artifacts check scores at least the minimum."
               }
             }
           ]

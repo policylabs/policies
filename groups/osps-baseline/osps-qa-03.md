@@ -19,14 +19,18 @@ Checked through the attested branch protection rules with the `snappy/branch-sta
 flowchart TD
     G["📂 OSPS-QA-03"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SNAPPY-BRANCH-STATUS-CHECKS"]
+    G_B0 --> G_B0_P0["🛡️ Status Checks Required"]
 ```
 
 ## Block: `block-1` (assert: AND)
 
-### Policy: `SNAPPY-BRANCH-STATUS-CHECKS`
+### Status Checks Required
 
-Checks for a branch rule requiring PR status checks to pass
+Checks that **changes to the branch have to pass status checks before they merge**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.
+
+The policy passes when the branch has the **Require status checks to pass** rule (`required_status_checks`). Which checks the rule requires is not read.
+
+Only **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails.
 
 #### Overview
 
@@ -51,9 +55,9 @@ Checks for a branch rule requiring PR status checks to pass
 has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.type == "required_status_checks") : false
 ```
 
-**On pass:** Status checks enforced
+**On pass:** Changes to the branch have to pass status checks.
 
-**On fail:** Add a branch rule to ensure status checks must pass
-**Guidance:** Enable "Require status checks to pass" in the repository branch rulesets
+**On fail:** The branch does not require status checks to pass.
+**Guidance:** Create a ruleset that targets the branch, enable "Require status checks to pass" in it and add the checks a change has to pass. The older branch protection rules are not read.
 
 

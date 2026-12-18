@@ -19,14 +19,16 @@ Checked through the project's Security Insights data with the `security-insights
 flowchart TD
     G["📂 OSPS-DO-06"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SI-DEPENDENCY-POLICY"]
+    G_B0 --> G_B0_P0["🛡️ Dependency Policy Linked"]
 ```
 
 ## Block: `block-1` (assert: AND)
 
-### Policy: `SI-DEPENDENCY-POLICY`
+### Dependency Policy Linked
 
-Checks security insights to ensure it links to a dependency policy
+Checks that the project **publishes how it manages its dependencies**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.
+
+The policy passes when the file links to the dependency management policy of the repository, in `repository.documentation.dependency-management-policy`. The document the link points to is not read.
 
 #### Overview
 
@@ -53,9 +55,9 @@ outputs.deppolicy != ''
 **Outputs:**
 - `deppolicy`: `has(predicates[0].data.repository) ? (has(predicates[0].data.repository.docum...`
 
-**On pass:** Found a link to the projects dependency policy in SECURITY_INSIGHTS.yml
+**On pass:** The Security Insights file links to the dependency management policy.
 
-**On fail:** Could not detect a dependency policy in the Security Insights file.
-**Guidance:** Add a changelog entry to your SI file under repository.documentation.dependency-management-policy.
+**On fail:** The Security Insights file does not link to a dependency management policy.
+**Guidance:** Write down how the project chooses, updates and checks its dependencies, and link to the document from the Security Insights file, under repository.documentation.dependency-management-policy.
 
 

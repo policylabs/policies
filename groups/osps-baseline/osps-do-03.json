@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-do-03.hjson",
       "digest": {
-        "sha256": "2cc3b879d7d00e59abe3ef8a3cb919d3c0d65cb755dc566be00af4197cccf0a5",
-        "sha512": "b9a94df69edfcea4d13eb3a09586153bd21965d7cba90309572b2fe9ed4c50d052b5d0f5dd4a97b8ee3149c627b35f29e2be024315a3004563864831c8b969a1"
+        "sha256": "5ccc3f7a6efbfb95ef6c0d9e76ee32127cf086e6614e75ee8cc9f5b9cbf9738b",
+        "sha512": "bbec293ca93abfcb3f1e4c1e3810e19d5c19f7e7d5d862dfa6ae4f8b414eb512967f9c31397c1c3f89a231cf45330e44c23b9aef3de58923a644101cb946c3c8"
       }
     },
     "name": "Release Verification Instructions"
@@ -25,18 +25,19 @@
         {
           "id": "SI-SIGNATURE-VERIFY",
           "meta": {
-            "description": "Ensures the security insights file links a signature verification document",
+            "description": "Checks that the project **tells its users how to verify its signatures**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file links to the instructions to verify the signatures of the project's releases, in `project.documentation.signature-verification`. The document the link points to is not read.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "SI-SIGNATURE-VERIFY",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/signature-verify.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/signature-verify.json",
               "digest": {
-                "sha256": "a83d7ed7e18b452dc80c116f548d54585c23dfa5af7b01383ccb8200866ec639",
-                "sha512": "1d53070a2650e55ea07a438067d2b2cd24ee7c4bd9ae524b03227bab6e04c4f0629a455e47ae0a7a3048359cfc40ac9b4f9e3495d1e5681f196e3ef207504639"
+                "sha256": "f5caeb21d3a1098baca0d658cf8938ff4eb297f09fb1473ec4afce3ad9103edd",
+                "sha512": "065f767598f57013601781a678f755b8cd19a9f4b8fddf79f48fcd428f063b6581131a473dd9a40630a340ce3753f36815eb8d9117874fd5d863f24a48b5ae6b"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/signature-verify.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/signature-verify.json"
+            },
+            "name": "Signature Verification Instructions"
           },
           "tenets": [
             {
@@ -53,11 +54,11 @@
                 }
               },
               "error": {
-                "message": "No verification instructions found in SI",
-                "guidance": "Point to instructions to verify your signatures in SECURITY_INSIGHTS.aml"
+                "message": "The Security Insights file does not link to instructions to verify signatures.",
+                "guidance": "Write down how to verify the signatures of the project's releases and link to the document from the Security Insights file, under project.documentation.signature-verification."
               },
               "assessment": {
-                "message": "Signature verification instructions found in SECURITY_INSIGHTS.yml"
+                "message": "The Security Insights file links to the instructions to verify signatures."
               }
             }
           ]

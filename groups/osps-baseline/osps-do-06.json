@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-do-06.hjson",
       "digest": {
-        "sha256": "59cc750d05cae85427200001de193bc12964d425ff4415e106a91e44e5077262",
-        "sha512": "dd220af359da0024ee60a18b69939712a2102ef739309015ac87fd64dc341160cdd2a3f8ca9d21b9f5f7cdb9a792e4bd37187e4a839f000e235420c82578cf31"
+        "sha256": "55a49c53760b26c577bd9d5ad288d0ebd0ca77a7c1b9a86575b5e919c9fed249",
+        "sha512": "5806e127728436431f58bf640861fda1be51e08dba51a312ba8915e0449c85329e25820cc28cb84912c5cc70c5853914b7808cf8c79de72b22c15ed930c07891"
       }
     },
     "name": "Dependency Management Policy"
@@ -25,18 +25,19 @@
         {
           "id": "SI-DEPENDENCY-POLICY",
           "meta": {
-            "description": "Checks security insights to ensure it links to a dependency policy",
+            "description": "Checks that the project **publishes how it manages its dependencies**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file links to the dependency management policy of the repository, in `repository.documentation.dependency-management-policy`. The document the link points to is not read.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "SI-DEPENDENCY-POLICY",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/dependency-policy.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/dependency-policy.json",
               "digest": {
-                "sha256": "5a4f470b74aec32f2610b0c441986c7f69195f8e6e771abb54cf6fe1e835d168",
-                "sha512": "217cc7aa5bb1946470de2d802a8662523b6e8c8e93cc5e517854d9c3228587c7c9e2bcbf39cd27f3f2cec24e6caf03340779e604bb566a3dceae6ca8610f2a02"
+                "sha256": "302680f3a1ee8c8680fe03b53b30c442ef0365fb0d548c5c070983886e0c9f6a",
+                "sha512": "e94fcb1d70406a05d3c9a71183767a5fca1010a4992738d9b5eb59e7a42794b673b4ba0abf5d47c1b333ba3b260ff7d5661d7c4e464665d60a09d9b05dba8d86"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/dependency-policy.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/dependency-policy.json"
+            },
+            "name": "Dependency Policy Linked"
           },
           "tenets": [
             {
@@ -53,11 +54,11 @@
                 }
               },
               "error": {
-                "message": "Could not detect a dependency policy in the Security Insights file.",
-                "guidance": "Add a changelog entry to your SI file under repository.documentation.dependency-management-policy."
+                "message": "The Security Insights file does not link to a dependency management policy.",
+                "guidance": "Write down how the project chooses, updates and checks its dependencies, and link to the document from the Security Insights file, under repository.documentation.dependency-management-policy."
               },
               "assessment": {
-                "message": "Found a link to the projects dependency policy in SECURITY_INSIGHTS.yml"
+                "message": "The Security Insights file links to the dependency management policy."
               }
             }
           ]

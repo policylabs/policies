@@ -19,14 +19,18 @@ Checked through the project's Security Insights data with the `security-insights
 flowchart TD
     G["📂 OSPS-QA-04"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SI-HAS-SUBPROJECTS"]
+    G_B0 --> G_B0_P0["🛡️ Subprojects Declared"]
 ```
 
 ## Block: `block-1` (assert: AND)
 
-### Policy: `SI-HAS-SUBPROJECTS`
+### Subprojects Declared
 
-project has subprojects defined in Security Insights
+Checks that the project **lists its repositories**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.
+
+The policy passes when the file has the list of the repositories of the project, in `project.repositories`. The list itself is not read: one with no entries passes.
+
+The field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.
 
 #### Overview
 
@@ -53,9 +57,9 @@ outputs.subprojects.found
 **Outputs:**
 - `subprojects`: `has(predicates[0].data.project) ? (has(predicates[0].data.project.repositorie...`
 
-**On pass:** Found a changelog entry in the project's security insights file.
+**On pass:** The Security Insights file lists the repositories of the project.
 
-**On fail:** Could not find subprojects in security insights.
-**Guidance:** Add a subprojects list (empty will do) to SI YAML under project.repositories
+**On fail:** The Security Insights file does not list the repositories of the project.
+**Guidance:** List the repositories of the project, this one and its subprojects, in the Security Insights file under project.repositories.
 
 

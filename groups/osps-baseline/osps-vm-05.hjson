@@ -10,7 +10,7 @@
             "policies": [
                 {
                     "source": {
-                        "location": { "uri": "git+https://github.com/policylabs/policies@7d4728aad32c265459cb6d33e3cba0be61d5da28#openvex/no-exploitable-vulns-osv.json" }
+                        "location": { "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openvex/no-exploitable-vulns-osv.json" }
                     }
                 }
             ]

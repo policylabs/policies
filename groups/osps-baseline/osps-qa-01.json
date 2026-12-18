@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-qa-01.hjson",
       "digest": {
-        "sha256": "45bcc607a2bfa87786c5a7457c1f01ce4cbfa3752dea55a4377ff2c7853834ac",
-        "sha512": "dd1ed010b1cda4ee31090c6a64374b98cc7eab14f009bd8f6ab25cb1520d44cc022642065de5c78e65d4c5d33e90de2f99d16b474ff54ba2c9f5c5135316b547"
+        "sha256": "f0c66e2b2378ac70b98a83c9c8e26b49ad64647b1e52133682c021d206d5ff6a",
+        "sha512": "4dd554ef532027a580534eb0eaaed2ea2ded276628bde8e6bff2449603d1937b9f2cbaf62dcc0b1a6bedb9ebae9811295ac582732cd9846a9e84f2a928a4d82a"
       }
     },
     "name": "Source Code Publicly Readable"
@@ -25,18 +25,19 @@
         {
           "id": "SNAPPY-REPO-PUBLIC-GIT",
           "meta": {
-            "description": "The repository is public and uses git as VCS.",
+            "description": "Checks that the **code of the project is in a public git repository**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.\n\nThe policy passes when:\n\n- the visibility of the repository is `public`, and\n- the repository has a git URL to read it from.\n\nIt fails when the repository is private or internal.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "SNAPPY-REPO-PUBLIC-GIT",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/repo-public-git.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-public-git.json",
               "digest": {
-                "sha256": "23fcb7ceedde1175c8ad350211c79deb4b5d0c3b5760d478b461f46f57d87bb0",
-                "sha512": "a87c510c96e5686e651084695ad9bae4000b97b6f2bba42275bb52d5ad6217c3b2a0ddebef67a9604612c5ba4bbadd52f43d6ef549ce83eaffb379726b2f1867"
+                "sha256": "695b3f32a545c7e69b45fb4f097a6479d2d2b522ca8a04ebd5544e05cb23b67b",
+                "sha512": "2282d5ccfca3c6cef032583ff60b64ffd19a9502782b4cb41714d3fef4f6bbfa6169998fb70d6eb9c5f77f021adc83e0ac6fd1604d760caf99fc46785b0b9313"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/repo-public-git.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-public-git.json"
+            },
+            "name": "Public Git Repository"
           },
           "tenets": [
             {
@@ -54,11 +55,11 @@
                 }
               },
               "error": {
-                "message": "Repository is private",
-                "guidance": "Enable public visibility in the repository settings"
+                "message": "The repository is not public.",
+                "guidance": "Change the visibility of the repository to public in its settings."
               },
               "assessment": {
-                "message": "Code repository is public"
+                "message": "The repository is public."
               }
             },
             {
@@ -76,11 +77,11 @@
                 }
               },
               "error": {
-                "message": "No git repository found",
-                "guidance": "Ensure the project's code is available in git or other VCS"
+                "message": "The snapshot of the repository has no git URL.",
+                "guidance": "Keep the code of the project in a git repository. If it is, take the snapshot again with a snappy spec that keeps git_url."
               },
               "assessment": {
-                "message": "Code stored in git repository"
+                "message": "The code is in a git repository."
               }
             }
           ]

@@ -19,14 +19,26 @@ Checked through the release SBOM with the `sbom/sbom-contains-changelog` policy,
 flowchart TD
     G["📂 OSPS-BR-04"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ sbom-contains-changelog"]
+    G_B0 --> G_B0_P0["🛡️ Changelog in SBOM"]
 ```
 
 ## Block: `block-1` (assert: AND)
 
-### Policy: `sbom-contains-changelog`
+### Changelog in SBOM
 
-Checks an SBOM to locate a Changelog in the file lists
+Checks that the project keeps a **changelog** in its repository, by looking for it among the files listed in its SBOM.
+
+A file counts when it has one of these names, alone or with a `.md`, `.rst`, `.txt` or `.adoc` extension:
+
+- `CHANGELOG`
+- `CHANGES`
+- `HISTORY`
+- `NEWS`
+- `RELEASE_NOTES`, `RELEASE-NOTES` or `RELEASENOTES`
+
+and is at the top of the repository or in `docs/`. Upper and lower case are not told apart. A file of that name anywhere else, such as in the code of a dependency, does not count, and neither does a package of that name.
+
+The policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files. It does not read the file: what the changelog says of a release is not checked.
 
 #### Overview
 
@@ -44,6 +56,7 @@ Checks an SBOM to locate a Changelog in the file lists
 
 **Attestation types:**
 - `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
 - `https://cyclonedx.org/bom`
 
 **Evaluation:**
@@ -52,11 +65,11 @@ size(outputs["files"]) > 0
 ```
 
 **Outputs:**
-- `files`: `sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'CHANGELOG' || n.na...`
+- `files`: `sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n....`
 
 **On pass:** Found a changelog in the project's SBOM.
 
-**On fail:** Could not detect a changelog file in the SBOM.
-**Guidance:** Add a file named CHANGELOG to your project's codebase registering major changes.
+**On fail:** Could not find a changelog among the files in the SBOM.
+**Guidance:** Keep a log of the changes of each release in a CHANGELOG.md file at the top of the repository or in docs/. If the file is there, check that the SBOM lists the project's files.
 
 

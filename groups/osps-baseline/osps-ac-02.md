@@ -19,14 +19,16 @@ Checked through the attested GitHub organization data with the `snappy/org-exist
 flowchart TD
     G["📂 OSPS-AC-02"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SNAPPY-ORG-EXISTS"]
+    G_B0 --> G_B0_P0["🛡️ Organization Data Available"]
 ```
 
 ## Block: `block-1` (assert: AND)
 
-### Policy: `SNAPPY-ORG-EXISTS`
+### Organization Data Available
 
-Attested GitHub organization data available
+Checks that **attested data about the GitHub organization of the project is available**: a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the organization's settings.
+
+The policy only looks for the attestation and reads nothing in it. It is the first link of the policies that go from a repository to its organization, and those that read the settings of the organization build on it.
 
 #### Overview
 
@@ -48,9 +50,12 @@ Attested GitHub organization data available
 
 **Evaluation:**
 ```cel
-true
+size(predicates) > 0
 ```
 
-**On pass:** Attested GitHub organization data found
+**On pass:** Found an attested snapshot of the GitHub organization.
+
+**On fail:** No attested snapshot of the GitHub organization was found.
+**Guidance:** Take a snapshot of the organization with snappy (the github/org spec) and publish it in an attestation.
 
 

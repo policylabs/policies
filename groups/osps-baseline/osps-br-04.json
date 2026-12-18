@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-br-04.hjson",
       "digest": {
-        "sha256": "0f8b8b258f380527b0073bce391e3ebbc01b30358536a0761325cdd55da7a2a8",
-        "sha512": "bb2e3ce41d7e5821b98d92512e85483074c530a2acadecb0224febfc06f93311b5f57aed194e9f0c720458717b7ac95d436200502644ce820081469e6d4f8fab"
+        "sha256": "d55d2c1d36d1a7fd63ec636605aa6a984b62c9b30978209ac88aa9c604d8869f",
+        "sha512": "201d087111c53fcc82891191bcebe220d175f3af46ff7c32b6683c0a09c31dfafc413aa1b70405d57593a585b149b1866d7ae081d8fbd81de697f0f7c7eaee31"
       }
     },
     "name": "Change Log With Release"
@@ -25,18 +25,19 @@
         {
           "id": "sbom-contains-changelog",
           "meta": {
-            "description": "Checks an SBOM to locate a Changelog in the file lists",
+            "description": "Checks that the project keeps a **changelog** in its repository, by looking for it among the files listed in its SBOM.\n\nA file counts when it has one of these names, alone or with a `.md`, `.rst`, `.txt` or `.adoc` extension:\n\n- `CHANGELOG`\n- `CHANGES`\n- `HISTORY`\n- `NEWS`\n- `RELEASE_NOTES`, `RELEASE-NOTES` or `RELEASENOTES`\n\nand is at the top of the repository or in `docs/`. Upper and lower case are not told apart. A file of that name anywhere else, such as in the code of a dependency, does not count, and neither does a package of that name.\n\nThe policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files. It does not read the file: what the changelog says of a release is not checked.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "sbom-contains-changelog",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-changelog.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-changelog.json",
               "digest": {
-                "sha256": "0d0c2e8097c2d126702e3f8ec84d0f8dabb35d73aae3f9b8759a9208440eb5f5",
-                "sha512": "35b5dffb04b04622e7a7639c9c0503ff6baa300c3ab11b88ebc9cb752b328b11e8aa877c414010f6afd4fd6a17dfe4738aad3355b5a084e2640cc6ed5758a448"
+                "sha256": "8b70d69f0ca2e9ddbe845b294435b218d97038756d8ab498eb6e6c08e49b19e5",
+                "sha512": "df4a69019e61bcf94e8cbd3d4dea23e33ca3c6c20d989a58f5b0f5d039fef064f57c1e28cfab97b5c6a762b596967b8104ea0aa4856853d2a8da2e800a34ba92"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-changelog.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-changelog.json"
+            },
+            "name": "Changelog in SBOM"
           },
           "tenets": [
             {
@@ -45,17 +46,18 @@
               "predicates": {
                 "types": [
                   "https://spdx.dev/Document",
+                  "https://spdx.dev/Document/v3",
                   "https://cyclonedx.org/bom"
                 ]
               },
               "outputs": {
                 "files": {
-                  "code": "sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'CHANGELOG' || n.name == 'changelog.txt' || n.name == 'CHANGELOG.md' || n.name == 'CHANGELOG.rst' || n.name == 'CHANGELOG.txt'))"
+                  "code": "sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n.name.matches('(?i)^(docs/)?(changelog|changes|history|news|release[-_]?notes)([.](md|rst|txt|adoc))?$'))"
                 }
               },
               "error": {
-                "message": "Could not detect a changelog file in the SBOM.",
-                "guidance": "Add a file named CHANGELOG to your project's codebase registering major changes."
+                "message": "Could not find a changelog among the files in the SBOM.",
+                "guidance": "Keep a log of the changes of each release in a CHANGELOG.md file at the top of the repository or in docs/. If the file is there, check that the SBOM lists the project's files."
               },
               "assessment": {
                 "message": "Found a changelog in the project's SBOM."

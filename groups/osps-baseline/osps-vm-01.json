@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-vm-01.hjson",
       "digest": {
-        "sha256": "c03b2cc513f09ed5cf10dd8bb4177d9c04fcc72e459b610239ca91a8d7567d74",
-        "sha512": "8b5bc6357a0b2cc204401a812182fffd2e306c2af3b9b947b10ae6a285bbbbc26e1a25fb0feed6037cf1589847f5278efd360d3b65201e9c4979ad368b4eef10"
+        "sha256": "2bd7a435a2dd6bd4414de62f081aff9ef6dffa377340ac8a87040f964a0f2894",
+        "sha512": "c6742a365450584c43c719453bb769df7ff105179bedecd8451b77c6ea6684a2fa521e9c432a4bb3af0cacedf0e77397ebae56ae9fe2b9fd31e9462c2335154e"
       }
     },
     "name": "Coordinated Vulnerability Disclosure Policy"
@@ -25,18 +25,19 @@
         {
           "id": "sbom-contains-security-md",
           "meta": {
-            "description": "Checks an SBOM's files for a SECURITY.md file",
+            "description": "Checks that the project has a **security policy** in its repository, by looking for it among the files listed in its SBOM.\n\nA file counts when it is named `SECURITY`, alone or with a `.md`, `.rst`, `.txt` or `.adoc` extension, and is in one of the places a security policy is looked for:\n\n- the top of the repository\n- `docs/`\n- `.github/`\n\nUpper and lower case are not told apart. A file of that name anywhere else, such as in the code of a dependency, does not count.\n\nThe policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "sbom-contains-security-md",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-security-md.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-security-md.json",
               "digest": {
-                "sha256": "6cd2cc69489e37917ef91a8a3285bf9c9fa78a9c4f15457ec937521537083204",
-                "sha512": "1734c904b5bcc7ccbcfb62f75a8929ab426f2701c26899147e19fb3ed263f39190738f35bbc1b47320e107b3a97107d04ae72f46ea943dfb0919152888afd9a3"
+                "sha256": "5287e2efcc9a1da89a6bcd6dd0a0f301bc23367e71b4f2f4b27f4b56c0e8aad2",
+                "sha512": "2643d232c7adfa36a6148a005aa0c163dae8398907c4698d037b34bd998476580c798dc967eff96c9816eea2a3a6d8df21b11eeed814735d1e37cb7f2c24488e"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-security-md.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-security-md.json"
+            },
+            "name": "Security Policy in SBOM"
           },
           "tenets": [
             {
@@ -45,20 +46,21 @@
               "predicates": {
                 "types": [
                   "https://spdx.dev/Document",
+                  "https://spdx.dev/Document/v3",
                   "https://cyclonedx.org/bom"
                 ]
               },
               "outputs": {
                 "files": {
-                  "code": "sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'SECURITY.md' ))"
+                  "code": "sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n.name.matches('(?i)^(docs/|[.]github/)?security([.](md|rst|txt|adoc))?$'))"
                 }
               },
               "error": {
-                "message": "Could not detect a SECURITY.md file in the SBOM.",
-                "guidance": "Add a file named SECURITY.md to your project's vulnerability disclosure policy"
+                "message": "Could not find a security policy among the files in the SBOM.",
+                "guidance": "Write how to report a vulnerability to the project in a SECURITY.md file at the top of the repository, in docs/ or in .github/. If the file is there, check that the SBOM lists the project's files."
               },
               "assessment": {
-                "message": "Found a SECURITY.md file in the project's SBOM."
+                "message": "Found the project's security policy in its SBOM."
               }
             }
           ]

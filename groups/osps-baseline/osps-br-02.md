@@ -19,14 +19,21 @@ Checked through the release SBOM with the `sbom/sbom-has-versions` policy, which
 flowchart TD
     G["📂 OSPS-BR-02"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ sbom-has-versions"]
+    G_B0 --> G_B0_P0["🛡️ Component Versions in SBOM"]
 ```
 
 ## Block: `block-1` (assert: AND)
 
-### Policy: `sbom-has-versions`
+### Component Versions in SBOM
 
-Checks an SBOMs top level components to ensure versions are set
+Checks that **what the SBOM describes has a version**: every top-level component of the SBOM, the project or the artifact the SBOM is of.
+
+The policy fails when:
+
+- a top-level component has no version, or
+- the SBOM has no top-level component.
+
+Any value counts as a version: a release number, a tag or the commit the SBOM was generated from. The versions of the dependencies are not read.
 
 #### Overview
 
@@ -44,19 +51,20 @@ Checks an SBOMs top level components to ensure versions are set
 
 **Attestation types:**
 - `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
 - `https://cyclonedx.org/bom`
 
 **Evaluation:**
 ```cel
-outputs.versions.all(s, s != "")
+size(outputs.versions) > 0 && outputs.versions.all(s, s != "")
 ```
 
 **Outputs:**
 - `versions`: `sboms[0].get_node_list().get_root_nodes().map(s, s.version)`
 
-**On pass:** All top level components have versions
+**On pass:** Every top-level component of the SBOM has a version.
 
-**On fail:** Som of the top level components in the SBOM are missing versions.
-**Guidance:** Ensure the SBOM generation tool is capturing the release version.
+**On fail:** The SBOM has no top-level component, or one that has no version.
+**Guidance:** Generate the SBOM with a tool that records the version of the project in the component the SBOM describes: its release, its tag or its commit.
 
 

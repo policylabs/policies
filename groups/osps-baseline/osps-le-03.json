@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-le-03.hjson",
       "digest": {
-        "sha256": "5787fdc60302d560fb811ba0acfe827910a71b1eb7fdf5dcf8865a074bd9e27d",
-        "sha512": "00b63c2919f6ae5e5ef48302c2887fb074035bf30cb5cb566a893bb5ab90d13086133e7b2baae3413547c21eed009f3dcedad497a8fd36b11a11407f65e69168"
+        "sha256": "702984933643b91d2fc965a07bb674bb4d06764ead96842c6756555f4aff70e7",
+        "sha512": "c96e5834894c1741c4f2fd1dc87c9ea1cdc8f74ab7e71d59bd80afadc81f0d10985ff5ad322ada68044d35f40c125f2edfb8265d0cca209846f77071b70a3dc8"
       }
     },
     "name": "License in a Well Known Location"
@@ -25,18 +25,19 @@
         {
           "id": "sbom-contains-license-file",
           "meta": {
-            "description": "Locate a license file in the project files",
+            "description": "Checks that the project has its **license** in its repository, by looking for it among the files listed in its SBOM.\n\nA file counts when it is at the top of the repository and is named:\n\n- `LICENSE` or `LICENCE`\n- `COPYING`\n- `UNLICENSE`\n\nalone or followed by a dot or a dash and anything else, as in `LICENSE.md`, `LICENSE-MIT` or `COPYING.LESSER`. Any file in a `LICENSE/` or `LICENSES/` directory at the top of the repository counts too. Upper and lower case are not told apart.\n\nA license file in another directory does not count: it is most often that of a dependency kept with the code.\n\nThe policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files. It does not read the file: which license it is, is not checked.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "sbom-contains-license-file",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-license-file.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-license-file.json",
               "digest": {
-                "sha256": "12aa24dd3dc64376e2231fe0e959b4de27bbbad64bdefa84e600f15693c97ed7",
-                "sha512": "c9eedc7763fc72f7810bd2cec70d606e71d52560507a29ca4ccf70e3741703f8f1b7aa9c4ff56e1fa9ff4e4910da0234b3ba3e9bc3cecdf7ec8de9b17cdb36e0"
+                "sha256": "e708943a85bbd867e6e38ab0068843fe1c296fe524378368a4848410854149ad",
+                "sha512": "1a379ed876a7cdeabd084350044213759153b537b68ca75af1693cf3c77f3a11535d5df69e09c977bf2d2ee58f6ec7ed0ac85c5e6ad25d7994b0091cdc64ba9a"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-license-file.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-license-file.json"
+            },
+            "name": "License File in SBOM"
           },
           "tenets": [
             {
@@ -45,17 +46,18 @@
               "predicates": {
                 "types": [
                   "https://spdx.dev/Document",
+                  "https://spdx.dev/Document/v3",
                   "https://cyclonedx.org/bom"
                 ]
               },
               "outputs": {
                 "files": {
-                  "code": "sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'LICENSE' || n.name == 'LICENSE.txt' ))"
+                  "code": "sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n.name.matches('(?i)^((licen[sc]e|copying|unlicense)([.-][^/]*)?|licen[sc]es?/.+)$'))"
                 }
               },
               "error": {
-                "message": "Could not detect a license file in the SBOM.",
-                "guidance": "Add a file named LICENSE to your project's codebase."
+                "message": "Could not find a license file among the files in the SBOM.",
+                "guidance": "Add the text of the project's license in a file named LICENSE at the top of the repository. If the file is there, check that the SBOM lists the project's files."
               },
               "assessment": {
                 "message": "Found a license file in the project's SBOM."

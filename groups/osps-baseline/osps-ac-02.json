@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-ac-02.hjson",
       "digest": {
-        "sha256": "3eff9109418a4d57ff5cf03e5586ff0b618c6f3eccd5c11f65d184e2279cbe66",
-        "sha512": "a17c33006537300058889d9126a69750cc571739618ced310bd715f67f5c576da8ae5d0e69f7eeba7b3d5a66008be5c0fb1a91f1cbc25320a8b8e6695978258d"
+        "sha256": "1f0786b33aacb5f4644eb819eed2167793de460e798b1ad923dbb3ceff8e3e1f",
+        "sha512": "b83759d8a0381078c788b25a8d43d592d1ea9340de5ec5c9d350d91326a995a88e1d439be7a28a179e88223724894ae9d26be1d8e71edd9695dd1e5e51bd5cfc"
       }
     },
     "name": "Restrict Collaborator Permissions"
@@ -25,31 +25,36 @@
         {
           "id": "SNAPPY-ORG-EXISTS",
           "meta": {
-            "description": "Attested GitHub organization data available",
+            "description": "Checks that **attested data about the GitHub organization of the project is available**: a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the organization's settings.\n\nThe policy only looks for the attestation and reads nothing in it. It is the first link of the policies that go from a repository to its organization, and those that read the settings of the organization build on it.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "SNAPPY-ORG-EXISTS",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/org-exists.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/org-exists.json",
               "digest": {
-                "sha256": "d4b0550256121db1e3ad8659756ac107199db51c482e04e504a4df44183f6b37",
-                "sha512": "23088190d5dc7347331b1a6f0f5df8a384f2c12fcc164fc9861d4706a9c48ba5f89e7ece37cab8de26b88d1e1f6bee24c955470cb64ea84f1bde4d5b872f6f55"
+                "sha256": "4a5273059f82707f1f258dc938a3d93e574e08371222b449c58b0cc81bc5dc34",
+                "sha512": "ec31b4b9d7944798802b78b2fd23546c4d4d19da6dab2a4ff9f75f0ce8ec94ee2b15650f87f6eeed5cb3d92b32b3b5177669bc570f3bbc4519eead975d33d81a"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/org-exists.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/org-exists.json"
+            },
+            "name": "Organization Data Available"
           },
           "tenets": [
             {
               "id": "01",
-              "code": "true",
+              "code": "size(predicates) > 0",
               "predicates": {
                 "types": [
                   "http://github.com/carabiner-dev/snappy/specs/github/org.yaml",
                   "http://github.com/carabiner-dev/snappy/specs/org.yaml"
                 ]
               },
+              "error": {
+                "message": "No attested snapshot of the GitHub organization was found.",
+                "guidance": "Take a snapshot of the organization with snappy (the github/org spec) and publish it in an attestation."
+              },
               "assessment": {
-                "message": "Attested GitHub organization data found"
+                "message": "Found an attested snapshot of the GitHub organization."
               }
             }
           ]

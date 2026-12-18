@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-qa-04.hjson",
       "digest": {
-        "sha256": "518ba4cd622ce86b22ccceceedca3350d93238b55f77f23f051abf8f7147de17",
-        "sha512": "2aa46671d1ad08dd1639a5e60845ca4cfed3b5bfacba3c4134c6fc946c4af6c30a1c0af0a26a87939dfde8a061e4f2c8e9e304aae779b6dc9f1828f481c0e1e9"
+        "sha256": "0bdd79614a189cc110f28aab40e3df8fb52a6423daf7b6732c89213ec154715f",
+        "sha512": "e77df2820e2bc3b375b587da0fa9834b69043aac6c410c2433683226d25fead75713813ec3d91df5d0bfebeb3b7866042b7059f2772125e74fafccba6038c144"
       }
     },
     "name": "Security Requirements on All Codebases"
@@ -25,18 +25,19 @@
         {
           "id": "SI-HAS-SUBPROJECTS",
           "meta": {
-            "description": "project has subprojects defined in Security Insights",
+            "description": "Checks that the project **lists its repositories**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file has the list of the repositories of the project, in `project.repositories`. The list itself is not read: one with no entries passes.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "SI-HAS-SUBPROJECTS",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/has-subprojects.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/has-subprojects.json",
               "digest": {
-                "sha256": "2be00d7c9110b5bbee5fe908c695db348534997beb1e248b6156304780abcbdc",
-                "sha512": "507acd5d733c5f5ae7c35e447e53f9c1ee89ba62b996cdf04f555b463e97aa70e3db8827d7213ba3103a98c30c7914ddf348fc78d82c890968e4200135b7c066"
+                "sha256": "14f6d7eb8e5d219e6fb532eaf557bbb0102ac8041fea4fe3bb6de004f532d302",
+                "sha512": "5597db2218de464e36a44865386e7177e901e7afa65ecbb1982ece6e1cee8b9cf88fbafe9e9fcc28f84a26abc2a748dbb6f751f100371ecd7099a90c66982bef"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/has-subprojects.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/has-subprojects.json"
+            },
+            "name": "Subprojects Declared"
           },
           "tenets": [
             {
@@ -53,11 +54,11 @@
                 }
               },
               "error": {
-                "message": "Could not find subprojects in security insights.",
-                "guidance": "Add a subprojects list (empty will do) to SI YAML under project.repositories"
+                "message": "The Security Insights file does not list the repositories of the project.",
+                "guidance": "List the repositories of the project, this one and its subprojects, in the Security Insights file under project.repositories."
               },
               "assessment": {
-                "message": "Found a changelog entry in the project's security insights file."
+                "message": "The Security Insights file lists the repositories of the project."
               }
             }
           ]

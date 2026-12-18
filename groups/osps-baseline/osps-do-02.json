@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-do-02.hjson",
       "digest": {
-        "sha256": "3842e82bac5635cdf78c28e263712c8c5d73487210aaec8977cf245fb77432d8",
-        "sha512": "a778db9468206ce71d5bc9484845c4e1031933323cd9b23d2b975d24187e6a36e316bb0586a1bf5041a45daa705edadcad7915a24e89db6dff2be7f0d66e8863"
+        "sha256": "51cc4c34c5d45647adca6a9d035521aa997ab43edb0e17692853fd40ec66293d",
+        "sha512": "aa9f67859fa25b1691291a3301a96811f5c3f8d652c2bb2c3526c908153a4d3f9833dfba929611936190492a9e52c3ef797f435c824913fb90e4afbec1591b83"
       }
     },
     "name": "Defect Reporting Mechanism"
@@ -25,21 +25,23 @@
         {
           "id": "SI-VULN-REPORTING",
           "meta": {
-            "description": "Checks SI data for a vulnerability reporting link and ensures reports are accepted",
+            "description": "Checks that the project **accepts vulnerability reports and names who to send them to**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when, under `project.vulnerability-reporting`:\n\n- `reports-accepted` is true, and\n- there is a `contact` to send the reports to.\n\nThe contact itself is not read.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "SI-VULN-REPORTING",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/vulnerability-reporting.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/vulnerability-reporting.json",
               "digest": {
-                "sha256": "ff9d39536704e3602379ed4eedbfdc1ef64662691ed42b8319a419f52ed7a0a1",
-                "sha512": "62b010abf3bfdbe27dad8317c988bb1d7bac4bfd3e674b16f6830af405913c8ce6455df7b19c0f10c462c9bd1b188a1d4865091789c25b7ed1cdfaa76275f25a"
+                "sha256": "13fe2655b46fb84d8ba63e06bf71968e939200b743faf22a0b941654fdc707c3",
+                "sha512": "90a1986e46f8b6b98cc4821c529cad45f9976464f39798682d56de07740461f795c32cd8bfedad0ab8736936bf69fcbf6ee9bb778985a2dac366ad1e0b919675"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/vulnerability-reporting.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/vulnerability-reporting.json"
+            },
+            "name": "Vulnerability Reports Accepted"
           },
           "tenets": [
             {
+              "id": "01",
               "code": "outputs[\"reporting\"]  ",
               "predicates": {
                 "types": [
@@ -48,18 +50,19 @@
               },
               "outputs": {
                 "reporting": {
-                  "code": "\"vulnerability-reporting\" in predicates[0].data.project ? (\"reports-accepted\" in predicates[0].data.project[\"vulnerability-reporting\"] ? predicates[0].data.project[\"vulnerability-reporting\"][\"reports-accepted\"]  : false  ) : false "
+                  "code": "has(predicates[0].data.project) && \"vulnerability-reporting\" in predicates[0].data.project ? (\"reports-accepted\" in predicates[0].data.project[\"vulnerability-reporting\"] ? predicates[0].data.project[\"vulnerability-reporting\"][\"reports-accepted\"]  : false  ) : false "
                 }
               },
               "error": {
-                "message": "No vulnerability reports found in SI",
-                "guidance": "Add a security insights file to your repository and define reports-accepted as true under vulnerability-reporting"
+                "message": "The Security Insights file does not say the project accepts vulnerability reports.",
+                "guidance": "Set reports-accepted to true in the Security Insights file, under project.vulnerability-reporting."
               },
               "assessment": {
-                "message": "Project accepts vulnerability reports according to SECURITY_INSIGHTS.yml"
+                "message": "The Security Insights file says the project accepts vulnerability reports."
               }
             },
             {
+              "id": "02",
               "code": "outputs[\"vulnerability-report-contact\"]  ",
               "predicates": {
                 "types": [
@@ -68,15 +71,15 @@
               },
               "outputs": {
                 "vulnerability-report-contact": {
-                  "code": "\"vulnerability-reporting\" in predicates[0].data.project ? (\"contact\" in predicates[0].data.project[\"vulnerability-reporting\"]  ) : false "
+                  "code": "has(predicates[0].data.project) && \"vulnerability-reporting\" in predicates[0].data.project ? (\"contact\" in predicates[0].data.project[\"vulnerability-reporting\"]  ) : false "
                 }
               },
               "error": {
-                "message": "No contact information found in SECURITY_INSIGHTS.yml",
-                "guidance": "Add contact data in the project's SECURITY_INSIGHTS.yml file, under vulnerability-reporting"
+                "message": "The Security Insights file has no contact for vulnerability reports.",
+                "guidance": "Name who receives vulnerability reports in the Security Insights file, under project.vulnerability-reporting.contact."
               },
               "assessment": {
-                "message": "Vulnerability report contact found"
+                "message": "The Security Insights file has a contact for vulnerability reports."
               }
             }
           ]

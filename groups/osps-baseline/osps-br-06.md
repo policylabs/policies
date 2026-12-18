@@ -19,14 +19,16 @@ Checked with the `slsa/has-attestation` policy, which requires signed SLSA prove
 flowchart TD
     G["📂 OSPS-BR-06"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ slsa-has-attestation"]
+    G_B0 --> G_B0_P0["🛡️ SLSA Provenance Available"]
 ```
 
 ## Block: `block-1` (assert: AND)
 
-### Policy: `slsa-has-attestation`
+### SLSA Provenance Available
 
-Checks if a SLSA provenance attestation is available
+Checks that **the build of the artifact is recorded**, by looking for an attested [SLSA provenance](https://slsa.dev/spec/v1.2/build-provenance) of it.
+
+Both versions of the provenance format are taken: v0.2 and v1. The policy only looks for the attestation: who built the artifact, from what and how is not read. The other `slsa` policies read the provenance.
 
 #### Overview
 
@@ -51,9 +53,9 @@ Checks if a SLSA provenance attestation is available
 size(predicates) > 0
 ```
 
-**On pass:** SLSA provenance attestation found
+**On pass:** Found an attested SLSA provenance of the artifact.
 
-**On fail:** No SLSA attestation found
-**Guidance:** Capture the build process in a SLSA provenance attestation
+**On fail:** No attested SLSA provenance of the artifact was found.
+**Guidance:** Build the artifact with a build system that writes SLSA provenance and publish the provenance in an attestation.
 
 
