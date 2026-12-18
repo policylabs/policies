@@ -1,0 +1,44 @@
+# Tests for the policies that read the SBOM of a project.
+#
+# Fixtures (in ../testdata/sbom), SPDX 2.3 SBOMs of a repository that list
+# its files by their path from its top:
+#   lockfile-at-top       - a go.mod at the top of the repository
+#   lockfile-in-directory - a go.mod in a directory, next to the module
+#                           it is of, and none at the top
+#   lockfile-npm          - an npm package in a directory, with its
+#                           package-lock.json
+#   no-lockfile           - no lockfile: files whose names only contain
+#                           the name of one, and an npm manifest with a
+#                           package.lock, which npm does not write
+tests:
+  - name: lockfile-passes-with-one-at-the-top
+    policy: sbom-contains-lockfile.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/lockfile-at-top.intoto.json
+
+  # A lockfile is next to the module it locks, wherever that is.
+  - name: lockfile-passes-with-one-in-a-directory
+    policy: sbom-contains-lockfile.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/lockfile-in-directory.intoto.json
+
+  # npm's lockfile is package-lock.json.
+  - name: lockfile-passes-with-npm-package-lock
+    policy: sbom-contains-lockfile.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/lockfile-npm.intoto.json
+
+  # A name that only contains that of a lockfile is not one, and neither
+  # is a manifest alone.
+  - name: lockfile-fails-without-one
+    policy: sbom-contains-lockfile.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/no-lockfile.intoto.json

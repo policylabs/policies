@@ -1,6 +1,6 @@
 # Dependency Lockfile in SBOM
 
-Looks through the files listed in the project's SBOM for a language dependency lockfile, such as those of Go, Python, npm or Ruby tooling, and fails when none is found.
+Looks through the files listed in the project's SBOM for a language dependency lockfile, such as those of Go, Python, npm or Ruby tooling, in any directory of the project, and fails when none is found.
 
 ## Overview
 
@@ -41,10 +41,10 @@ size(outputs["files"]) > 0
 ```
 
 **Outputs:**
-- `files`: `sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'requirements.txt' ...`
+- `files`: `sboms[0].get_node_list().get_nodes().filter(n, ['requirements.txt', 'poetry.l...`
 
 **On pass:** Found a package lock file
 
 **On fail:** Could not detect a package lock file
-**Guidance:** Ensure your project uses go, pypy, npm or ruby gems tooling o handle dependencies
+**Guidance:** Ensure your project uses Go, Python, npm or RubyGems tooling to handle its dependencies, and that the file it writes (go.mod, go.sum, requirements.txt, poetry.lock, package-lock.json or Gemfile.lock) is in the repository
 
