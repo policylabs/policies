@@ -1,14 +1,14 @@
 {
   "id": "sbom-contains-changelog",
   "meta": {
-    "description": "Looks through the files listed in the project's SBOM for a changelog (`CHANGELOG`, `CHANGELOG.md`, `CHANGELOG.rst` or `CHANGELOG.txt`) and fails when none is found.",
+    "description": "Checks that the project keeps a **changelog** in its repository, by looking for it among the files listed in its SBOM.\n\nA file counts when it has one of these names, alone or with a `.md`, `.rst`, `.txt` or `.adoc` extension:\n\n- `CHANGELOG`\n- `CHANGES`\n- `HISTORY`\n- `NEWS`\n- `RELEASE_NOTES`, `RELEASE-NOTES` or `RELEASENOTES`\n\nand is at the top of the repository or in `docs/`. Upper and lower case are not told apart. A file of that name anywhere else, such as in the code of a dependency, does not count, and neither does a package of that name.\n\nThe policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files. It does not read the file: what the changelog says of a release is not checked.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "sbom-contains-changelog.hjson",
       "digest": {
-        "sha256": "2457a5ca092c70d07640b927c95d0387e909149c71e487860e23b66beb44dcfd",
-        "sha512": "7182e89677c816b34cb7bde144be720f8ff43fc054cf9134039bf6692299a51e1b2c9df12a6c28e3f2c80a35b37e3dbac7702a470171ec250c2b6304f8b9d1e8"
+        "sha256": "1b18c15726a07ce84848551b563ea3fd7c57b9ad014c2c23a0452f4f14ee8160",
+        "sha512": "eab30eae2e741ee7d674bb86bad1d9e05b6d612cb1b4e099deaeb087085ea4979859ce771a59d48925c597b57033180f71b11004a83bf36c6759358857a8df42"
       }
     },
     "name": "Changelog in SBOM"
@@ -26,12 +26,12 @@
       },
       "outputs": {
         "files": {
-          "code": "sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'CHANGELOG' || n.name == 'changelog.txt' || n.name == 'CHANGELOG.md' || n.name == 'CHANGELOG.rst' || n.name == 'CHANGELOG.txt'))"
+          "code": "sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n.name.matches('(?i)^(docs/)?(changelog|changes|history|news|release[-_]?notes)([.](md|rst|txt|adoc))?$'))"
         }
       },
       "error": {
-        "message": "Could not detect a changelog file in the SBOM.",
-        "guidance": "Add a file named CHANGELOG to your project's codebase registering major changes."
+        "message": "Could not find a changelog among the files in the SBOM.",
+        "guidance": "Keep a log of the changes of each release in a CHANGELOG.md file at the top of the repository or in docs/. If the file is there, check that the SBOM lists the project's files."
       },
       "assessment": {
         "message": "Found a changelog in the project's SBOM."

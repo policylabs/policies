@@ -2,7 +2,7 @@
     id: "sbom-contains-license-file"
     meta: {
         name: "License File in SBOM"
-        description: "Looks through the files listed in the project's SBOM for a license file and fails when none is found."
+        description: "Checks that the project has its **license** in its repository, by looking for it among the files listed in its SBOM.\n\nA file counts when it is at the top of the repository and is named:\n\n- `LICENSE` or `LICENCE`\n- `COPYING`\n- `UNLICENSE`\n\nalone or followed by a dot or a dash and anything else, as in `LICENSE.md`, `LICENSE-MIT` or `COPYING.LESSER`. Any file in a `LICENSE/` or `LICENSES/` directory at the top of the repository counts too. Upper and lower case are not told apart.\n\nA license file in another directory does not count: it is most often that of a dependency kept with the code.\n\nThe policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files. It does not read the file: which license it is, is not checked."
     }
     tenets: [
         {
@@ -17,15 +17,16 @@
             }
             outputs: {
                 files: {
-                    code: "sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'LICENSE' || n.name == 'LICENSE.txt' ))"
+                    // Files only: a package can have the name of one.
+                    code: "sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n.name.matches('(?i)^((licen[sc]e|copying|unlicense)([.-][^/]*)?|licen[sc]es?/.+)$'))"
                 }
             }
             assessment: {
                 message: "Found a license file in the project's SBOM."
             }
             error: {
-                message: "Could not detect a license file in the SBOM."
-                guidance: "Add a file named LICENSE to your project's codebase."
+                message: "Could not find a license file among the files in the SBOM."
+                guidance: "Add the text of the project's license in a file named LICENSE at the top of the repository. If the file is there, check that the SBOM lists the project's files."
             }
         }
     ]

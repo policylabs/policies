@@ -1,14 +1,14 @@
 {
   "id": "sbom-contains-security-md",
   "meta": {
-    "description": "Looks through the files listed in the project's SBOM for a `SECURITY.md` file and fails when none is found.",
+    "description": "Checks that the project has a **security policy** in its repository, by looking for it among the files listed in its SBOM.\n\nA file counts when it is named `SECURITY`, alone or with a `.md`, `.rst`, `.txt` or `.adoc` extension, and is in one of the places a security policy is looked for:\n\n- the top of the repository\n- `docs/`\n- `.github/`\n\nUpper and lower case are not told apart. A file of that name anywhere else, such as in the code of a dependency, does not count.\n\nThe policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "sbom-contains-security-md.hjson",
       "digest": {
-        "sha256": "e575ffc6f5ea2460ca076bd119494d71e7df71a5c79943f3eda5de4375c78f45",
-        "sha512": "792df0c28b8e0875f6ddd1ca1e78031d9ce1088e3c6169e193d8be9c3a041d87b5bcacdaf1d5678a240e5a09de492a50d5bee2a3595f81154a4825f2be8206c6"
+        "sha256": "c29f4804fd524f8ab322315055b8eb9dcb4a92a157d15c8e8e64a966033047a8",
+        "sha512": "6881f6363bd414d969e0669d87eb4813c9cfc3fda6a533f0351c1422b2b0ba698a53a336e63ab697876e625d407d0843724a0ef40c93e2934c3a69b26d55477f"
       }
     },
     "name": "Security Policy in SBOM"
@@ -26,15 +26,15 @@
       },
       "outputs": {
         "files": {
-          "code": "sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'SECURITY.md' ))"
+          "code": "sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n.name.matches('(?i)^(docs/|[.]github/)?security([.](md|rst|txt|adoc))?$'))"
         }
       },
       "error": {
-        "message": "Could not detect a SECURITY.md file in the SBOM.",
-        "guidance": "Add a file named SECURITY.md to your project's vulnerability disclosure policy"
+        "message": "Could not find a security policy among the files in the SBOM.",
+        "guidance": "Write how to report a vulnerability to the project in a SECURITY.md file at the top of the repository, in docs/ or in .github/. If the file is there, check that the SBOM lists the project's files."
       },
       "assessment": {
-        "message": "Found a SECURITY.md file in the project's SBOM."
+        "message": "Found the project's security policy in its SBOM."
       }
     }
   ]

@@ -1,0 +1,148 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "pkg:github/example/widget@0123456789abcdef0123456789abcdef01234567",
+      "digest": {
+        "gitCommit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    }
+  ],
+  "predicateType": "https://spdx.dev/Document",
+  "predicate": {
+    "spdxVersion": "SPDX-2.3",
+    "dataLicense": "CC0-1.0",
+    "SPDXID": "SPDXRef-DOCUMENT",
+    "name": "widget",
+    "documentNamespace": "https://example.com/spdx/widget-0123",
+    "creationInfo": {
+      "created": "2026-01-02T15:04:05Z",
+      "creators": [
+        "Tool: example-1.0"
+      ]
+    },
+    "packages": [
+      {
+        "name": "example/widget",
+        "SPDXID": "SPDXRef-repository",
+        "versionInfo": "0123456789abcdef0123456789abcdef01234567",
+        "downloadLocation": "git+https://github.com/example/widget@0123456789abcdef0123456789abcdef01234567",
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "Apache-2.0",
+        "copyrightText": "NOASSERTION"
+      }
+    ],
+    "files": [
+      {
+        "fileName": "COPYING.LESSER",
+        "SPDXID": "SPDXRef-file-0",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "68ee82fe07ee986b056119901576b6a2ea827f45"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "README.md",
+        "SPDXID": "SPDXRef-file-1",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": ".github/security.md",
+        "SPDXID": "SPDXRef-file-2",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "297dc878ec4aae2e5cd2da4bc69bfc507c49cb77"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "docs/CONTRIBUTING.rst",
+        "SPDXID": "SPDXRef-file-3",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "8b03933121e8283b26967616ed54c60eeb35467d"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "docs/release-notes.txt",
+        "SPDXID": "SPDXRef-file-4",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "b557b560134d8184fb4d23ebe91a5574eced70f7"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "main.go",
+        "SPDXID": "SPDXRef-file-5",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "0607f785dfa3c3861b3239f6723eb276d8056461"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      }
+    ],
+    "relationships": [
+      {
+        "spdxElementId": "SPDXRef-DOCUMENT",
+        "relationshipType": "DESCRIBES",
+        "relatedSpdxElement": "SPDXRef-repository"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-0"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-1"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-2"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-3"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-4"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-5"
+      }
+    ]
+  }
+}

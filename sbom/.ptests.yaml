@@ -14,6 +14,16 @@
 #                           the name of one or differ from it in case,
 #                           and manifests (package.json, Cargo.toml)
 #                           with no lockfile beside them
+#   docs-at-top           - the license, security policy, contributing
+#                           guide and changelog at the top, under their
+#                           usual names
+#   docs-elsewhere        - the same four under other names known, in
+#                           docs/ and .github/, in another case
+#   docs-license-directory - the licenses in a LICENSES/ directory
+#   no-docs               - none of the four: those of a dependency kept
+#                           with the code, files whose names only
+#                           contain the name of one, and packages named
+#                           as one
 tests:
   - name: lockfile-passes-with-one-at-the-top
     policy: sbom-contains-lockfile.hjson
@@ -62,3 +72,107 @@ tests:
     subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
     attestations:
       - ../testdata/sbom/no-lockfile.intoto.json
+
+  # The file at the top of the repository, under its usual name.
+  - name: security-passes-with-the-file-at-the-top
+    policy: sbom-contains-security-md.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-at-top.intoto.json
+
+  # Another of the names or places known, in another case.
+  - name: security-passes-with-another-name-or-place
+    policy: sbom-contains-security-md.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-elsewhere.intoto.json
+
+  # Files of a dependency, look-alikes and packages do not count.
+  - name: security-fails-without-the-file
+    policy: sbom-contains-security-md.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/no-docs.intoto.json
+
+  # The file at the top of the repository, under its usual name.
+  - name: contributing-passes-with-the-file-at-the-top
+    policy: sbom-contains-contributing-md.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-at-top.intoto.json
+
+  # Another of the names or places known, in another case.
+  - name: contributing-passes-with-another-name-or-place
+    policy: sbom-contains-contributing-md.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-elsewhere.intoto.json
+
+  # Files of a dependency, look-alikes and packages do not count.
+  - name: contributing-fails-without-the-file
+    policy: sbom-contains-contributing-md.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/no-docs.intoto.json
+
+  # The file at the top of the repository, under its usual name.
+  - name: changelog-passes-with-the-file-at-the-top
+    policy: sbom-contains-changelog.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-at-top.intoto.json
+
+  # Another of the names or places known, in another case.
+  - name: changelog-passes-with-another-name-or-place
+    policy: sbom-contains-changelog.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-elsewhere.intoto.json
+
+  # Files of a dependency, look-alikes and packages do not count.
+  - name: changelog-fails-without-the-file
+    policy: sbom-contains-changelog.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/no-docs.intoto.json
+
+  # The file at the top of the repository, under its usual name.
+  - name: license-passes-with-the-file-at-the-top
+    policy: sbom-contains-license-file.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-at-top.intoto.json
+
+  # Another of the names or places known, in another case.
+  - name: license-passes-with-another-name-or-place
+    policy: sbom-contains-license-file.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-elsewhere.intoto.json
+
+  # The licenses in a directory of their own.
+  - name: license-passes-with-a-license-directory
+    policy: sbom-contains-license-file.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-license-directory.intoto.json
+
+  # Files of a dependency, look-alikes and packages do not count.
+  - name: license-fails-without-the-file
+    policy: sbom-contains-license-file.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/no-docs.intoto.json

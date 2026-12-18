@@ -2,7 +2,7 @@
     id: "sbom-contains-changelog"
     meta: {
         name: "Changelog in SBOM"
-        description: "Looks through the files listed in the project's SBOM for a changelog (`CHANGELOG`, `CHANGELOG.md`, `CHANGELOG.rst` or `CHANGELOG.txt`) and fails when none is found."
+        description: "Checks that the project keeps a **changelog** in its repository, by looking for it among the files listed in its SBOM.\n\nA file counts when it has one of these names, alone or with a `.md`, `.rst`, `.txt` or `.adoc` extension:\n\n- `CHANGELOG`\n- `CHANGES`\n- `HISTORY`\n- `NEWS`\n- `RELEASE_NOTES`, `RELEASE-NOTES` or `RELEASENOTES`\n\nand is at the top of the repository or in `docs/`. Upper and lower case are not told apart. A file of that name anywhere else, such as in the code of a dependency, does not count, and neither does a package of that name.\n\nThe policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files. It does not read the file: what the changelog says of a release is not checked."
     }
     tenets: [
         {
@@ -17,15 +17,16 @@
             }
             outputs: {
                 files: {
-                    code: "sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'CHANGELOG' || n.name == 'changelog.txt' || n.name == 'CHANGELOG.md' || n.name == 'CHANGELOG.rst' || n.name == 'CHANGELOG.txt'))"
+                    // Files only: a package can have the name of one.
+                    code: "sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n.name.matches('(?i)^(docs/)?(changelog|changes|history|news|release[-_]?notes)([.](md|rst|txt|adoc))?$'))"
                 }
             }
             assessment: {
                 message: "Found a changelog in the project's SBOM."
             }
             error: {
-                message: "Could not detect a changelog file in the SBOM."
-                guidance: "Add a file named CHANGELOG to your project's codebase registering major changes."
+                message: "Could not find a changelog among the files in the SBOM."
+                guidance: "Keep a log of the changes of each release in a CHANGELOG.md file at the top of the repository or in docs/. If the file is there, check that the SBOM lists the project's files."
             }
         }
     ]
