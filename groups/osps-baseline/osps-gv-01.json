@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-gv-01.hjson",
       "digest": {
-        "sha256": "db44211c411761d935c1ea55bad0486aea9801542ce0361012b35304befbb961",
-        "sha512": "c78672756406dc17c9d4dec67a9c5b4fd9ac613853813bd43932b71c400f8b4e898ebfc1553ffccea50fb9a6c8da740743a7095a274244b43fff287d4a8ab767"
+        "sha256": "afd35640dff441347bcf674a43db6e3cbe267cb9a3135abd61d3500f79faf69a",
+        "sha512": "fc5c52109a7a791c1a0318740e376b850fac0bdeb61bf0596ad52cf20d10b3f6aad8deaccd2432438cb62691b97ffee571575709a132f1148ab8b7245a0b4d53"
       }
     },
     "name": "Roles and Responsibilities Published"
@@ -25,23 +25,24 @@
         {
           "id": "SI-ROLES",
           "meta": {
-            "description": "Check the security insights file to ensure administrators are set",
+            "description": "Checks that the project **names its administrators**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file lists at least one administrator of the project, in `project.administrators`. Who they are is not read.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "SI-ROLES",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/roles.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/roles.json",
               "digest": {
-                "sha256": "13b05b25bc7bb37546cc7a3f7e34bde0e6e69e931870c0c415ab07340fc1d2bd",
-                "sha512": "6be46469187fd541c52e97f8aa065ce6f1687ec34cb9abd5e4a78413126dbb8a7160e57e46a9e8b4bcecc7a4d42bae2ea5857c900132258cc7cade86138f3126"
+                "sha256": "9ebac09bd4aee06718ae4ab75d4ccd3236be835f225a5f87c681952fad2ae4fd",
+                "sha512": "19838062b879ddd7ead192214424262fb554dbe07319d139ccbd9773529fb7e06fc74633d529ca1ffb4f91b27424718dbd5336349670aed51e480a2c6b91d57b"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/roles.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/roles.json"
+            },
+            "name": "Administrators Listed"
           },
           "tenets": [
             {
               "id": "01-si",
-              "code": "outputs.admins.found ",
+              "code": "outputs.admins.found && size(outputs.admins.admins) > 0",
               "predicates": {
                 "types": [
                   "https://github.com/ossf/security-insights-spec"
@@ -53,11 +54,11 @@
                 }
               },
               "error": {
-                "message": "Security Insights has no project administrators",
-                "guidance": "List the project admins in your SI yaml under repository.administrators"
+                "message": "The Security Insights file lists no administrators of the project.",
+                "guidance": "List the people who administer the project in the Security Insights file, under project.administrators."
               },
               "assessment": {
-                "message": "Administrators listed in Securty Insights"
+                "message": "The Security Insights file lists the administrators of the project."
               }
             }
           ]

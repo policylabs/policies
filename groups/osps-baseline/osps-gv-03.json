@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-gv-03.hjson",
       "digest": {
-        "sha256": "312a56a3c350dce2365ebf826931844413daee3b84b85e0970b06d839d5c081b",
-        "sha512": "c29d850156274c47fd3e2a4bf42ec5bf1cb29c20085be4d16d8016c4ed11a30277752670f442444c65df49dd014d5651cc537a04d23b19aec8ecbd42d9c23eae"
+        "sha256": "47f0fc79d4b6e9961e95c898cd4ce187206b59a8bc2486796128abc7509dea44",
+        "sha512": "ad9652a97b5f4cb4982ac785e27bb2c94fd4f9b5c43780d61bfee53e4c8c8c6084120fc24d87eaa1f8ea2428f3cc11e3bab885721fb6b3e484a2842553c9b98a"
       }
     },
     "name": "Contribution Guide Published"
@@ -25,18 +25,19 @@
         {
           "id": "sbom-contains-contributing-md",
           "meta": {
-            "description": "Checks for a CONTRIBUTING.md file in the SBOM",
+            "description": "Checks that the project has a **contributing guide** in its repository, by looking for it among the files listed in its SBOM.\n\nA file counts when it is named `CONTRIBUTING`, alone or with a `.md`, `.rst`, `.txt` or `.adoc` extension, and is in one of the places a contributing guide is looked for:\n\n- the top of the repository\n- `docs/`\n- `.github/`\n\nUpper and lower case are not told apart. A file of that name anywhere else, such as in the code of a dependency, does not count.\n\nThe policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "sbom-contains-contributing-md",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-contributing-md.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-contributing-md.json",
               "digest": {
-                "sha256": "867cd97c9a0abd1679141bbc6d7627267d362f4285eb054faf7e4b1af77d13d5",
-                "sha512": "449a022ee42c42aad13b078d96ecad0728eec13126c381913e91b5acb72b4ff89ffc3f2d97b1c6665874be3858fc329654e0b5592c96e3ba2f426bb05b5c61a0"
+                "sha256": "2fd29e1d48d9815a771ef205e0351f262ab5bdf3d582b1f4f77c05294eccee16",
+                "sha512": "b666681fab64dc4cb602cb54d03cff4d186366fcc754d4a9d67058d31c97fb6fb34cfddbdfb25ff5f2c3a1d98d6ae5c7fa9bb0fe2459b02634da9baccb66ed54"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-contributing-md.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-contributing-md.json"
+            },
+            "name": "Contributing Guide in SBOM"
           },
           "tenets": [
             {
@@ -45,20 +46,21 @@
               "predicates": {
                 "types": [
                   "https://spdx.dev/Document",
+                  "https://spdx.dev/Document/v3",
                   "https://cyclonedx.org/bom"
                 ]
               },
               "outputs": {
                 "files": {
-                  "code": "sboms[0].get_node_list().get_nodes().filter(n, n.name == \"CONTRIBUTING.md\")"
+                  "code": "sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n.name.matches('(?i)^(docs/|[.]github/)?contributing([.](md|rst|txt|adoc))?$'))"
                 }
               },
               "error": {
-                "message": "Repository has no CONTRIBUTING.md file",
-                "guidance": "Write up the project's contribution process into a CONTRIBUTING.md file and check it into the repository."
+                "message": "Could not find a contributing guide among the files in the SBOM.",
+                "guidance": "Write up how to contribute to the project in a CONTRIBUTING.md file at the top of the repository, in docs/ or in .github/. If the file is there, check that the SBOM lists the project's files."
               },
               "assessment": {
-                "message": "Found a CONTRIBUTING.md file"
+                "message": "Found the project's contributing guide in its SBOM."
               }
             }
           ]

@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-br-02.hjson",
       "digest": {
-        "sha256": "fed704795b1cf51faa9a9a419b4b4dfde6aca377460c924e5456cef7467fa471",
-        "sha512": "a6fffca330cc83e1978d0034daeb2147108ed3d9adafba45ed18a49e714b06836da0d16b0179d86f46298d30a52730aaff8527c787f0c56160af8ea88ae33224"
+        "sha256": "a8bb393d87573ff6eb5efbca542582c386069723f1ecb72213b0a861f83f8c2c",
+        "sha512": "19527e329e34f0c3f60a1d1c2d609b4b65f4a473a4060de9c04fd03ad67b53b590f25a4a8421e218aa6e02b7e5ea62ad9880ef5de9a979f595cd7bccc85e4e0c"
       }
     },
     "name": "Unique Version Identifiers"
@@ -25,26 +25,28 @@
         {
           "id": "sbom-has-versions",
           "meta": {
-            "description": "Checks an SBOMs top level components to ensure versions are set",
+            "description": "Checks that **what the SBOM describes has a version**: every top-level component of the SBOM, the project or the artifact the SBOM is of.\n\nThe policy fails when:\n\n- a top-level component has no version, or\n- the SBOM has no top-level component.\n\nAny value counts as a version: a release number, a tag or the commit the SBOM was generated from. The versions of the dependencies are not read.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "sbom-has-versions",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-has-versions.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-has-versions.json",
               "digest": {
-                "sha256": "abed0f47da012f2c11c8b3156385ebd6a6cd998d032cf148db44c2aca85d35e8",
-                "sha512": "d75ea6eeeee1ba3301eb1470cd791aca1b9b60e8d3fad3fa2615accd399cb9bf3b20d717fc3a82143a0bd88a6535c9a96835bd813a7fa23636a289707deeeca1"
+                "sha256": "e2ff063bb5f6cddfcfbbabea868a5c54744ab34aaee7273f6430f2ef8fec5ea9",
+                "sha512": "1b416d612522ef06aeaf619e15dfd732629cffce8eded5d7d413f088004b3377c3ddc818d51d77c2a0349c5858d3e8c90463d0d2946dd1bf6cd8be109cee80f9"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-has-versions.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-has-versions.json"
+            },
+            "name": "Component Versions in SBOM"
           },
           "tenets": [
             {
               "id": "01-sbom",
-              "code": "outputs.versions.all(s, s != \"\")",
+              "code": "size(outputs.versions) > 0 && outputs.versions.all(s, s != \"\")",
               "predicates": {
                 "types": [
                   "https://spdx.dev/Document",
+                  "https://spdx.dev/Document/v3",
                   "https://cyclonedx.org/bom"
                 ]
               },
@@ -54,11 +56,11 @@
                 }
               },
               "error": {
-                "message": "Som of the top level components in the SBOM are missing versions.",
-                "guidance": "Ensure the SBOM generation tool is capturing the release version."
+                "message": "The SBOM has no top-level component, or one that has no version.",
+                "guidance": "Generate the SBOM with a tool that records the version of the project in the component the SBOM describes: its release, its tag or its commit."
               },
               "assessment": {
-                "message": "All top level components have versions"
+                "message": "Every top-level component of the SBOM has a version."
               }
             }
           ]

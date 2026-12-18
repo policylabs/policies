@@ -19,14 +19,18 @@ Checked through the repository's SLSA source provenance with the `slsa-source/gh
 flowchart TD
     G["📂 OSPS-AC-01"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SLSA-SRC-GHORG"]
+    G_B0 --> G_B0_P0["🛡️ Hosted on GitHub"]
 ```
 
 ## Block: `block-1` (assert: AND)
 
-### Policy: `SLSA-SRC-GHORG`
+### Hosted on GitHub
 
-Evaluates if athe repository is hosted in GitHub
+Checks that **the repository is on GitHub**, by reading the repository's [SLSA source provenance](https://slsa.dev/spec/v1.2/source-requirements).
+
+The policy takes the repository the provenance is about (`repoUri`) and passes when it is a repository on `github.com`. It is the first link of the policies that go from a commit to its repository and its organization: those that read GitHub settings build on it.
+
+It fails for a repository on another host, and when there is no source provenance of the commit.
 
 #### Overview
 
@@ -43,6 +47,7 @@ Evaluates if athe repository is hosted in GitHub
 ##### Tenet: `01`
 
 **Attestation types:**
+- `https://github.com/slsa-framework/source-tool/source-provenance/v1`
 - `https://github.com/slsa-framework/slsa-source-poc/source-provenance/v1-draft`
 
 **Evaluation:**
@@ -53,6 +58,9 @@ outputs.org.name.indexOf('github.com') == 0
 **Outputs:**
 - `org`: `github.orgDescriptorFromURI(predicate.data.repoUri)`
 
-**On pass:** GitHub organization found in SLSA provenance
+**On pass:** The source provenance is of a repository on GitHub.
+
+**On fail:** The source provenance is not of a repository on GitHub.
+**Guidance:** The policies that read GitHub settings need the repository to be on github.com. Check the repository the SLSA source provenance was generated for.
 
 

@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-vm-04.hjson",
       "digest": {
-        "sha256": "3dfa7001e5798bc9eeef6f05563f6ee6ec2310752f7dbd46f85df25e142f126e",
-        "sha512": "073308fc0562db2f6954c0c5fc9654dd5a1a8215247ed04d6248b996c86ce758d9c6761374e5e6c1b207c506fa6751f8deada1f2ce3c4f1b456337e1347b0896"
+        "sha256": "e5c786bbf4dfaec9e9913a12981728a8b13ceda9a79a1b82bbf23d7fe52a0b1c",
+        "sha512": "9f73f71319dd09e262d46c44e31cce5d8467e30cc94a9593567223f4d2ecd4676fe84b930b23a86c5d9ed7d3cb21d126b578b64b2f864fbb5082461d7c497397"
       }
     },
     "assertMode": "OR",
@@ -26,44 +26,59 @@
         {
           "id": "OPENVEX-VULNS-ARE-VEXED",
           "meta": {
-            "description": "The project MUST publicly publish data about discovered vulnerabilities",
+            "description": "Checks that the project **publishes the vulnerabilities found in the artifact and accounts in VEX for those that do not affect it**, by reading its attested [OSV](https://ossf.github.io/osv-schema/) vulnerability report with the project's VEX data applied to it.\n\nThe policy passes when there is a vulnerability report of the artifact and:\n\n- the report has no findings, or\n- every finding in it is taken out by a VEX statement.\n\nIt fails when there is no report, and when the report has a finding that no VEX statement accounts for.\n\n**How VEX is applied.** A finding is left out of the report when an [OpenVEX](https://openvex.dev) statement attested about the artifact says it does not affect it:\n\n- its `status` is `not_affected`,\n- its **product** is the artifact the policy verifies, named by its digest or its identifier, and\n- the vulnerable package is a **subcomponent** of that product, named by its package URL.\n\nA vulnerability is found in a component *of* the scanned artifact, so a statement that names the package as the product says nothing of the artifact and is not applied. Statements with another status (`affected`, `fixed`, `under_investigation`) do not take a finding out. When several statements speak of the same finding, the latest one counts.\n\nOnly the findings in Go modules can be matched to a package URL today: those of other ecosystems stay in the report whatever the VEX data says.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "OPENVEX-VULNS-ARE-VEXED",
-              "uri": "git+https://github.com/policylabs/policies@f013fe5c22d051c17329d7b41ecb5c3df2e59b92#openvex/project-is-vexing.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openvex/project-is-vexing.json",
               "digest": {
-                "sha256": "de38d63a3c2833f9ac3ffb4980fb1db5e7ad897b2b9ed54d39c7b6b044d0630e",
-                "sha512": "2fb4b2ff6a7d75e94eb6764aaeccaa2d90c6c2c2f9b8795e0e447be1f4e9d70a45224aca637baaa4e9a0a79bca855e2925b6983ba79a594b12afd20415a736fe"
+                "sha256": "dde1d3c7a682763364b6dea18606b9c7f036d789fb0bab977bbf2de0515eaf9f",
+                "sha512": "2b79c1bad11abcc18c7e30710cd05254db25cbe57389d6ff462841f685e494123a57123a90692081fdbfc766482df76842e7aa3a2ce457f676f6d321881fe452"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@f013fe5c22d051c17329d7b41ecb5c3df2e59b92#openvex/project-is-vexing.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openvex/project-is-vexing.json"
+            },
+            "name": "Vulnerabilities Published and Vexed"
           },
+          "transformers": [
+            {
+              "id": "internal:vex"
+            }
+          ],
           "tenets": [
             {
               "id": "01",
-              "code": "size(predicates) > 0",
+              "code": "outputs.reports > 0",
               "predicates": {
                 "types": [
+                  "https://ossf.github.io/osv-schema/results@v1.6.7",
                   "https://ossf.github.io/osv-schema/results@v1",
-                  "https://ossf.github.io/osv-schema/results@v1.6.7"
+                  "https://ossf.github.io/osv-schema/results",
+                  "https://openvex.dev/ns/v0.2.0",
+                  "https://openvex.dev/ns"
                 ]
               },
+              "outputs": {
+                "reports": {
+                  "code": "size(predicates.filter(p, p.predicate_type.contains('osv-schema')))"
+                }
+              },
               "error": {
-                "message": "A vulnerability report was found",
-                "guidance": "The artifact was published with an attested OSV results"
+                "message": "No attested vulnerability report of the artifact was found.",
+                "guidance": "Scan the artifact for vulnerabilities with a tool that writes OSV results, such as osv-scanner, and publish the results in an attestation."
               },
               "assessment": {
-                "message": "Vulnerability report published"
+                "message": "Found an attested vulnerability report of the artifact."
               }
             },
             {
               "id": "02",
-              "code": "outputs.reports > 0 && (size(outputs.vulnerabilities) == 0 || outputs.vexes > 0)",
+              "code": "outputs.reports > 0 && size(outputs.vulnerabilities) == 0",
               "predicates": {
                 "types": [
-                  "https://ossf.github.io/osv-schema/results@v1",
                   "https://ossf.github.io/osv-schema/results@v1.6.7",
+                  "https://ossf.github.io/osv-schema/results@v1",
+                  "https://ossf.github.io/osv-schema/results",
                   "https://openvex.dev/ns/v0.2.0",
                   "https://openvex.dev/ns"
                 ]
@@ -72,19 +87,16 @@
                 "reports": {
                   "code": "size(predicates.filter(p, p.predicate_type.contains('osv-schema')))"
                 },
-                "vexes": {
-                  "code": "size(predicates.filter(p, p.predicate_type.contains('openvex')))"
-                },
                 "vulnerabilities": {
-                  "code": "predicates.filter(p, p.predicate_type.contains('osv-schema')).map(p, p.data.results.map(r, has(r.packages), r.packages.map(p, p.vulnerabilities.map(v, v.id)).flatten()).flatten()).flatten()"
+                  "code": "predicates.filter(p, p.predicate_type.contains('osv-schema')).map(p, has(p.data.results) ? p.data.results.map(r, has(r.packages), r.packages.map(k, k.vulnerabilities.map(v, v.id)).flatten()).flatten() : []).flatten()"
                 }
               },
               "error": {
-                "message": "Unvexed vulnerabilities found",
-                "guidance": "All vulnerabilities must be patched or accounted in VEX documents"
+                "message": "The vulnerability report has findings that no VEX statement accounts for.",
+                "guidance": "Update the dependencies that have the vulnerabilities. For those that do not affect the artifact, publish an OpenVEX statement with the status not_affected, the artifact as its product and the vulnerable package as a subcomponent."
               },
               "assessment": {
-                "message": "No vulnerabilities and/or VEX data found"
+                "message": "The vulnerability report has no findings, or VEX statements account for all of them."
               }
             }
           ]
@@ -96,21 +108,23 @@
         {
           "id": "grype-no-vulns",
           "meta": {
-            "description": "Ensures an attested grype vulnerability report contains no vulnerability matches",
+            "description": "Checks that **a grype scan of the artifact found no vulnerabilities**, by reading an attested [grype](https://github.com/anchore/grype) vulnerability report.\n\nThe policy passes when the report has no matches at all and fails with any, whatever its severity. To let some severities through, use `grype-allow-severity`.\n\nVEX data is not applied here: to leave a match out, suppress it in grype's own configuration before the report is attested.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "grype-no-vulns",
-              "uri": "git+https://github.com/policylabs/policies@f013fe5c22d051c17329d7b41ecb5c3df2e59b92#grype/grype-no-vulns.hjson",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#grype/grype-no-vulns.hjson",
               "digest": {
-                "sha256": "0c302ef8882a61f191bac541d4a84c7b4470712aa3ba9f8d9930a61cf3c2151a",
-                "sha512": "ff5b94d8a69b23a9b73f0f692d57ce27c8279c89f14937204de983c554e362c26df135941cadaf7a22765f73ebc54edee5577d159a3acf5ed717f00047fea640"
+                "sha256": "30ec4bb34ce0f3d9ca69a567dfc9bd3fadec4e7bbebd4d38d895494e164ec1ba",
+                "sha512": "1ddd24315f528dcaab4c7e17c6ddee53faccb6fd1271b09602607f0605c06e6070e0b6c1706985b16fc41da07ac00bf8e2d382c157c8a20fe219ebda683f6aaf"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@f013fe5c22d051c17329d7b41ecb5c3df2e59b92#grype/grype-no-vulns.hjson"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#grype/grype-no-vulns.hjson"
+            },
+            "name": "No Grype Vulnerabilities"
           },
           "tenets": [
             {
+              "id": "01-grype",
               "code": "outputs.vulnCount == 0",
               "predicates": {
                 "types": [
@@ -124,10 +138,10 @@
               },
               "error": {
                 "message": "Attested grype report has {{ .Outputs.vulnCount }} vulnerability matches",
-                "guidance": "Remediate or suppress the vulnerabilities reported by grype before this policy can pass"
+                "guidance": "Update the packages grype reports as vulnerable, or suppress in grype's configuration the matches that do not apply, and attest the report again."
               },
               "assessment": {
-                "message": "Attested grype report has no vulnerability matches"
+                "message": "The attested grype report has no vulnerability matches."
               }
             }
           ]
@@ -139,21 +153,23 @@
         {
           "id": "trivy-no-vulns",
           "meta": {
-            "description": "Ensures an attested trivy vulnerability report contains no vulnerabilities",
+            "description": "Checks that **a trivy scan of the artifact found no vulnerabilities**, by reading an attested [trivy](https://github.com/aquasecurity/trivy) vulnerability report.\n\nThe policy passes when no target in the report has vulnerabilities and fails with any, whatever its severity. To let some severities through, use `trivy-allow-severity`.\n\nVEX data is not applied here: to leave a vulnerability out, give trivy the VEX document or an ignore file before the report is attested.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "trivy-no-vulns",
-              "uri": "git+https://github.com/policylabs/policies@f013fe5c22d051c17329d7b41ecb5c3df2e59b92#trivy/trivy-no-vulns.hjson",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#trivy/trivy-no-vulns.hjson",
               "digest": {
-                "sha256": "e2dd020bcd3c9ec9616eaf33c17e655ee9b39fa8be44034c2fe92fb7a9256176",
-                "sha512": "50bf04040594da9113938b10d36a4817d6a23001a2bcce52e466de1f1cd5092ac47c2b2825be02216d3451ebb998057fd2487bc965b96af6adeacd628660db15"
+                "sha256": "9a5603c6db7a13dbdf841fb3f912967753befd2feaf737ba1c9e58ec2115d17a",
+                "sha512": "309aed74341d0bf72bfae52c51ec8eb23e7dc3a9eb6e4f7287ee187587bb5e34bb6bc78252c5dc3698b3cb47eb59d5fed8178b168a41658dcab5816b046aa78b"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@f013fe5c22d051c17329d7b41ecb5c3df2e59b92#trivy/trivy-no-vulns.hjson"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#trivy/trivy-no-vulns.hjson"
+            },
+            "name": "No Trivy Vulnerabilities"
           },
           "tenets": [
             {
+              "id": "01-trivy",
               "code": "outputs.vulnCount == 0",
               "predicates": {
                 "types": [
@@ -167,10 +183,10 @@
               },
               "error": {
                 "message": "Attested trivy report has {{ .Outputs.vulnCount }} vulnerabilities",
-                "guidance": "Remediate or suppress the vulnerabilities reported by trivy before this policy can pass"
+                "guidance": "Update the packages trivy reports as vulnerable, or give trivy a VEX document or an ignore file for those that do not apply, and attest the report again."
               },
               "assessment": {
-                "message": "Attested trivy report has no vulnerabilities"
+                "message": "The attested trivy report has no vulnerabilities."
               }
             }
           ]

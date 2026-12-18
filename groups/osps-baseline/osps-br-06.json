@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-br-06.hjson",
       "digest": {
-        "sha256": "53a735739bf4cf77cd5a869ece79cf66b4545ddf6c61548f2badeb09bb2e2220",
-        "sha512": "a168d18ab27f27b7b636bd1b76258318582ec689e64c792ada7c3913ce8ebb21b0d4d29b9b2ac485addcc1f9bacc67c003ee645acb021cd6720cf6eba19acbe9"
+        "sha256": "3575e9cb934059a4fdcc1d0bdc11c1666099866495178b2b346ad7f75499d6e2",
+        "sha512": "18da272bd58a61f17dc03c0694e569200bdf8983ef392368173307d979495b7dddb0737afeb19cda8482b800ce74bc099ba2c69d6cdc301615afa02f9a10a4a9"
       }
     },
     "name": "Signed Releases"
@@ -25,18 +25,19 @@
         {
           "id": "slsa-has-attestation",
           "meta": {
-            "description": "Checks if a SLSA provenance attestation is available",
+            "description": "Checks that **the build of the artifact is recorded**, by looking for an attested [SLSA provenance](https://slsa.dev/spec/v1.2/build-provenance) of it.\n\nBoth versions of the provenance format are taken: v0.2 and v1. The policy only looks for the attestation: who built the artifact, from what and how is not read. The other `slsa` policies read the provenance.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "slsa-has-attestation",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#slsa/has-attestation.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#slsa/has-attestation.json",
               "digest": {
-                "sha256": "b7f9731dbed37e8eb838afbe57fbba20d26270dc656b4d218541e11e00ba8193",
-                "sha512": "dbf56a2c60da7529a4d05e63304b48ed42863ef71e824d332fcf654dfd8915cf0612521c984bd0aba96aece51f69ccf616590313668368951fc1082942b2c278"
+                "sha256": "ea6907a027ee1cbf2255cef21abfe36327a03f395f12b0ab9f7c5971b66d6046",
+                "sha512": "9d14a974a593682f9b5eee602a722ac18b8baa13320c992e33e8bf6127ba32012d525933f52c82d5c5f7671f0e3b2cedc04f2c5f43c9e795b9993d058aa77d9e"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#slsa/has-attestation.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#slsa/has-attestation.json"
+            },
+            "name": "SLSA Provenance Available"
           },
           "tenets": [
             {
@@ -49,11 +50,11 @@
                 ]
               },
               "error": {
-                "message": "No SLSA attestation found",
-                "guidance": "Capture the build process in a SLSA provenance attestation"
+                "message": "No attested SLSA provenance of the artifact was found.",
+                "guidance": "Build the artifact with a build system that writes SLSA provenance and publish the provenance in an attestation."
               },
               "assessment": {
-                "message": "SLSA provenance attestation found"
+                "message": "Found an attested SLSA provenance of the artifact."
               }
             }
           ]

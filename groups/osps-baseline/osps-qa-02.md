@@ -19,14 +19,21 @@ Checked with the `sbom/sbom-exists` policy, which requires an attested SBOM for 
 flowchart TD
     G["📂 OSPS-QA-02"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ sbom-exists"]
+    G_B0 --> G_B0_P0["🛡️ SBOM Available"]
 ```
 
 ## Block: `block-1` (assert: AND)
 
-### Policy: `sbom-exists`
+### SBOM Available
 
-SBOM data found
+Checks that **an SBOM of the artifact is available**: an attestation with a software bill of materials whose subject is the artifact.
+
+The SBOM can be in either format:
+
+- [SPDX](https://spdx.dev), versions 2 and 3
+- [CycloneDX](https://cyclonedx.org)
+
+One is enough. The policy only looks for the attestation: what the SBOM lists is not read. The policies `sbom-has-versions`, `sbom-licenses-are-foss` and the `sbom-contains-*` ones build on it.
 
 #### Overview
 
@@ -40,22 +47,23 @@ SBOM data found
 
 #### Tenets
 
-##### Tenet: `tenet-1`
+##### Tenet: `01-spdx`
 
 **Attestation types:**
 - `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
 
 **Evaluation:**
 ```cel
 size(predicates) > 0
 ```
 
-**On pass:** Found attested SBOM (SPDX)
+**On pass:** Found an attested SPDX SBOM of the artifact.
 
-**On fail:** No SPDX SBOM found
-**Guidance:** Generate an SPDX SBOM from your code
+**On fail:** No attested SPDX SBOM of the artifact was found.
+**Guidance:** Generate an SBOM of the artifact, in SPDX or CycloneDX, and publish it in an attestation whose subject is the artifact.
 
-##### Tenet: `tenet-2`
+##### Tenet: `02-cyclonedx`
 
 **Attestation types:**
 - `https://cyclonedx.org/bom`
@@ -65,9 +73,9 @@ size(predicates) > 0
 size(predicates) > 0
 ```
 
-**On pass:** Found attested SBOM (CycloneDX)
+**On pass:** Found an attested CycloneDX SBOM of the artifact.
 
-**On fail:** No CycloneDX SBOM found
-**Guidance:** Generate a CycloneDX SBOM from your code
+**On fail:** No attested CycloneDX SBOM of the artifact was found.
+**Guidance:** Generate an SBOM of the artifact, in SPDX or CycloneDX, and publish it in an attestation whose subject is the artifact.
 
 

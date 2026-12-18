@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-vm-05.hjson",
       "digest": {
-        "sha256": "46be457d43a983a9803de1c89e5fd3025f051b77a8e88a0096273de202cbde74",
-        "sha512": "c185b837113e2e3d2dbb986712b3a22beeb9428c8ad77ca83a448f44d949fa3a6b02c1d52cce4b1d66792f89bd8724cf306d7cdcd843aede7dfd01917a9f972c"
+        "sha256": "2a4867abe9d11f1fe9c8eac35b9e01db54f1441118dc72c3ab0aaa07259af94b",
+        "sha512": "19b2568e54dbe795b7609c2db5244855d6405afa392b8bcc957d6c9c2ec9fb3a695c57074b6a9c44af1aafa0123388a55ab4a7cd0758194f4bf755a6eba6d275"
       }
     },
     "name": "No Exploitable Vulnerabilities"
@@ -25,18 +25,19 @@
         {
           "id": "openvex-no-exploitable-vulns",
           "meta": {
-            "description": "Ensure the project has no exploitable vulnerabilities",
+            "description": "Checks that the artifact has **no known vulnerabilities that affect it**, by reading its attested [OSV](https://ossf.github.io/osv-schema/) vulnerability report with the project's VEX data applied to it.\n\nThe policy passes when:\n\n- the report has no findings, or\n- every finding in it is taken out by a VEX statement.\n\nIt fails when a finding is left, and when there is no vulnerability report of the artifact.\n\n**How VEX is applied.** A finding is left out of the report when an [OpenVEX](https://openvex.dev) statement attested about the artifact says it does not affect it:\n\n- its `status` is `not_affected`,\n- its **product** is the artifact the policy verifies, named by its digest or its identifier, and\n- the vulnerable package is a **subcomponent** of that product, named by its package URL.\n\nA vulnerability is found in a component *of* the scanned artifact, so a statement that names the package as the product says nothing of the artifact and is not applied. Statements with another status (`affected`, `fixed`, `under_investigation`) do not take a finding out. When several statements speak of the same finding, the latest one counts.\n\nOnly the findings in Go modules can be matched to a package URL today: those of other ecosystems stay in the report whatever the VEX data says.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "openvex-no-exploitable-vulns",
-              "uri": "git+https://github.com/policylabs/policies@7d4728aad32c265459cb6d33e3cba0be61d5da28#openvex/no-exploitable-vulns-osv.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openvex/no-exploitable-vulns-osv.json",
               "digest": {
-                "sha256": "83e07778ab0e94ac1c0581a041a6cadd923e2123d22a683978d5567cb342304b",
-                "sha512": "5a3cf67e11fe42539eadf3bade9f09feb763a26d1d73d71f2fb4bc027880247e4d8f96dea09aa3c528524ed7b008583d6e92ce07cc4737a5e0f66c22a7199710"
+                "sha256": "58f7bf76a9b06db2f8e3221555f3327615e91dcfc1d050587aaa052798ec8828",
+                "sha512": "56e65813e80b79db50e20beae7f6b3006a430841c0623a16dab9aaedfcc0c15cc88459ae8af7251e5d3a4db4070a610f568dd93c9d02fe6cb7d2eee5a4dab80b"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@7d4728aad32c265459cb6d33e3cba0be61d5da28#openvex/no-exploitable-vulns-osv.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openvex/no-exploitable-vulns-osv.json"
+            },
+            "name": "No Exploitable Vulnerabilities"
           },
           "transformers": [
             {
@@ -46,26 +47,30 @@
           "tenets": [
             {
               "id": "02-osv+vex",
-              "code": "outputs.vulnerabilities == null ? true : size(outputs.vulnerabilities) == 0",
+              "code": "outputs.reports > 0 && size(outputs.vulnerabilities) == 0",
               "predicates": {
                 "types": [
                   "https://ossf.github.io/osv-schema/results@v1.6.7",
                   "https://ossf.github.io/osv-schema/results@v1",
                   "https://ossf.github.io/osv-schema/results",
-                  "https://openvex.dev/ns/v0.2.0"
+                  "https://openvex.dev/ns/v0.2.0",
+                  "https://openvex.dev/ns"
                 ]
               },
               "outputs": {
+                "reports": {
+                  "code": "size(predicates.filter(p, p.predicate_type.contains('osv-schema')))"
+                },
                 "vulnerabilities": {
-                  "code": "predicates[0].data.results.map(r, has(r.packages), r.packages.map(p, p.vulnerabilities.map(v, v.id)).flatten()).flatten()"
+                  "code": "predicates.filter(p, p.predicate_type.contains('osv-schema')).map(p, has(p.data.results) ? p.data.results.map(r, has(r.packages), r.packages.map(k, k.vulnerabilities.map(v, v.id)).flatten()).flatten() : []).flatten()"
                 }
               },
               "error": {
-                "message": "Vulnerabilities found in code dependencies",
-                "guidance": "A scan of your source code found vulnerabilities. Ensure your dependencies are up to date or issue VEX documents to supress them."
+                "message": "The vulnerability report has findings that no VEX statement takes out, or there is no vulnerability report.",
+                "guidance": "Update the dependencies that have the vulnerabilities. For those that do not affect the artifact, publish an OpenVEX statement with the status not_affected, the artifact as its product and the vulnerable package as a subcomponent."
               },
               "assessment": {
-                "message": "No exploitable vulnerabilities found"
+                "message": "The vulnerability report has no findings that affect the artifact."
               }
             }
           ]

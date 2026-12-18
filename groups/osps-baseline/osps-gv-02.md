@@ -19,14 +19,16 @@ Checked through the attested repository data with the `snappy/repo-issues` polic
 flowchart TD
     G["📂 OSPS-GV-02"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SNAPPY-REPO-HAS-ISSUES"]
+    G_B0 --> G_B0_P0["🛡️ Issues Enabled"]
 ```
 
 ## Block: `block-1` (assert: AND)
 
-### Policy: `SNAPPY-REPO-HAS-ISSUES`
+### Issues Enabled
 
-Checks if a repository has issues enabled
+Checks that the **repository takes issues**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.
+
+The policy passes when the issues feature of the repository is enabled (`has_issues`), and fails when it is off or when there is no snapshot of the repository.
 
 #### Overview
 
@@ -40,7 +42,7 @@ Checks if a repository has issues enabled
 
 #### Tenets
 
-##### Tenet: `tenet-1`
+##### Tenet: `00`
 
 **Attestation types:**
 - `http://github.com/carabiner-dev/snappy/specs/github/repo.yaml`
@@ -51,7 +53,10 @@ Checks if a repository has issues enabled
 size(predicates) > 0
 ```
 
-**On pass:** Found attested repository data
+**On pass:** Found an attested snapshot of the repository.
+
+**On fail:** No attested snapshot of the repository was found.
+**Guidance:** Take a snapshot of the repository with snappy (the github/repo spec) and publish it in an attestation.
 
 ##### Tenet: `01`
 
@@ -67,9 +72,9 @@ outputs["issues"]
 **Outputs:**
 - `issues`: `has(predicates[0].data.values.has_issues) ? predicates[0].data.values.has_iss...`
 
-**On pass:** Issues feature is enabled in the repository
+**On pass:** Issues are enabled in the repository.
 
-**On fail:** Issues are not enabled in the repo
-**Guidance:** Turn on the issues setting in the repository
+**On fail:** Issues are not enabled in the repository.
+**Guidance:** Turn on Issues in the settings of the repository, under Features.
 
 

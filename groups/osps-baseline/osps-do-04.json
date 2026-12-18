@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-do-04.hjson",
       "digest": {
-        "sha256": "dff47944166a38aae48a940291e004b388addc2cd560f2d26ad8e6ac21d70f7e",
-        "sha512": "d9f8c9c9a14c6e7e8ac5c4ed993869fcb4579c02730c51c9992c274514dda6e60c92b2893a08644cbb62625cc52b5d3b692fbda3116a71710cb4b875c5617c0a"
+        "sha256": "8e5657fef9e1c13ed86a9ddd880ba27f4b5afa796ae71c7889a44dc53bfdafcf",
+        "sha512": "c573d862d1e23944ad8ac291040a9fc751b6a96137c2328b7af870d5dbc74f7c54dafbced5dfe8a117bb256bea488b1200403a0e4e7c681c66ae3820e0052c46"
       }
     },
     "name": "Support Scope and Duration"
@@ -25,18 +25,19 @@
         {
           "id": "OPENEOX-EXISTS",
           "meta": {
-            "description": "Ensures there is an openeox attestation",
+            "description": "Checks that the project **says when support for the artifact ends**, by looking for an attested [OpenEoX](https://openeox.org) document about it.\n\nOpenEoX is the OASIS format for the end of life and end of security support dates of a product. The policy only looks for the attestation: the dates in it are not read, and a product whose support has ended passes as one that is supported does. Policies that read the dates can build on it.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "OPENEOX-EXISTS",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#openeox/has-openeox.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openeox/has-openeox.json",
               "digest": {
-                "sha256": "d2dd585ced72194e2cf3b1c23d961bcd150dc838e309a1e9543065568f0a4894",
-                "sha512": "33b01d7332f0d935ad118c291c754a4c689e845e23d58af6a19a7cae9a37f3f00278b5eb6dec01cabcb2b7ad048f8958774f52c9e41f5058740ab2c1bc905c1e"
+                "sha256": "7671524cdce81879c26f67c310101623ae410b637e4291a0e93314d7e73241c0",
+                "sha512": "b4bdc9352cddea65ec798a9baeeba8c66909376588f3b62f1797ca212e0c22c64fa53a7351d5dae82b573a329a5c6b2444ff6a8f0331aef29d0d23e95f552557"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#openeox/has-openeox.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openeox/has-openeox.json"
+            },
+            "name": "OpenEoX Data Available"
           },
           "tenets": [
             {
@@ -49,11 +50,11 @@
                 ]
               },
               "error": {
-                "message": "No OpenEOX data found.",
-                "guidance": "Capture the project End of Support in an OpenEOX file."
+                "message": "No attested OpenEoX document about the artifact was found.",
+                "guidance": "Write the end of life and end of security support dates of the project in an OpenEoX document and publish it in an attestation."
               },
               "assessment": {
-                "message": "Found an OpenEoX statement with the artifact's EOS."
+                "message": "Found an attested OpenEoX document about the artifact."
               }
             }
           ]

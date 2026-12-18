@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-br-01.hjson",
       "digest": {
-        "sha256": "dfc7fa0bee2601eacbc66cb14d0131a77be060cc904e0d1730569adcd890d2e6",
-        "sha512": "df09e0ed5ade9bf177cc283415843217a0dbd161d90f3a4b375c765c50f00ae406ed5d02d2971b3cba6267c9eab11474ddbf7f1204412975b4a0950a83d13acc"
+        "sha256": "a19d468c5d60884f8293098e1db4f84294b38ff02ff2ea955f83d3f25c6240f7",
+        "sha512": "a70d00c480250db2294a5399afbdb57667a6ce619cc886752d8421a7f13759fb8fb14a741ae484999b30319e4eeed12c67d9f0856cddf211eedb102caad7392e"
       }
     },
     "name": "No Untrusted Input in Build Pipelines"
@@ -25,39 +25,47 @@
         {
           "id": "SCORECARD-DANGEROURS-WF",
           "meta": {
-            "description": "The project's build and release pipelines MUST NOT permit untrusted input",
+            "description": "Checks that the project's **GitHub Actions workflows have no dangerous patterns**, by reading the `Dangerous-Workflow` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard looks for untrusted code checked out in privileged workflows (`pull_request_target`, `workflow_run`) and for untrusted input used in scripts. The check scores 10 when it finds neither and 0 when it finds any. The policy passes when the score of the check is at least the minimum.\n\nThe minimum is a context value, `minDangerousWorkflowScore`, **10** by default. As the check only scores 0 or 10, a lower minimum lets every project through.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "SCORECARD-DANGEROURS-WF",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#scorecard/dangerous-workflow.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/dangerous-workflow.json",
               "digest": {
-                "sha256": "32e62634fc89915554e0dff9f36e48bd15f641db9b5c363d99e89b02dcb65876",
-                "sha512": "4b94dda07da96061c3ec0b91ab88388b8507e2d0753afa05101bdb6369c18f7e9b5c29739a918f8bc7952d28a4de0c5c5299ff60e59c18a6188e7f763a2f3169"
+                "sha256": "f9cea591212bf720a6a7c6927922cd1a414081ce421bf26dea9ef65761e4aaf7",
+                "sha512": "495225a29b20aca8f999eb164ca61fafdef24c01f31c833d23ae9258d067495e8340ff5aee7012ce8fff1af11383d19d991666256fa5f54dfdbaa29ebc0ecb8e"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#scorecard/dangerous-workflow.json"
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/dangerous-workflow.json"
+            },
+            "name": "No Dangerous Workflows"
+          },
+          "context": {
+            "minDangerousWorkflowScore": {
+              "type": "int",
+              "default": 10,
+              "description": "The lowest score of Scorecard's Dangerous-Workflow check that passes, from 0 to 10. The check scores 10 with no dangerous pattern and 0 with any."
             }
           },
           "tenets": [
             {
               "id": "01-scorecard",
-              "code": "outputs.bin_artifacts_checks.all(c, c.score == 10)",
+              "code": "size(outputs.dangerous_workflow_checks) > 0 && outputs.dangerous_workflow_checks.all(c, c.score >= int(context.minDangerousWorkflowScore))",
               "predicates": {
                 "types": [
                   "https://scorecard.dev/result/v0.1"
                 ]
               },
               "outputs": {
-                "bin_artifacts_checks": {
+                "dangerous_workflow_checks": {
                   "code": "has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name == 'Dangerous-Workflow' && has(c.score)) : [] "
                 }
               },
               "error": {
-                "message": "Scorecard detected workflows with dangerous patterns",
-                "guidance": "Review your workflow files and look for dangerous patterns"
+                "message": "The Scorecard Dangerous-Workflow check scores below the minimum, or the results do not have it.",
+                "guidance": "Fix the workflows Scorecard reports: do not check out the code of a pull request in a pull_request_target or workflow_run workflow, and do not use untrusted values such as an issue title in a script. Then attest the Scorecard results again."
               },
               "assessment": {
-                "message": "Scorecard found no dangerous pipelines"
+                "message": "The Scorecard Dangerous-Workflow check scores at least the minimum."
               }
             }
           ]

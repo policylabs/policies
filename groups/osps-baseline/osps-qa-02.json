@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-qa-02.hjson",
       "digest": {
-        "sha256": "087ac3baed83dbd8b0e4a8c82bb5574648ef23d697c0e75a4bd5a14a6c28a060",
-        "sha512": "1245bfc82b2a5e6d01e6260387a48877d871779222eca8c9ee0781cfe3149699ec50aeae0e24236e9a1daeb3ff0542cc4de188ea7eca474ff8cdc2f1d130917d"
+        "sha256": "fe872cf2fc2039f4a3aa276ae388dd4b1d3861d5d7eb13321980c12c8859aa5f",
+        "sha512": "20054e4645ed903d9cafc739d62da0b70d4fecbf4aacd808677d92d66bd417c48c0667bce4404f53272a14bcfe324b143dbc869dc2c3985a3c96b51bc744ff16"
       }
     },
     "name": "Software Dependencies Published"
@@ -25,36 +25,40 @@
         {
           "id": "sbom-exists",
           "meta": {
-            "description": "SBOM data found",
+            "description": "Checks that **an SBOM of the artifact is available**: an attestation with a software bill of materials whose subject is the artifact.\n\nThe SBOM can be in either format:\n\n- [SPDX](https://spdx.dev), versions 2 and 3\n- [CycloneDX](https://cyclonedx.org)\n\nOne is enough. The policy only looks for the attestation: what the SBOM lists is not read. The policies `sbom-has-versions`, `sbom-licenses-are-foss` and the `sbom-contains-*` ones build on it.",
             "assertMode": "OR",
             "enforce": "ON",
             "origin": {
               "name": "sbom-exists",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-exists.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-exists.json",
               "digest": {
-                "sha256": "410e9390f24dabe1d74fb5330a55031dd07302ba01271a141d4cc5d94a143dad",
-                "sha512": "2189f01e0b452495c21e8397cf7b38c7c63ac287e40cda912cff404d0337bb8ede3c0beb1b170c6e51da0a31ebdbc9af7bdd7339ce0e352a22ff91eaffd25b2d"
+                "sha256": "b4db9e2cd4151c464d661aaf2fb5867f73979ef75792fadb74153d74cd434cf1",
+                "sha512": "945c58faa45c4dcdcd46c70661b38500d07ae58998c39d9232a52ddb5c214b3aa6a856826d13cdab9bea5830df9a77b703a0ab8836eeafc08195611638513516"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-exists.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-exists.json"
+            },
+            "name": "SBOM Available"
           },
           "tenets": [
             {
+              "id": "01-spdx",
               "code": "size(predicates) > 0",
               "predicates": {
                 "types": [
-                  "https://spdx.dev/Document"
+                  "https://spdx.dev/Document",
+                  "https://spdx.dev/Document/v3"
                 ]
               },
               "error": {
-                "message": "No SPDX SBOM found",
-                "guidance": "Generate an SPDX SBOM from your code"
+                "message": "No attested SPDX SBOM of the artifact was found.",
+                "guidance": "Generate an SBOM of the artifact, in SPDX or CycloneDX, and publish it in an attestation whose subject is the artifact."
               },
               "assessment": {
-                "message": "Found attested SBOM (SPDX)"
+                "message": "Found an attested SPDX SBOM of the artifact."
               }
             },
             {
+              "id": "02-cyclonedx",
               "code": "size(predicates) > 0",
               "predicates": {
                 "types": [
@@ -62,11 +66,11 @@
                 ]
               },
               "error": {
-                "message": "No CycloneDX SBOM found",
-                "guidance": "Generate a CycloneDX SBOM from your code"
+                "message": "No attested CycloneDX SBOM of the artifact was found.",
+                "guidance": "Generate an SBOM of the artifact, in SPDX or CycloneDX, and publish it in an attestation whose subject is the artifact."
               },
               "assessment": {
-                "message": "Found attested SBOM (CycloneDX)"
+                "message": "Found an attested CycloneDX SBOM of the artifact."
               }
             }
           ]

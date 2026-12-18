@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-vm-02.hjson",
       "digest": {
-        "sha256": "8c4013cd90338eee2c3f6f4f196544635d20b5aa5517f18a1b5131e8c7371e9a",
-        "sha512": "9559b5e8379d68aa179f465fe5637c5a0dede8163b700fef18acb77d538db9ed102b224d1f40fa645fac259adf4c3ecb55b833f29b9524d9f04a64fd62f8fe8e"
+        "sha256": "e725e160d80444f6eac5ec9477f0f46f6fa8707c25b0e398382df02b9891dccf",
+        "sha512": "92cca706e35e9f561de6a39f3eb3294eb03ee39634cc74b2d5f5bdb366f5ca04a49a13d5fb58629741b05b055b15d3d81a7fb8a9e9ca5e35ff57d3ec3a2e8643"
       }
     },
     "name": "Vulnerability Reporting Contacts"
@@ -25,18 +25,19 @@
         {
           "id": "SI-VULN-REP-CONTACT",
           "meta": {
-            "description": "Ensures there is a contact for vulnerability reporting in SI",
+            "description": "Checks that the project **names who to report a vulnerability to**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file has a contact for vulnerability reports, in `project.vulnerability-reporting.contact`. Whether the project accepts reports is checked by `SI-VULN-REPORTING`.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "SI-VULN-REP-CONTACT",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/vulnerability-reporting-contact.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/vulnerability-reporting-contact.json",
               "digest": {
-                "sha256": "4fe2e497f56ca443394160b306c2519558e96ef07c930ac35072c40d3a923f57",
-                "sha512": "31b1d40412c4dceee80cf52545288026e1d7758c26231eba9181872c5927f5a3d2aaf9f7f156f6820149adcd2e818dcaefece2081cbb8631fc6e9ac3cf062f43"
+                "sha256": "333bc0bf603b0f56626fb87ac4749cd8069f8be17cccc8f7ccf9ade32ba548c1",
+                "sha512": "cdb6b326da458dccc733b22295efe5c03b2ee5de2769c2053d89295f7169b16322ea033c54d77ce7e7acd2f24a204e64083ecef043594cfdc979959b1cce9a9a"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/vulnerability-reporting-contact.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/vulnerability-reporting-contact.json"
+            },
+            "name": "Vulnerability Reporting Contact"
           },
           "tenets": [
             {
@@ -53,11 +54,11 @@
                 }
               },
               "error": {
-                "message": "No vulnerability reporting contact found in SI",
-                "guidance": "Add a vulnerability reporting contact under the project data in the SI yaml file"
+                "message": "The Security Insights file has no contact for vulnerability reports.",
+                "guidance": "Name who receives vulnerability reports in the Security Insights file, under project.vulnerability-reporting.contact."
               },
               "assessment": {
-                "message": "Found vulnerability reporting contact in Security Insights"
+                "message": "The Security Insights file has a contact for vulnerability reports."
               }
             }
           ]

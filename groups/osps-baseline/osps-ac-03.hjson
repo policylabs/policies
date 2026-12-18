@@ -2,7 +2,7 @@
     "id": "OSPS-AC-03",
     "meta": {
         "name": "Protect the Primary Branch",
-        "description": "The project's version control system MUST prevent unintentional modification of the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-branch-protection` policy, which requires force pushes to be disabled on the default branch.",
+        "description": "The project's version control system MUST prevent unintentional modification of the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-branch-protection` policy, which requires force pushes to be blocked and deletion to be restricted on the branch.",
         "controls": [ { "framework": "OSPS", "class": "AC", "id": "03" } ]
     },
     "blocks": [
@@ -10,7 +10,7 @@
             "policies": [
                 {
                     "source": {
-                        "location": { "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/branch-branch-protection.json" }
+                        "location": { "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-branch-protection.json" }
                     }
                 }
             ]

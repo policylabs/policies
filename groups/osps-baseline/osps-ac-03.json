@@ -1,7 +1,7 @@
 {
   "id": "OSPS-AC-03",
   "meta": {
-    "description": "The project's version control system MUST prevent unintentional modification of the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-branch-protection` policy, which requires force pushes to be disabled on the default branch.",
+    "description": "The project's version control system MUST prevent unintentional modification of the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-branch-protection` policy, which requires force pushes to be blocked and deletion to be restricted on the branch.",
     "controls": [
       {
         "id": "03",
@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-ac-03.hjson",
       "digest": {
-        "sha256": "5688236eb03883c262aca63d0f3e4eec3ee4174471dafb79ddbf8eac557b3c68",
-        "sha512": "2dc53628ddc6042a6a95ab8477e190900c18e2bb763b5fdd4577f4bb4adea87326a04e87471538f286c97caa1a7853f1532bea64b4124f4d33a29b8992e83c34"
+        "sha256": "f8623eff2f86ecca540bffdb1a0eb9ddd2a01f506132db126a9b74642b3ffaba",
+        "sha512": "440ebf5e2fadb6ed216634eaf0667876550407747d815baeb648d9da15ac54ff04a2f1cf59fe83dfbb23dbdd14bb5641c7f4c78e6413aea1c59815792364cf15"
       }
     },
     "name": "Protect the Primary Branch"
@@ -25,21 +25,23 @@
         {
           "id": "SNAPPY-BRANCH-PROTECTION",
           "meta": {
-            "description": "VCS MUST prevent unintentional modification of the primary branch.",
+            "description": "Checks that the **branch is protected from force pushes and from deletion**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.\n\nThe policy passes when the branch has both rules:\n\n- **Block force pushes** (`non_fast_forward`)\n- **Restrict deletions** (`deletion`)\n\nand fails when one is missing or when there is no snapshot of the rules of the branch.\n\nOnly **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "SNAPPY-BRANCH-PROTECTION",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/branch-branch-protection.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-branch-protection.json",
               "digest": {
-                "sha256": "f26d226bca6e23ad6b872783d75c008a3c3a74ce056d7b7d5ff7930eb313da12",
-                "sha512": "33fa1bafa3db28f6454e6f42cb31071d6a32a3b44d14d77f3c11cb9dd28b6e65c403bfd7cd2c722e8e9bb5c77bd536bb97b8f34a89553370b4c9eba00b4015e3"
+                "sha256": "f7181de256628315d4933c4413422e92413933b17716d682d16b8ff0865a2ead",
+                "sha512": "074b5f14a4c637ba54aec8686840acb93109ccd8a2c344ddb75ede0b3a8360b143bd88514bfa390b94ee0fa96a62d9f5d4c84bb8c662033574dc94d78c9385b4"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/branch-branch-protection.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-branch-protection.json"
+            },
+            "name": "Branch Protection Enabled"
           },
           "tenets": [
             {
+              "id": "00",
               "code": "size(predicates) > 0",
               "predicates": {
                 "types": [
@@ -47,8 +49,12 @@
                   "http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml"
                 ]
               },
+              "error": {
+                "message": "No attested snapshot of the rules of the branch was found.",
+                "guidance": "Take a snapshot of the branch rules with snappy (the github/branch-rules spec) and publish it in an attestation."
+              },
               "assessment": {
-                "message": "Found attested branch protection metadata"
+                "message": "Found an attested snapshot of the rules of the branch."
               }
             },
             {
@@ -61,11 +67,11 @@
                 ]
               },
               "error": {
-                "message": "Force pushes can be sent to main branch",
-                "guidance": "Create a branch ruleset protecting your default branch and enable \"Block force pushes\""
+                "message": "Force pushes to the branch are not blocked.",
+                "guidance": "Create a ruleset that targets the branch and enable \"Block force pushes\" in it. The older branch protection rules are not read."
               },
               "assessment": {
-                "message": "Force pushing is disabled on default branch"
+                "message": "Force pushes to the branch are blocked."
               }
             },
             {
@@ -78,11 +84,11 @@
                 ]
               },
               "error": {
-                "message": "Branch delete protection is not enabled",
-                "guidance": "Create a branch ruleset protecting your default branch and enable \"Restrict deletions\""
+                "message": "The branch is not protected from deletion.",
+                "guidance": "Create a ruleset that targets the branch and enable \"Restrict deletions\" in it. The older branch protection rules are not read."
               },
               "assessment": {
-                "message": "Branch deletion is disabled on default branch"
+                "message": "The branch is protected from deletion."
               }
             }
           ]

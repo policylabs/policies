@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-qa-07.hjson",
       "digest": {
-        "sha256": "9487ef22b311421909b468cdf3fd455e4bc935d5f4c5c5f81967cd7fb3ed1dfd",
-        "sha512": "0304a30bfeda44867ecc3c7599dc298a3e2a48767b112eabef9fda7ce2de3272277b3501085365fbc8771314b0d25f1d532a1e99753a1ea7552c90b2b8b50f2a"
+        "sha256": "eec028263112ec8eff30850822eac60d42139625a52cc656d91eeacc4223beac",
+        "sha512": "43237f6dc01fb0be1ab8e5ed85947e39f838f37a64f2ba8bdebae202bdfb8fe2f4c9fa05b959f735b8e6b44ecef106b879f4a0fe31511141c2d564df0209944e"
       }
     },
     "name": "Merge Approvals Required"
@@ -25,23 +25,31 @@
         {
           "id": "SCORECARD-CODE-REVIEW",
           "meta": {
-            "description": "VCS MUST require at least one non-author approval of changes to the primary branch.",
+            "description": "Checks that **changes to the project are reviewed by someone else before they merge**, by reading the `Code-Review` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard looks at the last 30 or so changes and scores the check in steps:\n\n| Score | The recent changes |\n|---|---|\n| 10 | all reviewed |\n| 7 | changes by bots merged without review |\n| 3 | one change by a person merged without review |\n| 0 | several changes by people merged without review |\n\nThe policy passes when the score of the check is at least the minimum. It reads what was done, not what the repository requires: a rule that asks for reviews does not pass a project whose recent changes skipped it.\n\nThe minimum is a context value, `minCodeReviewScore`, **7** by default. That is every change by a person reviewed. Set it to 10 to ask the same of the changes by bots.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "SCORECARD-CODE-REVIEW",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#scorecard/code-review.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/code-review.json",
               "digest": {
-                "sha256": "70f0cf629493b25cc847a3fdc7e1055160be08a67fce327d99fca27b992e053b",
-                "sha512": "2799a7bc363d89ed1edd0434dc4c82c3a4b47c9c49d30514316a5189761459e8e3fba2130d59698093f7255f533978410d21a42b9ba995305f7f64d09a7403e5"
+                "sha256": "f1bd70cbaefbdd0602661f027d755150b0c52b0afcdc1caa770e2ab33a5794f7",
+                "sha512": "bbf02e523c6ffb4b368f5855fdbc109bf6e25642a1a4497c5fff3b2a12d631b7b76a9b86aad890cefcf48af18d39bdec5e649f15556d03c0a7338faa7f81b403"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#scorecard/code-review.json"
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/code-review.json"
+            },
+            "name": "Code Review Required"
+          },
+          "context": {
+            "minCodeReviewScore": {
+              "type": "int",
+              "default": 7,
+              "description": "The lowest score of Scorecard's Code-Review check that passes, from 0 to 10. 10 is every recent change reviewed, 7 is unreviewed changes by bots only, 3 and 0 are unreviewed changes by people."
             }
           },
           "tenets": [
             {
               "id": "01-scorecard",
-              "code": "outputs.codereview.all(c, c.score == 10)",
+              "code": "size(outputs.codereview) > 0 && outputs.codereview.all(c, c.score >= int(context.minCodeReviewScore))",
               "predicates": {
                 "types": [
                   "https://scorecard.dev/result/v0.1"
@@ -53,11 +61,11 @@
                 }
               },
               "error": {
-                "message": "Scorecard detected code review is not enabled in the repository",
-                "guidance": "Ensure your repo requires a review from another party for every pull request"
+                "message": "The Scorecard Code-Review check scores below the minimum, or the results do not have it.",
+                "guidance": "Have every pull request approved by someone other than its author before it merges, and require it with a branch rule. The score looks at the last 30 or so changes, so it recovers as reviewed changes merge. Then attest the Scorecard results again."
               },
               "assessment": {
-                "message": "Scorecard reports code review is required for changes"
+                "message": "The Scorecard Code-Review check scores at least the minimum."
               }
             }
           ]

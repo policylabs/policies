@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-sa-03.hjson",
       "digest": {
-        "sha256": "3285c8592faabf9d738bb4643a5427977f1f5540da017c71a9e9e9d4378032b1",
-        "sha512": "fb2bf8d558301aba8501e0d8d2bb8ce0532ac0d1f7f4e81923b13f71671a5377677a229091a838a67ce813752175a30aeeba08a26b5485049ebf57539f9555b6"
+        "sha256": "4c0d0b5780678e23f5eb01fb71ee66421203946316357cb6191586530e1e0704",
+        "sha512": "635ffc0f213a7888e6e867ede7bc76ed5852dae569a15b0338254e96e7cbb97dbfafee51c23d979283ddef499524b7af5f0c6f006baf0036d643e078bd1e7c28"
       }
     },
     "name": "Security Assessment Maintained"
@@ -25,18 +25,19 @@
         {
           "id": "SI-ASSESSMENTS",
           "meta": {
-            "description": "Checks for assessments URL set in security insights",
+            "description": "Checks that the project **lists its security assessments**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file has security assessments under `repository.security.assessments`: the project's own (`self`) or those of third parties (`third-party`). What the assessments say, and how old they are, is not read.",
             "assertMode": "AND",
             "enforce": "ON",
             "origin": {
               "name": "SI-ASSESSMENTS",
-              "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/assessments.json",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/assessments.json",
               "digest": {
-                "sha256": "1df8a2358e8a5e03177c7f42fe832e3a04a0f0b4fa73cefd6128799fb47d49a1",
-                "sha512": "fc29be4fb4c918b620a75487ea8adfb3ce91595a3e1962b06130cda3d0c183c034a041e26e015377a0a2670b13cdd8db866271545f24a17e4945c81627ad0f3c"
+                "sha256": "1192491bc81361707f92f326e6c02a836fa1a0a76efb28a70f83f1beac32bb87",
+                "sha512": "d94b431f2a5f96d56997fe313b86f00fdf63482c07b9148234d827b226215ec7e8cea1195b34a4885abe1e7c1e4d84b514a23624b3339be8532f225b91f79caf"
               },
-              "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/assessments.json"
-            }
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/assessments.json"
+            },
+            "name": "Security Assessments Listed"
           },
           "tenets": [
             {
@@ -53,11 +54,11 @@
                 }
               },
               "error": {
-                "message": "No assessments found in security insights",
-                "guidance": "Perform a security assessment on your project and record it in SECURITY_INSIGHTS.yml"
+                "message": "The Security Insights file lists no security assessment.",
+                "guidance": "Assess the security of the project and record the assessment in the Security Insights file, under repository.security.assessments."
               },
               "assessment": {
-                "message": "Found at least one security assessment listed in security insights."
+                "message": "The Security Insights file lists a security assessment."
               }
             }
           ]

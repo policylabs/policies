@@ -19,14 +19,24 @@ Checked through the release SBOM with the `sbom/sbom-contains-security-md` polic
 flowchart TD
     G["📂 OSPS-VM-01"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ sbom-contains-security-md"]
+    G_B0 --> G_B0_P0["🛡️ Security Policy in SBOM"]
 ```
 
 ## Block: `block-1` (assert: AND)
 
-### Policy: `sbom-contains-security-md`
+### Security Policy in SBOM
 
-Checks an SBOM's files for a SECURITY.md file
+Checks that the project has a **security policy** in its repository, by looking for it among the files listed in its SBOM.
+
+A file counts when it is named `SECURITY`, alone or with a `.md`, `.rst`, `.txt` or `.adoc` extension, and is in one of the places a security policy is looked for:
+
+- the top of the repository
+- `docs/`
+- `.github/`
+
+Upper and lower case are not told apart. A file of that name anywhere else, such as in the code of a dependency, does not count.
+
+The policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files.
 
 #### Overview
 
@@ -44,6 +54,7 @@ Checks an SBOM's files for a SECURITY.md file
 
 **Attestation types:**
 - `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
 - `https://cyclonedx.org/bom`
 
 **Evaluation:**
@@ -52,11 +63,11 @@ size(outputs["files"]) > 0
 ```
 
 **Outputs:**
-- `files`: `sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'SECURITY.md' ))`
+- `files`: `sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n....`
 
-**On pass:** Found a SECURITY.md file in the project's SBOM.
+**On pass:** Found the project's security policy in its SBOM.
 
-**On fail:** Could not detect a SECURITY.md file in the SBOM.
-**Guidance:** Add a file named SECURITY.md to your project's vulnerability disclosure policy
+**On fail:** Could not find a security policy among the files in the SBOM.
+**Guidance:** Write how to report a vulnerability to the project in a SECURITY.md file at the top of the repository, in docs/ or in .github/. If the file is there, check that the SBOM lists the project's files.
 
 

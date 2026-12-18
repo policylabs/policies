@@ -19,14 +19,18 @@ Checked through the project's Security Insights data with the `security-insights
 flowchart TD
     G["📂 OSPS-VM-02"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SI-VULN-REP-CONTACT"]
+    G_B0 --> G_B0_P0["🛡️ Vulnerability Reporting Contact"]
 ```
 
 ## Block: `block-1` (assert: AND)
 
-### Policy: `SI-VULN-REP-CONTACT`
+### Vulnerability Reporting Contact
 
-Ensures there is a contact for vulnerability reporting in SI
+Checks that the project **names who to report a vulnerability to**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.
+
+The policy passes when the file has a contact for vulnerability reports, in `project.vulnerability-reporting.contact`. Whether the project accepts reports is checked by `SI-VULN-REPORTING`.
+
+The field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.
 
 #### Overview
 
@@ -53,9 +57,9 @@ outputs.contact != null
 **Outputs:**
 - `contact`: `has(predicates[0].data.project) ? ('vulnerability-reporting' in predicates[0]...`
 
-**On pass:** Found vulnerability reporting contact in Security Insights
+**On pass:** The Security Insights file has a contact for vulnerability reports.
 
-**On fail:** No vulnerability reporting contact found in SI
-**Guidance:** Add a vulnerability reporting contact under the project data in the SI yaml file
+**On fail:** The Security Insights file has no contact for vulnerability reports.
+**Guidance:** Name who receives vulnerability reports in the Security Insights file, under project.vulnerability-reporting.contact.
 
 
