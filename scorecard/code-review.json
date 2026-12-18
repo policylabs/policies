@@ -1,22 +1,29 @@
 {
   "id": "SCORECARD-CODE-REVIEW",
   "meta": {
-    "description": "Reads the project's attested [OpenSSF Scorecard](https://scorecard.dev) results. Fails when Scorecard reports that changes to the primary branch do not require a review from another party.",
+    "description": "Checks that **changes to the project are reviewed by someone else before they merge**, by reading the `Code-Review` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard looks at the last 30 or so changes and scores the check in steps:\n\n| Score | The recent changes |\n|---|---|\n| 10 | all reviewed |\n| 7 | changes by bots merged without review |\n| 3 | one change by a person merged without review |\n| 0 | several changes by people merged without review |\n\nThe policy passes when the score of the check is at least the minimum. It reads what was done, not what the repository requires: a rule that asks for reviews does not pass a project whose recent changes skipped it.\n\nThe minimum is a context value, `minCodeReviewScore`, **7** by default. That is every change by a person reviewed. Set it to 10 to ask the same of the changes by bots.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "code-review.hjson",
       "digest": {
-        "sha256": "db1bc3ee450eecefc5c6aaf8cc7fcbe0e1e96bb7a91f301ace8cdb4e775a2032",
-        "sha512": "a98d26f71ab481b935c51a2a73d5852a595b3598f01fbf968d5cb5360ebd720d617a2e055243e0dbab6425a2fdd9a3bf7daf9644c8d3407d1e556b398e719fc4"
+        "sha256": "95b38ed323d4fb76dbca797bae1bd6e9b9bdbb427a59560935914cfec2b6ee56",
+        "sha512": "825f42742435a8dab0e649bf66677a7bbd46afc329480416e4283c9601c45740cb8c6491636acf6ada9beb72909b59324633a7421804c785f48d00af100db80b"
       }
     },
     "name": "Code Review Required"
   },
+  "context": {
+    "minCodeReviewScore": {
+      "type": "int",
+      "default": 7,
+      "description": "The lowest score of Scorecard's Code-Review check that passes, from 0 to 10. 10 is every recent change reviewed, 7 is unreviewed changes by bots only, 3 and 0 are unreviewed changes by people."
+    }
+  },
   "tenets": [
     {
       "id": "01-scorecard",
-      "code": "size(outputs.codereview) > 0 && outputs.codereview.all(c, c.score == 10)",
+      "code": "size(outputs.codereview) > 0 && outputs.codereview.all(c, c.score >= int(context.minCodeReviewScore))",
       "predicates": {
         "types": [
           "https://scorecard.dev/result/v0.1"
@@ -28,11 +35,11 @@
         }
       },
       "error": {
-        "message": "Scorecard detected code review is not enabled in the repository",
-        "guidance": "Ensure your repo requires a review from another party for every pull request"
+        "message": "The Scorecard Code-Review check scores below the minimum, or the results do not have it.",
+        "guidance": "Have every pull request approved by someone other than its author before it merges, and require it with a branch rule. The score looks at the last 30 or so changes, so it recovers as reviewed changes merge. Then attest the Scorecard results again."
       },
       "assessment": {
-        "message": "Scorecard reports code review is required for changes"
+        "message": "The Scorecard Code-Review check scores at least the minimum."
       }
     }
   ]

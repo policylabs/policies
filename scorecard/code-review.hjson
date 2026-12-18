@@ -2,12 +2,19 @@
     id: "SCORECARD-CODE-REVIEW"
     meta: {
         name: "Code Review Required"
-        description: "Reads the project's attested [OpenSSF Scorecard](https://scorecard.dev) results. Fails when Scorecard reports that changes to the primary branch do not require a review from another party."
+        description: "Checks that **changes to the project are reviewed by someone else before they merge**, by reading the `Code-Review` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard looks at the last 30 or so changes and scores the check in steps:\n\n| Score | The recent changes |\n|---|---|\n| 10 | all reviewed |\n| 7 | changes by bots merged without review |\n| 3 | one change by a person merged without review |\n| 0 | several changes by people merged without review |\n\nThe policy passes when the score of the check is at least the minimum. It reads what was done, not what the repository requires: a rule that asks for reviews does not pass a project whose recent changes skipped it.\n\nThe minimum is a context value, `minCodeReviewScore`, **7** by default. That is every change by a person reviewed. Set it to 10 to ask the same of the changes by bots.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed."
+    }
+    context: {
+        minCodeReviewScore: {
+            type: "int"
+            default: 7
+            description: "The lowest score of Scorecard's Code-Review check that passes, from 0 to 10. 10 is every recent change reviewed, 7 is unreviewed changes by bots only, 3 and 0 are unreviewed changes by people."
+        }
     }
     tenets: [
         {
             id: "01-scorecard"
-            code: "size(outputs.codereview) > 0 && outputs.codereview.all(c, c.score == 10)"
+            code: "size(outputs.codereview) > 0 && outputs.codereview.all(c, c.score >= int(context.minCodeReviewScore))"
             outputs: {
                 codereview: {
                     code: "has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name == 'Code-Review' && has(c.score)) : [] "
@@ -19,11 +26,11 @@
                 ]
             }
             assessment: {
-                message: "Scorecard reports code review is required for changes"
+                message: "The Scorecard Code-Review check scores at least the minimum."
             }
             error: {
-                message: "Scorecard detected code review is not enabled in the repository"
-                guidance: "Ensure your repo requires a review from another party for every pull request"
+                message: "The Scorecard Code-Review check scores below the minimum, or the results do not have it."
+                guidance: "Have every pull request approved by someone other than its author before it merges, and require it with a branch rule. The score looks at the last 30 or so changes, so it recovers as reviewed changes merge. Then attest the Scorecard results again."
             }
         }
     ]

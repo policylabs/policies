@@ -1,38 +1,45 @@
 {
   "id": "SCORECARD-DANGEROURS-WF",
   "meta": {
-    "description": "Reads the project's attested [OpenSSF Scorecard](https://scorecard.dev) results. Fails when Scorecard detected workflows with dangerous patterns, such as untrusted input reaching privileged steps.",
+    "description": "Checks that the project's **GitHub Actions workflows have no dangerous patterns**, by reading the `Dangerous-Workflow` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard looks for untrusted code checked out in privileged workflows (`pull_request_target`, `workflow_run`) and for untrusted input used in scripts. The check scores 10 when it finds neither and 0 when it finds any. The policy passes when the score of the check is at least the minimum.\n\nThe minimum is a context value, `minDangerousWorkflowScore`, **10** by default. As the check only scores 0 or 10, a lower minimum lets every project through.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "dangerous-workflow.hjson",
       "digest": {
-        "sha256": "ef4e598a1d91784588d8b6459c84bc3144bcf5fdb755a62123653818ab183919",
-        "sha512": "a97a86886232a1745465a3a8e53d391fbafa35319aee7ea40c6460d330dd340c98223cb84704a8f9aa508953364b4e9be336f02e5f6572413fce60ba2043b3d5"
+        "sha256": "aec9f500bbd309200f65f655456c1ae27142470989438dd25de9f204a50a7ca2",
+        "sha512": "1e509c4c2f1a67abf9310bf5c5aa9b49a69916b63dfcc42914cd1675955c85c577b7fd9fed48c03f7a62a2b87169193025e70cbf4f2dad7aff5f0c7d140da1aa"
       }
     },
     "name": "No Dangerous Workflows"
   },
+  "context": {
+    "minDangerousWorkflowScore": {
+      "type": "int",
+      "default": 10,
+      "description": "The lowest score of Scorecard's Dangerous-Workflow check that passes, from 0 to 10. The check scores 10 with no dangerous pattern and 0 with any."
+    }
+  },
   "tenets": [
     {
       "id": "01-scorecard",
-      "code": "size(outputs.bin_artifacts_checks) > 0 && outputs.bin_artifacts_checks.all(c, c.score == 10)",
+      "code": "size(outputs.dangerous_workflow_checks) > 0 && outputs.dangerous_workflow_checks.all(c, c.score >= int(context.minDangerousWorkflowScore))",
       "predicates": {
         "types": [
           "https://scorecard.dev/result/v0.1"
         ]
       },
       "outputs": {
-        "bin_artifacts_checks": {
+        "dangerous_workflow_checks": {
           "code": "has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name == 'Dangerous-Workflow' && has(c.score)) : [] "
         }
       },
       "error": {
-        "message": "Scorecard detected workflows with dangerous patterns",
-        "guidance": "Review your workflow files and look for dangerous patterns"
+        "message": "The Scorecard Dangerous-Workflow check scores below the minimum, or the results do not have it.",
+        "guidance": "Fix the workflows Scorecard reports: do not check out the code of a pull request in a pull_request_target or workflow_run workflow, and do not use untrusted values such as an issue title in a script. Then attest the Scorecard results again."
       },
       "assessment": {
-        "message": "Scorecard found no dangerous pipelines"
+        "message": "The Scorecard Dangerous-Workflow check scores at least the minimum."
       }
     }
   ]

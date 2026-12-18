@@ -2,12 +2,19 @@
     id: "SCORECARD-BINARY-ARTIFACTS"
     meta: {
         name: "No Binary Artifacts"
-        description: "Reads the project's attested [OpenSSF Scorecard](https://scorecard.dev) results. Fails when Scorecard detected executables checked into the repository."
+        description: "Checks that the repository has **no generated executables checked in**, by reading the `Binary-Artifacts` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard starts the check at 10 and takes a point off for each binary it finds, so 10 means it found none. The policy passes when the score of the check is at least the minimum.\n\nThe minimum is a context value, `minBinaryArtifactsScore`, **10** by default. Lower it to let a project keep some binaries: 8 allows two.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed."
+    }
+    context: {
+        minBinaryArtifactsScore: {
+            type: "int"
+            default: 10
+            description: "The lowest score of Scorecard's Binary-Artifacts check that passes, from 0 to 10. Scorecard takes a point off 10 for each binary in the repository."
+        }
     }
     tenets: [
         {
             id: "01-scorecard"
-            code: "size(outputs.bin_artifacts_checks) > 0 && outputs.bin_artifacts_checks.all(c, c.score == 10)"
+            code: "size(outputs.bin_artifacts_checks) > 0 && outputs.bin_artifacts_checks.all(c, c.score >= int(context.minBinaryArtifactsScore))"
             outputs: {
                 bin_artifacts_checks: {
                     code: "has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name == 'Binary-Artifacts' && has(c.score)) : [] "
@@ -19,11 +26,11 @@
                 ]
             }
             assessment: {
-                message: "Scorecard did not detect any binaries in the repo"
+                message: "The Scorecard Binary-Artifacts check scores at least the minimum."
             }
             error: {
-                message: "Scorecard detected binaries in the repository"
-                guidance: "Check your codebase and remove any checked-in executables"
+                message: "The Scorecard Binary-Artifacts check scores below the minimum, or the results do not have it."
+                guidance: "Remove the executables checked into the repository and build them from source, then attest the Scorecard results again. The check's details in the Scorecard results list the files."
             }
         }
     ]

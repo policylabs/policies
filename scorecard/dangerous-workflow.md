@@ -1,6 +1,12 @@
 # No Dangerous Workflows
 
-Reads the project's attested [OpenSSF Scorecard](https://scorecard.dev) results. Fails when Scorecard detected workflows with dangerous patterns, such as untrusted input reaching privileged steps.
+Checks that the project's **GitHub Actions workflows have no dangerous patterns**, by reading the `Dangerous-Workflow` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.
+
+Scorecard looks for untrusted code checked out in privileged workflows (`pull_request_target`, `workflow_run`) and for untrusted input used in scripts. The check scores 10 when it finds neither and 0 when it finds any. The policy passes when the score of the check is at least the minimum.
+
+The minimum is a context value, `minDangerousWorkflowScore`, **10** by default. As the check only scores 0 or 10, a lower minimum lets every project through.
+
+The policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.
 
 ## Overview
 
@@ -12,12 +18,19 @@ Reads the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.
 | **Tenets** | 1 |
 | **Enforce** | ON |
 
+## Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `minDangerousWorkflowScore` | int | no | `10` |
+
 ## Structure
 
 ```mermaid
 flowchart TD
     subgraph inputs["Inputs"]
         A0["📄 https://scorecard.dev/result/v0.1"]
+        C0["⚙️ minDangerousWorkflowScore: int = 10"]
     end
     P["🛡️ No Dangerous Workflows"]
     inputs --> P
@@ -33,14 +46,14 @@ flowchart TD
 
 **Evaluation:**
 ```cel
-size(outputs.bin_artifacts_checks) > 0 && outputs.bin_artifacts_checks.all(c, c.score == 10)
+size(outputs.dangerous_workflow_checks) > 0 && outputs.dangerous_workflow_checks.all(c, c.score >= int(context.minDangerousWorkflowScore))
 ```
 
 **Outputs:**
-- `bin_artifacts_checks`: `has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name =...`
+- `dangerous_workflow_checks`: `has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name =...`
 
-**On pass:** Scorecard found no dangerous pipelines
+**On pass:** The Scorecard Dangerous-Workflow check scores at least the minimum.
 
-**On fail:** Scorecard detected workflows with dangerous patterns
-**Guidance:** Review your workflow files and look for dangerous patterns
+**On fail:** The Scorecard Dangerous-Workflow check scores below the minimum, or the results do not have it.
+**Guidance:** Fix the workflows Scorecard reports: do not check out the code of a pull request in a pull_request_target or workflow_run workflow, and do not use untrusted values such as an issue title in a script. Then attest the Scorecard results again.
 

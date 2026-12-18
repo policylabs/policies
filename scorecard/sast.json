@@ -1,22 +1,29 @@
 {
   "id": "SCORECARD-SAST",
   "meta": {
-    "description": "Reads the project's attested [OpenSSF Scorecard](https://scorecard.dev) results. Fails when Scorecard did not detect a static application security testing tool running on the project.",
+    "description": "Checks that the project **runs a static analysis (SAST) tool on its code**, by reading the `SAST` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard looks for a CodeQL workflow and for known tools, such as CodeQL and SonarCloud, running on the recent pull requests. It scores 10 when a tool ran on every recent change, at least 7 when CodeQL is set up in a workflow but did not run on all of them, and less when no tool is set up and only some changes were analyzed. The policy passes when the score of the check is at least the minimum.\n\nScorecard only knows some tools: a project that uses another one can score low here.\n\nThe minimum is a context value, `minSASTScore`, **7** by default. That is a tool set up. Set it to 10 to ask that it ran on every recent change.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "sast.hjson",
       "digest": {
-        "sha256": "7f30dede29fc1fc4c6f3efa9de20acb9314a3a9f1f046a26977f3df296fef041",
-        "sha512": "f44ce7bd97288d1b82d09bb424bc4fa4f7485897449cec40c4e9e6c4f28498231312b4437f78fb856b1115e1373886b8c794622b08e156335bd2779539157dfb"
+        "sha256": "b100a9e003ee6b176953155438e22145deeaf829f1a988f1d533aa96d33fce71",
+        "sha512": "bbda2c30d3ee915a2758f74e7ed84e29bf77e633876f04a46e5080ccdb126062263af1ef53fa1eb44c199e2d9ae7c57275cd1e5fa65855a7190dc594bba4a28e"
       }
     },
     "name": "SAST Tooling in Use"
   },
+  "context": {
+    "minSASTScore": {
+      "type": "int",
+      "default": 7,
+      "description": "The lowest score of Scorecard's SAST check that passes, from 0 to 10. 10 is a tool run on every recent change, 7 or more is CodeQL set up in a workflow."
+    }
+  },
   "tenets": [
     {
       "id": "01-scorecard",
-      "code": "size(outputs.sast) > 0 && outputs.sast.all(c, c.score == 10)",
+      "code": "size(outputs.sast) > 0 && outputs.sast.all(c, c.score >= int(context.minSASTScore))",
       "predicates": {
         "types": [
           "https://scorecard.dev/result/v0.1"
@@ -28,11 +35,11 @@
         }
       },
       "error": {
-        "message": "Scorecard did not detect a SAST tool",
-        "guidance": "Configure a SAST tool like CodeQL in your repo and reattest the scorecard"
+        "message": "The Scorecard SAST check scores below the minimum, or the results do not have it.",
+        "guidance": "Set up a static analysis tool that Scorecard knows, such as CodeQL with github/codeql-action, to run on every pull request. Then attest the Scorecard results again."
       },
       "assessment": {
-        "message": "Scorecard detected a SAST tool"
+        "message": "The Scorecard SAST check scores at least the minimum."
       }
     }
   ]
