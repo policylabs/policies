@@ -1,0 +1,43 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "github.com/example/widget",
+      "digest": {
+        "gitCommit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    }
+  ],
+  "predicateType": "https://github.com/ossf/security-insights-spec",
+  "predicate": {
+    "header": {
+      "schema-version": "2.0.0",
+      "last-updated": "2026-01-02",
+      "last-reviewed": "2026-01-02",
+      "url": "https://github.com/example/widget/blob/main/security-insights.yml"
+    },
+    "project": {
+      "name": "Widget",
+      "administrators": [],
+      "vulnerability-reporting": {
+        "reports-accepted": false
+      }
+    },
+    "repository": {
+      "url": "https://github.com/example/widget",
+      "status": "active",
+      "accepts-change-request": true,
+      "accepts-automated-change-request": true,
+      "core-team": [
+        {
+          "name": "Alex Example",
+          "primary": true
+        }
+      ],
+      "license": {
+        "url": "https://github.com/example/widget/blob/main/LICENSE",
+        "expression": "Apache-2.0"
+      }
+    }
+  }
+}

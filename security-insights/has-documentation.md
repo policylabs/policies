@@ -1,6 +1,10 @@
 # Documentation Linked
 
-Reads the project's attested [Security Insights](https://github.com/ossf/security-insights-spec) file. Fails when the detailed guide field is not set.
+Checks that the project **links to its documentation**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.
+
+The policy passes when the file links to the detailed guide of the project, in `project.documentation.detailed-guide`. The document the link points to is not read.
+
+The field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.
 
 ## Overview
 
@@ -22,13 +26,13 @@ flowchart TD
     P["🛡️ Documentation Linked"]
     inputs --> P
     P --> P_M{"ALL tenets must pass"}
-    P_M --> P_T0["📋 tenet-1<br/>github.com/ossf/security-insights-spec"]
-    P_M --> P_T1["📋 tenet-2<br/>github.com/ossf/security-insights-spec"]
+    P_M --> P_T0["📋 00<br/>github.com/ossf/security-insights-spec"]
+    P_M --> P_T1["📋 01<br/>github.com/ossf/security-insights-spec"]
 ```
 
 ## Tenets
 
-### Tenet: `tenet-1`
+### Tenet: `00`
 
 **Attestation types:**
 - `https://github.com/ossf/security-insights-spec`
@@ -38,12 +42,12 @@ flowchart TD
 size(predicates) > 0
 ```
 
-**On pass:** Security Insights attestation found
+**On pass:** Found an attested Security Insights file.
 
-**On fail:** No Security Insights attestation found
-**Guidance:** Capture your security insights flile in an attestations at build point
+**On fail:** No attested Security Insights file was found.
+**Guidance:** Add a Security Insights file to the repository and publish it in an attestation.
 
-### Tenet: `tenet-2`
+### Tenet: `01`
 
 **Attestation types:**
 - `https://github.com/ossf/security-insights-spec`
@@ -54,10 +58,10 @@ outputs["docs"] != ""
 ```
 
 **Outputs:**
-- `docs`: `"documentation" in predicates[0].data.project ? ("detailed-guide" in predicat...`
+- `docs`: `has(predicates[0].data.project) && "documentation" in predicates[0].data.proj...`
 
-**On pass:** Documentation link found in SECURITY_INSIGHTS.yaml
+**On pass:** The Security Insights file links to the project's detailed guide.
 
-**On fail:** No documentation link found in SI
-**Guidance:** Add a security insights file to your repository and define a documentation link
+**On fail:** The Security Insights file does not link to the project's detailed guide.
+**Guidance:** Link to the documentation of the project from the Security Insights file, under project.documentation.detailed-guide.
 

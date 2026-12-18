@@ -1,6 +1,8 @@
 # Security Assessments Listed
 
-Reads the project's attested [Security Insights](https://github.com/ossf/security-insights-spec) file. Fails when no security assessment is listed for the project.
+Checks that the project **lists its security assessments**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.
+
+The policy passes when the file has security assessments under `repository.security.assessments`: the project's own (`self`) or those of third parties (`third-party`). What the assessments say, and how old they are, is not read.
 
 ## Overview
 
@@ -39,8 +41,8 @@ size(outputs.assessments) > 0
 **Outputs:**
 - `assessments`: `has(predicates[0].data.repository) && has(predicates[0].data.repository.secur...`
 
-**On pass:** Found at least one security assessment listed in security insights.
+**On pass:** The Security Insights file lists a security assessment.
 
-**On fail:** No assessments found in security insights
-**Guidance:** Perform a security assessment on your project and record it in SECURITY_INSIGHTS.yml
+**On fail:** The Security Insights file lists no security assessment.
+**Guidance:** Assess the security of the project and record the assessment in the Security Insights file, under repository.security.assessments.
 

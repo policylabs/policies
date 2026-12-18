@@ -2,7 +2,7 @@
     id: "test-results-pass"
     meta: {
         name: "Tests Pass"
-        description: "Checks that an attested test run exists for the artifact and that every test in it passed."
+        description: "Checks that **the tests of the artifact were run and passed**, by reading an attested test run in the in-toto [test result](https://github.com/in-toto/attestation/blob/main/spec/predicates/test-result.md) format.\n\nThe policy passes when there is a test result of the artifact and:\n\n- its overall `result` is `PASSED`, and\n- it lists no failed tests (`failedTests`).\n\nA run that ended with warnings (`WARNED`) or failures (`FAILED`) fails the policy. The `result` is read in any case, and `pass` is taken as `PASSED`: some tools write it that way.\n\nWhich tests ran is not read: a run with a single test passes as one with a thousand does. When there are several test results of the artifact, the first is read."
     }
     tenets: [
         {
@@ -14,19 +14,24 @@
                 ]
             }
             assessment: {
-                message: "Attested test run found"
+                message: "Found an attested test run of the artifact."
             }
             error: {
-                message: "No attested test runs found"
-                guidance: "Generate a test-run attestation to capture the results of your unit tests"
+                message: "No attested test run of the artifact was found."
+                guidance: "Run the tests of the project in CI and publish their result in an in-toto test result attestation, with a tool such as beaker."
             }
         }
         {
             id: "01b"
-            code: "outputs.result == 'pass' "
+            code: "outputs.result in ['passed', 'pass'] && outputs.failed == 0"
             outputs: {
+                // The format has PASSED, WARNED and FAILED. Some tools write
+                // pass and fail: the result is read in lower case.
                 result: {
-                    code: "has(predicates[0].data.result) ? predicates[0].data.result : '' "
+                    code: "has(predicates[0].data.result) ? predicates[0].data.result.lowerAscii() : '' "
+                }
+                failed: {
+                    code: "has(predicates[0].data.failedTests) ? size(predicates[0].data.failedTests) : 0"
                 }
             }
             predicates: {
@@ -35,11 +40,11 @@
                 ]
             }
             assessment: {
-                message: "All attested tests are passing"
+                message: "The attested test run passed, with no failed tests."
             }
             error: {
-                message: "Some of the attested test runs failed"
-                guidance: "Check the output of your unit tests, ensure they are passing"
+                message: "The attested test run did not pass, or it lists failed tests."
+                guidance: "Fix the tests that fail and run them again. The failedTests field of the attestation names them."
             }
         }
     ]

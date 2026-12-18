@@ -1,20 +1,21 @@
 {
   "id": "SNAPPY-BRANCH-PROTECTION",
   "meta": {
-    "description": "Reads the attested branch protection rules of the repository and fails when force pushes are allowed on the default branch.",
+    "description": "Checks that the **branch is protected from force pushes and from deletion**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.\n\nThe policy passes when the branch has both rules:\n\n- **Block force pushes** (`non_fast_forward`)\n- **Restrict deletions** (`deletion`)\n\nand fails when one is missing or when there is no snapshot of the rules of the branch.\n\nOnly **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "branch-branch-protection.hjson",
       "digest": {
-        "sha256": "456b188676422ced47c890b642949697d30a7b091226166500e7cc81adecb584",
-        "sha512": "c1e6b957d29d3e964ef8ede7df37c19eee0ea0d5ab26f9a4985a74c430b65d69eb35b5ea43fd9a2c55d853d56d201b7885269ada6a5a467ce17433cd2bb8461a"
+        "sha256": "642549fc8a32608b524b4533780736cfdc3499d6aaffd93914cb70334180eb7e",
+        "sha512": "73ca2c7245e060dea74ac67bb7ea1a710afdafe6f60b403609bbcafa00d3bb3639c232cfcc927f259052a0fb8c4564cc74b8c7905d3e9d958af815e5e431b31c"
       }
     },
     "name": "Branch Protection Enabled"
   },
   "tenets": [
     {
+      "id": "00",
       "code": "size(predicates) > 0",
       "predicates": {
         "types": [
@@ -22,8 +23,12 @@
           "http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml"
         ]
       },
+      "error": {
+        "message": "No attested snapshot of the rules of the branch was found.",
+        "guidance": "Take a snapshot of the branch rules with snappy (the github/branch-rules spec) and publish it in an attestation."
+      },
       "assessment": {
-        "message": "Found attested branch protection metadata"
+        "message": "Found an attested snapshot of the rules of the branch."
       }
     },
     {
@@ -36,11 +41,11 @@
         ]
       },
       "error": {
-        "message": "Force pushes can be sent to main branch",
-        "guidance": "Create a branch ruleset protecting your default branch and enable \"Block force pushes\""
+        "message": "Force pushes to the branch are not blocked.",
+        "guidance": "Create a ruleset that targets the branch and enable \"Block force pushes\" in it. The older branch protection rules are not read."
       },
       "assessment": {
-        "message": "Force pushing is disabled on default branch"
+        "message": "Force pushes to the branch are blocked."
       }
     },
     {
@@ -53,11 +58,11 @@
         ]
       },
       "error": {
-        "message": "Branch delete protection is not enabled",
-        "guidance": "Create a branch ruleset protecting your default branch and enable \"Restrict deletions\""
+        "message": "The branch is not protected from deletion.",
+        "guidance": "Create a ruleset that targets the branch and enable \"Restrict deletions\" in it. The older branch protection rules are not read."
       },
       "assessment": {
-        "message": "Branch deletion is disabled on default branch"
+        "message": "The branch is protected from deletion."
       }
     }
   ]

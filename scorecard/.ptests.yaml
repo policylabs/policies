@@ -1,3 +1,12 @@
+# Tests for the policies that read the Scorecard results of a project.
+#
+# Fixtures (in ../testdata/scorecard), Scorecard results of a repository:
+#   all-checks-pass - every check at 10
+#   license-only    - results with the License check alone
+#   scores-partial  - Binary-Artifacts 9, Code-Review 7, Dangerous-Workflow
+#                     0, SAST 7, Token-Permissions 9
+#   scores-low      - Binary-Artifacts -1 (inconclusive), Code-Review 3,
+#                     SAST 0, Token-Permissions 8
 tests:
   - name: binary-artifacts-passes-when-check-scores-10
     policy: binary-artifacts.hjson
@@ -69,3 +78,103 @@ tests:
   # No missing-check test: this policy is enforce OFF, so its failure is a
   # SOFTFAIL. The released-binary runners read the zero exit code as PASS
   # while the HEAD runner reports FAIL, so no expectation holds on all.
+
+  # One binary takes the check to 9, below the default of 10.
+  - name: binary-artifacts-fails-below-the-minimum
+    policy: binary-artifacts.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/scorecard/scores-partial.intoto.json
+
+  # The minimum is a context value.
+  - name: binary-artifacts-passes-with-a-lower-minimum
+    policy: binary-artifacts.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/scorecard/scores-partial.intoto.json
+    context:
+      - name: minBinaryArtifactsScore
+        value: 9
+
+  # A check Scorecard could not decide (-1) passes no minimum.
+  - name: binary-artifacts-fails-when-inconclusive
+    policy: binary-artifacts.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/scorecard/scores-low.intoto.json
+    context:
+      - name: minBinaryArtifactsScore
+        value: 0
+
+  # 7, unreviewed changes by bots alone, is the default minimum.
+  - name: code-review-passes-with-unreviewed-bot-changes
+    policy: code-review.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/scorecard/scores-partial.intoto.json
+
+  # 3 is a change by a person merged without review.
+  - name: code-review-fails-with-an-unreviewed-human-change
+    policy: code-review.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/scorecard/scores-low.intoto.json
+
+  # A minimum of 10 asks for the changes by bots to be reviewed too.
+  - name: code-review-fails-on-bot-changes-with-a-minimum-of-10
+    policy: code-review.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/scorecard/scores-partial.intoto.json
+    context:
+      - name: minCodeReviewScore
+        value: 10
+
+  # The check scores 0 with any dangerous pattern.
+  - name: dangerous-workflow-fails-with-a-dangerous-pattern
+    policy: dangerous-workflow.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/scorecard/scores-partial.intoto.json
+
+  # 7 is a tool set up that did not run on every change: the default minimum.
+  - name: sast-passes-with-a-tool-set-up
+    policy: sast.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/scorecard/scores-partial.intoto.json
+
+  # No tool detected.
+  - name: sast-fails-with-no-tool
+    policy: sast.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/scorecard/scores-low.intoto.json
+
+  # A minimum of 10 asks for the tool on every change.
+  - name: sast-fails-on-partial-coverage-with-a-minimum-of-10
+    policy: sast.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/scorecard/scores-partial.intoto.json
+    context:
+      - name: minSASTScore
+        value: 10
+
+  # 9 is permissions declared in every job and not at the top: the default minimum.
+  - name: token-permissions-passes-with-permissions-set-by-job
+    policy: token-permissions.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/scorecard/scores-partial.intoto.json

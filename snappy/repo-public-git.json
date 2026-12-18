@@ -1,14 +1,14 @@
 {
   "id": "SNAPPY-REPO-PUBLIC-GIT",
   "meta": {
-    "description": "Reads the attested repository data and checks that the repository is public and that its code is stored in git.",
+    "description": "Checks that the **code of the project is in a public git repository**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.\n\nThe policy passes when:\n\n- the visibility of the repository is `public`, and\n- the repository has a git URL to read it from.\n\nIt fails when the repository is private or internal.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "repo-public-git.hjson",
       "digest": {
-        "sha256": "35828de3b389cb01198b174cb97c20b4ed3a988a4f74ec8f0bd5a5ed4e54da27",
-        "sha512": "01bbcb24191906a7d888282308dd705a151482e99876cdbf6f9fdfba35d7fb0de825c2c51e3bd14670cc6b65fa75a2037458d400685fdf03c849d79b741b2ac5"
+        "sha256": "41a8a4ec80988d391483a29b30107d84a6984987d95121e82db52a7df9294f15",
+        "sha512": "5175c08612ac32a1ff30387676996171034d62a33ab86c51d66f7f767378cd684daa59d7f33f6c7e5da034df659cc306230056493d820e3c3c51dbbfdbc068bb"
       }
     },
     "name": "Public Git Repository"
@@ -29,11 +29,11 @@
         }
       },
       "error": {
-        "message": "Repository is private",
-        "guidance": "Enable public visibility in the repository settings"
+        "message": "The repository is not public.",
+        "guidance": "Change the visibility of the repository to public in its settings."
       },
       "assessment": {
-        "message": "Code repository is public"
+        "message": "The repository is public."
       }
     },
     {
@@ -51,11 +51,11 @@
         }
       },
       "error": {
-        "message": "No git repository found",
-        "guidance": "Ensure the project's code is available in git or other VCS"
+        "message": "The snapshot of the repository has no git URL.",
+        "guidance": "Keep the code of the project in a git repository. If it is, take the snapshot again with a snappy spec that keeps git_url."
       },
       "assessment": {
-        "message": "Code stored in git repository"
+        "message": "The code is in a git repository."
       }
     }
   ]

@@ -1,14 +1,14 @@
 {
   "id": "sbom-contains-license-file",
   "meta": {
-    "description": "Looks through the files listed in the project's SBOM for a license file and fails when none is found.",
+    "description": "Checks that the project has its **license** in its repository, by looking for it among the files listed in its SBOM.\n\nA file counts when it is at the top of the repository and is named:\n\n- `LICENSE` or `LICENCE`\n- `COPYING`\n- `UNLICENSE`\n\nalone or followed by a dot or a dash and anything else, as in `LICENSE.md`, `LICENSE-MIT` or `COPYING.LESSER`. Any file in a `LICENSE/` or `LICENSES/` directory at the top of the repository counts too. Upper and lower case are not told apart.\n\nA license file in another directory does not count: it is most often that of a dependency kept with the code.\n\nThe policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files. It does not read the file: which license it is, is not checked.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "sbom-contains-license-file.hjson",
       "digest": {
-        "sha256": "e1ed7a78ecd7d4cdf9903b8371d13afe7ee225f8d4830659e79cebb84c7ff9ab",
-        "sha512": "963a413ffcadb6d4bcf02d8cc7b3e4043a65fb9af2f57533931cf1e538a07e301b6b53ad6d66bd2ba12daf550e51c7246a35b64d0a8bc2890853f8baf668131c"
+        "sha256": "df9e5eea5316f8be48a5c7931b2fb39cde8bee2d9293412e99d6a9cb0f09cba3",
+        "sha512": "b4f05c150b7ad87a176a24a00606f3c3684e039a58c3791fe10316d11f44e2fd6f07336b71e3aee1f9cb2a532b2466caf008ee11d45505f0c3e3716fdbca295a"
       }
     },
     "name": "License File in SBOM"
@@ -26,12 +26,12 @@
       },
       "outputs": {
         "files": {
-          "code": "sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'LICENSE' || n.name == 'LICENSE.txt' ))"
+          "code": "sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n.name.matches('(?i)^((licen[sc]e|copying|unlicense)([.-][^/]*)?|licen[sc]es?/.+)$'))"
         }
       },
       "error": {
-        "message": "Could not detect a license file in the SBOM.",
-        "guidance": "Add a file named LICENSE to your project's codebase."
+        "message": "Could not find a license file among the files in the SBOM.",
+        "guidance": "Add the text of the project's license in a file named LICENSE at the top of the repository. If the file is there, check that the SBOM lists the project's files."
       },
       "assessment": {
         "message": "Found a license file in the project's SBOM."

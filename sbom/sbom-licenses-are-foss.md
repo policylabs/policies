@@ -1,6 +1,17 @@
 # Open Source Licenses
 
-Checks that the top-level components of the SBOM declare licenses and that those licenses are approved by the OSI or the FSF.
+Checks that **every license in the SBOM** is an open source license: those of the project and those of each of its dependencies and files.
+
+The policy reads the licenses of all the components the SBOM lists and fails when:
+
+- one of them is not an approved license, or
+- no component in the SBOM has a license.
+
+A component with no license is passed over: the policy checks the licenses there are, not that each component has one.
+
+The licenses approved are those the [OSI](https://opensource.org/licenses) or the [FSF](https://www.gnu.org/licenses/license-list.html) approve, by their [SPDX identifier](https://spdx.org/licenses/). A license written any other way, or an expression of several (`MIT OR Apache-2.0`), is not recognized.
+
+To check the license of the project alone, and not those of what it depends on, use `sbom-project-licenses-are-foss`.
 
 ## Overview
 
@@ -37,16 +48,15 @@ flowchart TD
 
 **Evaluation:**
 ```cel
-outputs.licenses.all(license, license in outputs.license_list) && size(outputs.licenses) > 0
+size(outputs.licenses) > 0 && outputs.licenses.all(license, license in outputs.license_list)
 ```
 
 **Outputs:**
 - `license_list`: `['0BSD', 'AAL', 'AFL-1.1', 'AFL-1.2', 'AFL-2.0', 'AFL-2.1', 'AFL-3.0', 'AGPL-...`
-- `licenses`: `sboms[0].get_node_list().get_nodes().filter(n, size(n.licenses) > 0).map(n, n...`
-- `licenses_test`: `['AFL-2.1', 'Apache-2.0']`
+- `licenses`: `sboms[0].get_node_list().get_nodes().map(n, n.licenses).flatten()`
 
-**On pass:** Found a license file in the project's SBOM.
+**On pass:** Every license in the SBOM is an approved open source license.
 
-**On fail:** No licenses found in SBOM or licenses are not OSI approved
-**Guidance:** Ensure your SBOM has license info and that the licenses are OSI approved
+**On fail:** The SBOM has no licenses, or has licenses that are not approved open source licenses.
+**Guidance:** Generate the SBOM with a tool that records the license of each component. If a dependency has a license that the OSI or the FSF do not approve, replace it.
 

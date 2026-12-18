@@ -1,6 +1,15 @@
 # Tests Pass
 
-Checks that an attested test run exists for the artifact and that every test in it passed.
+Checks that **the tests of the artifact were run and passed**, by reading an attested test run in the in-toto [test result](https://github.com/in-toto/attestation/blob/main/spec/predicates/test-result.md) format.
+
+The policy passes when there is a test result of the artifact and:
+
+- its overall `result` is `PASSED`, and
+- it lists no failed tests (`failedTests`).
+
+A run that ended with warnings (`WARNED`) or failures (`FAILED`) fails the policy. The `result` is read in any case, and `pass` is taken as `PASSED`: some tools write it that way.
+
+Which tests ran is not read: a run with a single test passes as one with a thousand does. When there are several test results of the artifact, the first is read.
 
 ## Overview
 
@@ -38,10 +47,10 @@ flowchart TD
 size(predicates) > 0
 ```
 
-**On pass:** Attested test run found
+**On pass:** Found an attested test run of the artifact.
 
-**On fail:** No attested test runs found
-**Guidance:** Generate a test-run attestation to capture the results of your unit tests
+**On fail:** No attested test run of the artifact was found.
+**Guidance:** Run the tests of the project in CI and publish their result in an in-toto test result attestation, with a tool such as beaker.
 
 ### Tenet: `01b`
 
@@ -50,14 +59,15 @@ size(predicates) > 0
 
 **Evaluation:**
 ```cel
-outputs.result == 'pass' 
+outputs.result in ['passed', 'pass'] && outputs.failed == 0
 ```
 
 **Outputs:**
-- `result`: `has(predicates[0].data.result) ? predicates[0].data.result : '' `
+- `failed`: `has(predicates[0].data.failedTests) ? size(predicates[0].data.failedTests) : 0`
+- `result`: `has(predicates[0].data.result) ? predicates[0].data.result.lowerAscii() : '' `
 
-**On pass:** All attested tests are passing
+**On pass:** The attested test run passed, with no failed tests.
 
-**On fail:** Some of the attested test runs failed
-**Guidance:** Check the output of your unit tests, ensure they are passing
+**On fail:** The attested test run did not pass, or it lists failed tests.
+**Guidance:** Fix the tests that fail and run them again. The failedTests field of the attestation names them.
 

@@ -1,0 +1,323 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "pkg:github/example/widget@0123456789abcdef0123456789abcdef01234567",
+      "digest": {
+        "gitCommit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    }
+  ],
+  "predicateType": "https://spdx.dev/Document",
+  "predicate": {
+    "spdxVersion": "SPDX-2.3",
+    "dataLicense": "CC0-1.0",
+    "SPDXID": "SPDXRef-DOCUMENT",
+    "name": "widget",
+    "documentNamespace": "https://example.com/spdx/widget-0123",
+    "creationInfo": {
+      "created": "2026-01-02T15:04:05Z",
+      "creators": [
+        "Tool: example-1.0"
+      ]
+    },
+    "packages": [
+      {
+        "name": "example/widget",
+        "SPDXID": "SPDXRef-repository",
+        "versionInfo": "0123456789abcdef0123456789abcdef01234567",
+        "downloadLocation": "git+https://github.com/example/widget@0123456789abcdef0123456789abcdef01234567",
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "Apache-2.0",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "name": "history",
+        "SPDXID": "SPDXRef-dep-0",
+        "versionInfo": "1.0.0",
+        "downloadLocation": "NOASSERTION",
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "MIT",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "name": "changes",
+        "SPDXID": "SPDXRef-dep-1",
+        "versionInfo": "1.0.0",
+        "downloadLocation": "NOASSERTION",
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "MIT",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "name": "news",
+        "SPDXID": "SPDXRef-dep-2",
+        "versionInfo": "1.0.0",
+        "downloadLocation": "NOASSERTION",
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "MIT",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "name": "license",
+        "SPDXID": "SPDXRef-dep-3",
+        "versionInfo": "1.0.0",
+        "downloadLocation": "NOASSERTION",
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "MIT",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "name": "security",
+        "SPDXID": "SPDXRef-dep-4",
+        "versionInfo": "1.0.0",
+        "downloadLocation": "NOASSERTION",
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "MIT",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "name": "contributing",
+        "SPDXID": "SPDXRef-dep-5",
+        "versionInfo": "1.0.0",
+        "downloadLocation": "NOASSERTION",
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "MIT",
+        "copyrightText": "NOASSERTION"
+      }
+    ],
+    "files": [
+      {
+        "fileName": "README.md",
+        "SPDXID": "SPDXRef-file-0",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "main.go",
+        "SPDXID": "SPDXRef-file-1",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "0607f785dfa3c3861b3239f6723eb276d8056461"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "third_party/lib/LICENSE",
+        "SPDXID": "SPDXRef-file-2",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "55d5dfbea1348ce9d456ef4848b0bec8fec232f5"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "third_party/lib/SECURITY.md",
+        "SPDXID": "SPDXRef-file-3",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "c4590d959431e369f4d10e0b37da6e6bf134e8cb"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "third_party/lib/CONTRIBUTING.md",
+        "SPDXID": "SPDXRef-file-4",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "5a755edfb24671f7ef7ceebed20667ec9d0afb41"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "third_party/lib/CHANGELOG.md",
+        "SPDXID": "SPDXRef-file-5",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "cf50da9c911a7ba10176cb60e032f1508ed40356"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "LICENSEE.md",
+        "SPDXID": "SPDXRef-file-6",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "8ed8a17f344b1d6a3105960f5394fb8b827c64b2"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "SECURITY.md.bak",
+        "SPDXID": "SPDXRef-file-7",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "85f61cc1356cce1774317d05a28eae8965121452"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "docs/CONTRIBUTING.md.orig",
+        "SPDXID": "SPDXRef-file-8",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "292d09f9fb0b8241440d166b349d66a40a499bc9"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "CHANGELOG.d/1.md",
+        "SPDXID": "SPDXRef-file-9",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "b4df7c8e9bedfc91c03ccec800662890d7032508"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "src/LICENSES/x.txt",
+        "SPDXID": "SPDXRef-file-10",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "ad1ed4516430265d9d7afb19395b32f3f48902fd"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      }
+    ],
+    "relationships": [
+      {
+        "spdxElementId": "SPDXRef-DOCUMENT",
+        "relationshipType": "DESCRIBES",
+        "relatedSpdxElement": "SPDXRef-repository"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "DEPENDS_ON",
+        "relatedSpdxElement": "SPDXRef-dep-0"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "DEPENDS_ON",
+        "relatedSpdxElement": "SPDXRef-dep-1"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "DEPENDS_ON",
+        "relatedSpdxElement": "SPDXRef-dep-2"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "DEPENDS_ON",
+        "relatedSpdxElement": "SPDXRef-dep-3"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "DEPENDS_ON",
+        "relatedSpdxElement": "SPDXRef-dep-4"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "DEPENDS_ON",
+        "relatedSpdxElement": "SPDXRef-dep-5"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-0"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-1"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-2"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-3"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-4"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-5"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-6"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-7"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-8"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-9"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-10"
+      }
+    ]
+  }
+}

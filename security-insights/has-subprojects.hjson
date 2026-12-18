@@ -2,7 +2,7 @@
     id: "SI-HAS-SUBPROJECTS"
     meta: {
         name: "Subprojects Declared"
-        description: "Reads the project's attested [Security Insights](https://github.com/ossf/security-insights-spec) file. Fails when the project does not declare its list of subproject repositories, which may be empty."
+        description: "Checks that the project **lists its repositories**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file has the list of the repositories of the project, in `project.repositories`. The list itself is not read: one with no entries passes.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails."
     }
     tenets: [
         {
@@ -19,11 +19,11 @@
                 }
             }
             assessment: {
-                message: "Found a changelog entry in the project's security insights file."
+                message: "The Security Insights file lists the repositories of the project."
             }
             error: {
-                message: "Could not find subprojects in security insights."
-                guidance: "Add a subprojects list (empty will do) to SI YAML under project.repositories"
+                message: "The Security Insights file does not list the repositories of the project."
+                guidance: "List the repositories of the project, this one and its subprojects, in the Security Insights file under project.repositories."
             }
         }
     ]

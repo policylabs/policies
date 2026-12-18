@@ -1,0 +1,30 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "github.com/example/widget",
+      "digest": {
+        "gitCommit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    }
+  ],
+  "predicateType": "https://in-toto.io/attestation/test-result/v0.1",
+  "predicate": {
+    "result": "WARNED",
+    "configuration": [
+      {
+        "name": "go.mod",
+        "digest": {
+          "sha256": "3f1a5e0b8c2d4f6a8b0c2d4e6f8a0b1c3d5e7f9a1b3c5d7e9f1a3b5c7d9e1f30"
+        }
+      }
+    ],
+    "passedTests": [
+      "TestParse"
+    ],
+    "warnedTests": [
+      "TestRender"
+    ],
+    "failedTests": []
+  }
+}

@@ -1,14 +1,14 @@
 {
   "id": "SNAPPY-ORG-EXISTS",
   "meta": {
-    "description": "Checks that attested data about the GitHub organization hosting the project is available.",
+    "description": "Checks that **attested data about the GitHub organization of the project is available**: a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the organization's settings.\n\nThe policy only looks for the attestation and reads nothing in it. It is the first link of the policies that go from a repository to its organization, and those that read the settings of the organization build on it.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "org-exists.hjson",
       "digest": {
-        "sha256": "94fd98e879325b6f4fb6f27afbc0aa11162ff74823fee2394b35e38e66925532",
-        "sha512": "8d4cdbe5e777e80f34fd9189ba0e35a3469b4c8795a8b0efd5cf0d18f8fe9ffba02c47afee843e74963bc2ea2309e1d29836e270307011e60a328a06f98137b8"
+        "sha256": "3b8938a742a585b1464673d0e5da41a642f7245f2e6b827452ae5566fc1b08e6",
+        "sha512": "4a6291376a6636d7b0b2c3b2ac3acc7f9117c14d43d504aef4bd85c86b7a6ec6487412d82f4d5d04bf32d3a731e02abd56bab72e842945a7d9b7b43dcedf8f63"
       }
     },
     "name": "Organization Data Available"
@@ -16,15 +16,19 @@
   "tenets": [
     {
       "id": "01",
-      "code": "true",
+      "code": "size(predicates) > 0",
       "predicates": {
         "types": [
           "http://github.com/carabiner-dev/snappy/specs/github/org.yaml",
           "http://github.com/carabiner-dev/snappy/specs/org.yaml"
         ]
       },
+      "error": {
+        "message": "No attested snapshot of the GitHub organization was found.",
+        "guidance": "Take a snapshot of the organization with snappy (the github/org spec) and publish it in an attestation."
+      },
       "assessment": {
-        "message": "Attested GitHub organization data found"
+        "message": "Found an attested snapshot of the GitHub organization."
       }
     }
   ]

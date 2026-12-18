@@ -1,6 +1,10 @@
 # Administrators Listed
 
-Reads the project's attested [Security Insights](https://github.com/ossf/security-insights-spec) file. Fails when the project does not list its administrators.
+Checks that the project **names its administrators**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.
+
+The policy passes when the file lists at least one administrator of the project, in `project.administrators`. Who they are is not read.
+
+The field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.
 
 ## Overview
 
@@ -33,14 +37,14 @@ flowchart TD
 
 **Evaluation:**
 ```cel
-outputs.admins.found 
+outputs.admins.found && size(outputs.admins.admins) > 0
 ```
 
 **Outputs:**
 - `admins`: `has(predicates[0].data.project) ? (has(predicates[0].data.project.administrat...`
 
-**On pass:** Administrators listed in Securty Insights
+**On pass:** The Security Insights file lists the administrators of the project.
 
-**On fail:** Security Insights has no project administrators
-**Guidance:** List the project admins in your SI yaml under repository.administrators
+**On fail:** The Security Insights file lists no administrators of the project.
+**Guidance:** List the people who administer the project in the Security Insights file, under project.administrators.
 

@@ -7,9 +7,40 @@
 #                           it is of, and none at the top
 #   lockfile-npm          - an npm package in a directory, with its
 #                           package-lock.json
+#   lockfile-rust         - a Rust crate with its Cargo.lock
+#   lockfile-hidden       - a Terraform module in a directory, with its
+#                           .terraform.lock.hcl
 #   no-lockfile           - no lockfile: files whose names only contain
-#                           the name of one, and an npm manifest with a
-#                           package.lock, which npm does not write
+#                           the name of one or differ from it in case,
+#                           and manifests (package.json, Cargo.toml)
+#                           with no lockfile beside them
+#   docs-at-top           - the license, security policy, contributing
+#                           guide and changelog at the top, under their
+#                           usual names
+#   docs-elsewhere        - the same four under other names known, in
+#                           docs/ and .github/, in another case
+#   docs-license-directory - the licenses in a LICENSES/ directory
+#   no-docs               - none of the four: those of a dependency kept
+#                           with the code, files whose names only
+#                           contain the name of one, and packages named
+#                           as one
+#   licenses-all-foss     - the project and its dependencies under
+#                           approved licenses
+#   licenses-dependency-not-foss - one dependency under a license that
+#                           is not approved
+#   licenses-project-without - the project with no license, its
+#                           dependencies with approved ones
+#   licenses-project-not-foss - the project under a license that is not
+#                           approved
+#   licenses-none         - no component has a license
+#   versions-set          - two top-level components, one with a
+#                           release number and one with a commit
+#   versions-one-missing  - two top-level components, one with no
+#                           version
+#   versions-no-components - an SBOM with no components
+#   exists-cyclonedx      - a CycloneDX SBOM
+#   exists-other-attestation - an attestation about the same subject
+#                           that is not an SBOM
 tests:
   - name: lockfile-passes-with-one-at-the-top
     policy: sbom-contains-lockfile.hjson
@@ -34,6 +65,22 @@ tests:
     attestations:
       - ../testdata/sbom/lockfile-npm.intoto.json
 
+  # The lockfiles of other ecosystems are known too.
+  - name: lockfile-passes-with-cargo-lock
+    policy: sbom-contains-lockfile.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/lockfile-rust.intoto.json
+
+  # A lockfile whose name starts with a dot is found in a directory.
+  - name: lockfile-passes-with-terraform-lock-in-a-directory
+    policy: sbom-contains-lockfile.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/lockfile-hidden.intoto.json
+
   # A name that only contains that of a lockfile is not one, and neither
   # is a manifest alone.
   - name: lockfile-fails-without-one
@@ -42,3 +89,243 @@ tests:
     subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
     attestations:
       - ../testdata/sbom/no-lockfile.intoto.json
+
+  # The file at the top of the repository, under its usual name.
+  - name: security-passes-with-the-file-at-the-top
+    policy: sbom-contains-security-md.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-at-top.intoto.json
+
+  # Another of the names or places known, in another case.
+  - name: security-passes-with-another-name-or-place
+    policy: sbom-contains-security-md.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-elsewhere.intoto.json
+
+  # Files of a dependency, look-alikes and packages do not count.
+  - name: security-fails-without-the-file
+    policy: sbom-contains-security-md.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/no-docs.intoto.json
+
+  # The file at the top of the repository, under its usual name.
+  - name: contributing-passes-with-the-file-at-the-top
+    policy: sbom-contains-contributing-md.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-at-top.intoto.json
+
+  # Another of the names or places known, in another case.
+  - name: contributing-passes-with-another-name-or-place
+    policy: sbom-contains-contributing-md.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-elsewhere.intoto.json
+
+  # Files of a dependency, look-alikes and packages do not count.
+  - name: contributing-fails-without-the-file
+    policy: sbom-contains-contributing-md.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/no-docs.intoto.json
+
+  # The file at the top of the repository, under its usual name.
+  - name: changelog-passes-with-the-file-at-the-top
+    policy: sbom-contains-changelog.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-at-top.intoto.json
+
+  # Another of the names or places known, in another case.
+  - name: changelog-passes-with-another-name-or-place
+    policy: sbom-contains-changelog.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-elsewhere.intoto.json
+
+  # Files of a dependency, look-alikes and packages do not count.
+  - name: changelog-fails-without-the-file
+    policy: sbom-contains-changelog.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/no-docs.intoto.json
+
+  # The file at the top of the repository, under its usual name.
+  - name: license-passes-with-the-file-at-the-top
+    policy: sbom-contains-license-file.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-at-top.intoto.json
+
+  # Another of the names or places known, in another case.
+  - name: license-passes-with-another-name-or-place
+    policy: sbom-contains-license-file.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-elsewhere.intoto.json
+
+  # The licenses in a directory of their own.
+  - name: license-passes-with-a-license-directory
+    policy: sbom-contains-license-file.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/docs-license-directory.intoto.json
+
+  # Files of a dependency, look-alikes and packages do not count.
+  - name: license-fails-without-the-file
+    policy: sbom-contains-license-file.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/no-docs.intoto.json
+
+  # Every license in the SBOM is approved.
+  - name: licenses-pass-when-all-are-foss
+    policy: sbom-licenses-are-foss.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-all-foss.intoto.json
+
+  # The license of one dependency is not approved.
+  - name: licenses-fail-with-a-dependency-that-is-not-foss
+    policy: sbom-licenses-are-foss.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-dependency-not-foss.intoto.json
+
+  # A component with no license is passed over, the project too.
+  - name: licenses-pass-when-the-project-has-none
+    policy: sbom-licenses-are-foss.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-project-without.intoto.json
+
+  # The license of the project is one of those read.
+  - name: licenses-fail-when-the-project-is-not-foss
+    policy: sbom-licenses-are-foss.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-project-not-foss.intoto.json
+
+  # An SBOM with no licenses says nothing.
+  - name: licenses-fail-with-no-licenses
+    policy: sbom-licenses-are-foss.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-none.intoto.json
+
+  # The project is under an approved license.
+  - name: project-license-passes-when-foss
+    policy: sbom-project-licenses-are-foss.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-all-foss.intoto.json
+
+  # The licenses of the dependencies are not read.
+  - name: project-license-passes-with-a-dependency-that-is-not-foss
+    policy: sbom-project-licenses-are-foss.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-dependency-not-foss.intoto.json
+
+  # The project has to have a license, whatever its dependencies have.
+  - name: project-license-fails-when-the-project-has-none
+    policy: sbom-project-licenses-are-foss.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-project-without.intoto.json
+
+  # The license of the project is not approved.
+  - name: project-license-fails-when-not-foss
+    policy: sbom-project-licenses-are-foss.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-project-not-foss.intoto.json
+
+  # No license at all.
+  - name: project-license-fails-with-no-licenses
+    policy: sbom-project-licenses-are-foss.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-none.intoto.json
+
+  # A release number and a commit are both versions.
+  - name: versions-pass-when-every-top-component-has-one
+    policy: sbom-has-versions.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/versions-set.intoto.json
+
+  # One of two top-level components has no version.
+  - name: versions-fail-when-a-top-component-has-none
+    policy: sbom-has-versions.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/versions-one-missing.intoto.json
+
+  # An SBOM that describes nothing has no version to show.
+  - name: versions-fail-with-no-top-component
+    policy: sbom-has-versions.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/versions-no-components.intoto.json
+
+  # An SPDX SBOM is enough.
+  - name: exists-passes-with-an-spdx-sbom
+    policy: sbom-exists.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/versions-set.intoto.json
+
+  # A CycloneDX SBOM is enough.
+  - name: exists-passes-with-a-cyclonedx-sbom
+    policy: sbom-exists.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/exists-cyclonedx.intoto.json
+
+  # An attestation about the artifact that is not an SBOM.
+  - name: exists-fails-with-another-attestation
+    policy: sbom-exists.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/exists-other-attestation.intoto.json
+
+  # An SBOM whose subject is another artifact.
+  - name: exists-fails-with-the-sbom-of-another-artifact
+    policy: sbom-exists.hjson
+    expect: FAIL
+    subject: "gitCommit:ffffffffffffffffffffffffffffffffffffffff"
+    attestations:
+      - ../testdata/sbom/versions-set.intoto.json

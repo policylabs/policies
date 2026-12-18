@@ -1,6 +1,15 @@
 # Branch Protection Enabled
 
-Reads the attested branch protection rules of the repository and fails when force pushes are allowed on the default branch.
+Checks that the **branch is protected from force pushes and from deletion**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.
+
+The policy passes when the branch has both rules:
+
+- **Block force pushes** (`non_fast_forward`)
+- **Restrict deletions** (`deletion`)
+
+and fails when one is missing or when there is no snapshot of the rules of the branch.
+
+Only **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails.
 
 ## Overview
 
@@ -23,14 +32,14 @@ flowchart TD
     P["🛡️ Branch Protection Enabled"]
     inputs --> P
     P --> P_M{"ALL tenets must pass"}
-    P_M --> P_T0["📋 tenet-1<br/>github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml, github.com/carabiner-dev/snappy/specs/branch-rules.yaml"]
+    P_M --> P_T0["📋 00<br/>github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml, github.com/carabiner-dev/snappy/specs/branch-rules.yaml"]
     P_M --> P_T1["📋 01<br/>github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml, github.com/carabiner-dev/snappy/specs/branch-rules.yaml"]
     P_M --> P_T2["📋 02<br/>github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml, github.com/carabiner-dev/snappy/specs/branch-rules.yaml"]
 ```
 
 ## Tenets
 
-### Tenet: `tenet-1`
+### Tenet: `00`
 
 **Attestation types:**
 - `http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml`
@@ -41,7 +50,10 @@ flowchart TD
 size(predicates) > 0
 ```
 
-**On pass:** Found attested branch protection metadata
+**On pass:** Found an attested snapshot of the rules of the branch.
+
+**On fail:** No attested snapshot of the rules of the branch was found.
+**Guidance:** Take a snapshot of the branch rules with snappy (the github/branch-rules spec) and publish it in an attestation.
 
 ### Tenet: `01`
 
@@ -54,10 +66,10 @@ size(predicates) > 0
 has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.type == "non_fast_forward") : false
 ```
 
-**On pass:** Force pushing is disabled on default branch
+**On pass:** Force pushes to the branch are blocked.
 
-**On fail:** Force pushes can be sent to main branch
-**Guidance:** Create a branch ruleset protecting your default branch and enable "Block force pushes"
+**On fail:** Force pushes to the branch are not blocked.
+**Guidance:** Create a ruleset that targets the branch and enable "Block force pushes" in it. The older branch protection rules are not read.
 
 ### Tenet: `02`
 
@@ -70,8 +82,8 @@ has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.typ
 has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.type == "deletion") : false
 ```
 
-**On pass:** Branch deletion is disabled on default branch
+**On pass:** The branch is protected from deletion.
 
-**On fail:** Branch delete protection is not enabled
-**Guidance:** Create a branch ruleset protecting your default branch and enable "Restrict deletions"
+**On fail:** The branch is not protected from deletion.
+**Guidance:** Create a ruleset that targets the branch and enable "Restrict deletions" in it. The older branch protection rules are not read.
 

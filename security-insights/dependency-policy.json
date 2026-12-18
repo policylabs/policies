@@ -1,14 +1,14 @@
 {
   "id": "SI-DEPENDENCY-POLICY",
   "meta": {
-    "description": "Reads the project's attested [Security Insights](https://github.com/ossf/security-insights-spec) file. Fails when it does not link to the project's dependency management policy.",
+    "description": "Checks that the project **publishes how it manages its dependencies**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file links to the dependency management policy of the repository, in `repository.documentation.dependency-management-policy`. The document the link points to is not read.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "dependency-policy.hjson",
       "digest": {
-        "sha256": "fd88e0a258a2c6be3daa4ff692a7f61cbad5f5380dd3a3d5d0dd95b0a8707a76",
-        "sha512": "22966fa142b4b3705083fc1c6b6c970c9f402ee7cdbd94875286e359906844779cb2eae6707f2dd329467668515e4e10ab802d895974e7dc45768402fb889def"
+        "sha256": "b1d96366d7735a8cefe2b718b4667f3d1e73a91078207bc9285056f59e5ad634",
+        "sha512": "d998123dc13d58c223928add39a39f11371ac260d899f62e5e09fc60af9d4f43a208641f03c8cae7776ff0bf0e49f95e1300803a9ee5cdc65abdc7a940d0ef0f"
       }
     },
     "name": "Dependency Policy Linked"
@@ -28,11 +28,11 @@
         }
       },
       "error": {
-        "message": "Could not detect a dependency policy in the Security Insights file.",
-        "guidance": "Add a changelog entry to your SI file under repository.documentation.dependency-management-policy."
+        "message": "The Security Insights file does not link to a dependency management policy.",
+        "guidance": "Write down how the project chooses, updates and checks its dependencies, and link to the document from the Security Insights file, under repository.documentation.dependency-management-policy."
       },
       "assessment": {
-        "message": "Found a link to the projects dependency policy in SECURITY_INSIGHTS.yml"
+        "message": "The Security Insights file links to the dependency management policy."
       }
     }
   ]

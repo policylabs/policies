@@ -1,0 +1,188 @@
+# Tests for the policies that read the Security Insights file of a project.
+#
+# Fixtures (in ../testdata/security-insights), Security Insights files
+# attested about a commit:
+#   complete        - a file with every field the policies read
+#   bare            - a file with the project and the repository and none
+#                     of those fields: no documentation links, no
+#                     assessments, no repositories, an empty list of
+#                     administrators and reports not accepted
+#   repository-only - the file of a repository that takes its project data
+#                     from another file (project-si-source): no project
+#                     section
+tests:
+  # The file has what the policy looks for.
+  - name: assessments-passes-with-a-complete-file
+    policy: assessments.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/complete.intoto.json
+
+  # The file does not have it.
+  - name: assessments-fails-with-a-bare-file
+    policy: assessments.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/bare.intoto.json
+
+  # The file has what the policy looks for.
+  - name: dependency-policy-passes-with-a-complete-file
+    policy: dependency-policy.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/complete.intoto.json
+
+  # The file does not have it.
+  - name: dependency-policy-fails-with-a-bare-file
+    policy: dependency-policy.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/bare.intoto.json
+
+  # The file has what the policy looks for.
+  - name: documentation-passes-with-a-complete-file
+    policy: has-documentation.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/complete.intoto.json
+
+  # The file does not have it.
+  - name: documentation-fails-with-a-bare-file
+    policy: has-documentation.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/bare.intoto.json
+
+  # The file of a repository that takes its project data from another file.
+  - name: documentation-fails-with-no-project-section
+    policy: has-documentation.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/repository-only.intoto.json
+
+  # The file has what the policy looks for.
+  - name: subprojects-passes-with-a-complete-file
+    policy: has-subprojects.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/complete.intoto.json
+
+  # The file does not have it.
+  - name: subprojects-fails-with-a-bare-file
+    policy: has-subprojects.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/bare.intoto.json
+
+  # The file of a repository that takes its project data from another file.
+  - name: subprojects-fails-with-no-project-section
+    policy: has-subprojects.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/repository-only.intoto.json
+
+  # The file has what the policy looks for.
+  - name: roles-passes-with-a-complete-file
+    policy: roles.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/complete.intoto.json
+
+  # An empty list of administrators names no one.
+  - name: roles-fails-with-a-bare-file
+    policy: roles.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/bare.intoto.json
+
+  # The file of a repository that takes its project data from another file.
+  - name: roles-fails-with-no-project-section
+    policy: roles.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/repository-only.intoto.json
+
+  # The file has what the policy looks for.
+  - name: signature-verify-passes-with-a-complete-file
+    policy: signature-verify.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/complete.intoto.json
+
+  # The file does not have it.
+  - name: signature-verify-fails-with-a-bare-file
+    policy: signature-verify.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/bare.intoto.json
+
+  # The file of a repository that takes its project data from another file.
+  - name: signature-verify-fails-with-no-project-section
+    policy: signature-verify.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/repository-only.intoto.json
+
+  # The file has what the policy looks for.
+  - name: vuln-contact-passes-with-a-complete-file
+    policy: vulnerability-reporting-contact.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/complete.intoto.json
+
+  # The file does not have it.
+  - name: vuln-contact-fails-with-a-bare-file
+    policy: vulnerability-reporting-contact.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/bare.intoto.json
+
+  # The file of a repository that takes its project data from another file.
+  - name: vuln-contact-fails-with-no-project-section
+    policy: vulnerability-reporting-contact.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/repository-only.intoto.json
+
+  # The file has what the policy looks for.
+  - name: vuln-reporting-passes-with-a-complete-file
+    policy: vulnerability-reporting.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/complete.intoto.json
+
+  # The file does not have it.
+  - name: vuln-reporting-fails-with-a-bare-file
+    policy: vulnerability-reporting.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/bare.intoto.json
+
+  # The file of a repository that takes its project data from another file.
+  - name: vuln-reporting-fails-with-no-project-section
+    policy: vulnerability-reporting.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/security-insights/repository-only.intoto.json

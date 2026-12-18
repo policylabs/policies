@@ -1,6 +1,13 @@
 # SBOM Available
 
-Checks that an attested SBOM describing the artifact is available, in either SPDX or CycloneDX format.
+Checks that **an SBOM of the artifact is available**: an attestation with a software bill of materials whose subject is the artifact.
+
+The SBOM can be in either format:
+
+- [SPDX](https://spdx.dev), versions 2 and 3
+- [CycloneDX](https://cyclonedx.org)
+
+One is enough. The policy only looks for the attestation: what the SBOM lists is not read. The policies `sbom-has-versions`, `sbom-licenses-are-foss` and the `sbom-contains-*` ones build on it.
 
 ## Overview
 
@@ -24,13 +31,13 @@ flowchart TD
     P["🛡️ SBOM Available"]
     inputs --> P
     P --> P_M{"ANY tenet passing suffices"}
-    P_M --> P_T0["📋 tenet-1<br/>spdx.dev/Document, spdx.dev/Document/v3"]
-    P_M --> P_T1["📋 tenet-2<br/>cyclonedx.org/bom"]
+    P_M --> P_T0["📋 01-spdx<br/>spdx.dev/Document, spdx.dev/Document/v3"]
+    P_M --> P_T1["📋 02-cyclonedx<br/>cyclonedx.org/bom"]
 ```
 
 ## Tenets
 
-### Tenet: `tenet-1`
+### Tenet: `01-spdx`
 
 **Attestation types:**
 - `https://spdx.dev/Document`
@@ -41,12 +48,12 @@ flowchart TD
 size(predicates) > 0
 ```
 
-**On pass:** Found attested SBOM (SPDX)
+**On pass:** Found an attested SPDX SBOM of the artifact.
 
-**On fail:** No SPDX SBOM found
-**Guidance:** Generate an SPDX SBOM from your code
+**On fail:** No attested SPDX SBOM of the artifact was found.
+**Guidance:** Generate an SBOM of the artifact, in SPDX or CycloneDX, and publish it in an attestation whose subject is the artifact.
 
-### Tenet: `tenet-2`
+### Tenet: `02-cyclonedx`
 
 **Attestation types:**
 - `https://cyclonedx.org/bom`
@@ -56,8 +63,8 @@ size(predicates) > 0
 size(predicates) > 0
 ```
 
-**On pass:** Found attested SBOM (CycloneDX)
+**On pass:** Found an attested CycloneDX SBOM of the artifact.
 
-**On fail:** No CycloneDX SBOM found
-**Guidance:** Generate a CycloneDX SBOM from your code
+**On fail:** No attested CycloneDX SBOM of the artifact was found.
+**Guidance:** Generate an SBOM of the artifact, in SPDX or CycloneDX, and publish it in an attestation whose subject is the artifact.
 

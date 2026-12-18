@@ -1,14 +1,14 @@
 {
   "id": "sbom-contains-contributing-md",
   "meta": {
-    "description": "Looks through the files listed in the project's SBOM for a `CONTRIBUTING.md` file and fails when none is found.",
+    "description": "Checks that the project has a **contributing guide** in its repository, by looking for it among the files listed in its SBOM.\n\nA file counts when it is named `CONTRIBUTING`, alone or with a `.md`, `.rst`, `.txt` or `.adoc` extension, and is in one of the places a contributing guide is looked for:\n\n- the top of the repository\n- `docs/`\n- `.github/`\n\nUpper and lower case are not told apart. A file of that name anywhere else, such as in the code of a dependency, does not count.\n\nThe policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "sbom-contains-contributing-md.hjson",
       "digest": {
-        "sha256": "fdea1125cd5a4ce301aa90c7c66acbca41d5b5ccb83bca156e701325d8b6bdfd",
-        "sha512": "a8d8907a170c1571463d80a0777665b36ef19ed040c51b3bbc7b2a6a730742aaa839c81a32984f53c3843f6d5f110e9f0ea40d8d1046ad845496f42970bb8121"
+        "sha256": "bb6b6ca959a7cb0dba08cd1f41a50e5bf0b3e24f70cde58d7870e09c6784fd8c",
+        "sha512": "f406389af043ce7a829816da85d9b4800f8b14173a7771fa8c82392fbdff57125c9cdae3a02982d38be38d945ca79e8decbdeb1d5c1358ba1ff51b5fc4762a52"
       }
     },
     "name": "Contributing Guide in SBOM"
@@ -26,15 +26,15 @@
       },
       "outputs": {
         "files": {
-          "code": "sboms[0].get_node_list().get_nodes().filter(n, n.name == \"CONTRIBUTING.md\")"
+          "code": "sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n.name.matches('(?i)^(docs/|[.]github/)?contributing([.](md|rst|txt|adoc))?$'))"
         }
       },
       "error": {
-        "message": "Repository has no CONTRIBUTING.md file",
-        "guidance": "Write up the project's contribution process into a CONTRIBUTING.md file and check it into the repository."
+        "message": "Could not find a contributing guide among the files in the SBOM.",
+        "guidance": "Write up how to contribute to the project in a CONTRIBUTING.md file at the top of the repository, in docs/ or in .github/. If the file is there, check that the SBOM lists the project's files."
       },
       "assessment": {
-        "message": "Found a CONTRIBUTING.md file"
+        "message": "Found the project's contributing guide in its SBOM."
       }
     }
   ]

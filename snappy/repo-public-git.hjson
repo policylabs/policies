@@ -2,7 +2,7 @@
     id: "SNAPPY-REPO-PUBLIC-GIT"
     meta: {
         name: "Public Git Repository"
-        description: "Reads the attested repository data and checks that the repository is public and that its code is stored in git."
+        description: "Checks that the **code of the project is in a public git repository**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.\n\nThe policy passes when:\n\n- the visibility of the repository is `public`, and\n- the repository has a git URL to read it from.\n\nIt fails when the repository is private or internal."
     }
     tenets: [
         {
@@ -20,11 +20,11 @@
                 }
             }
             assessment: {
-                message: "Code repository is public"
+                message: "The repository is public."
             }
             error: {
-                message: "Repository is private"
-                guidance: "Enable public visibility in the repository settings"
+                message: "The repository is not public."
+                guidance: "Change the visibility of the repository to public in its settings."
             }
         }
         {
@@ -42,11 +42,11 @@
                 }
             }
             assessment: {
-                message: "Code stored in git repository"
+                message: "The code is in a git repository."
             }
             error: {
-                message: "No git repository found"
-                guidance: "Ensure the project's code is available in git or other VCS"
+                message: "The snapshot of the repository has no git URL."
+                guidance: "Keep the code of the project in a git repository. If it is, take the snapshot again with a snappy spec that keeps git_url."
             }
         }
     ]

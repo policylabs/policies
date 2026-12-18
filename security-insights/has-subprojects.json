@@ -1,14 +1,14 @@
 {
   "id": "SI-HAS-SUBPROJECTS",
   "meta": {
-    "description": "Reads the project's attested [Security Insights](https://github.com/ossf/security-insights-spec) file. Fails when the project does not declare its list of subproject repositories, which may be empty.",
+    "description": "Checks that the project **lists its repositories**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file has the list of the repositories of the project, in `project.repositories`. The list itself is not read: one with no entries passes.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "has-subprojects.hjson",
       "digest": {
-        "sha256": "b1f567e5563642345ddd9c9bfe637ea16c7698a4eef776ba6f6ee8f56f62ec13",
-        "sha512": "0438a0e0bcc78b526aa5446a6927add94f3d28ad91fd701646666913247087db11bab0a191e7e949bd67c18e8fe3e4ecb94728803a085ee025e3c1e9e20eef68"
+        "sha256": "9599029372c8a1662deb28815b5ec32ea27511ecde08d1168f91770e424db88b",
+        "sha512": "b4d749bc178c653e8d98f1d5744941f4675fad746d86e4d7a8b69dcb016059d5e7b82b86a24ac550a0234207158b8e9b0184f0cc49f6fc3a1f4cbdd509d13c56"
       }
     },
     "name": "Subprojects Declared"
@@ -28,11 +28,11 @@
         }
       },
       "error": {
-        "message": "Could not find subprojects in security insights.",
-        "guidance": "Add a subprojects list (empty will do) to SI YAML under project.repositories"
+        "message": "The Security Insights file does not list the repositories of the project.",
+        "guidance": "List the repositories of the project, this one and its subprojects, in the Security Insights file under project.repositories."
       },
       "assessment": {
-        "message": "Found a changelog entry in the project's security insights file."
+        "message": "The Security Insights file lists the repositories of the project."
       }
     }
   ]

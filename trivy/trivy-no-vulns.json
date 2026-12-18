@@ -1,20 +1,21 @@
 {
   "id": "trivy-no-vulns",
   "meta": {
-    "description": "Checks that an attested [trivy](https://github.com/aquasecurity/trivy) vulnerability report contains no vulnerabilities at all.",
+    "description": "Checks that **a trivy scan of the artifact found no vulnerabilities**, by reading an attested [trivy](https://github.com/aquasecurity/trivy) vulnerability report.\n\nThe policy passes when no target in the report has vulnerabilities and fails with any, whatever its severity. To let some severities through, use `trivy-allow-severity`.\n\nVEX data is not applied here: to leave a vulnerability out, give trivy the VEX document or an ignore file before the report is attested.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "trivy-no-vulns.hjson",
       "digest": {
-        "sha256": "4096fa2a286bfcbfe0a0105ed1ed9c33d709b06d44ddbf2bed5946e0206f4390",
-        "sha512": "244d7d282acfab7c07e064050e193dcba62616152024a260b1d90cfe11736018934b9e8214b2875bcab5cb36d4ef73db1e450565807014737bfeb772ae73f017"
+        "sha256": "9a5603c6db7a13dbdf841fb3f912967753befd2feaf737ba1c9e58ec2115d17a",
+        "sha512": "309aed74341d0bf72bfae52c51ec8eb23e7dc3a9eb6e4f7287ee187587bb5e34bb6bc78252c5dc3698b3cb47eb59d5fed8178b168a41658dcab5816b046aa78b"
       }
     },
     "name": "No Trivy Vulnerabilities"
   },
   "tenets": [
     {
+      "id": "01-trivy",
       "code": "outputs.vulnCount == 0",
       "predicates": {
         "types": [
@@ -28,10 +29,10 @@
       },
       "error": {
         "message": "Attested trivy report has {{ .Outputs.vulnCount }} vulnerabilities",
-        "guidance": "Remediate or suppress the vulnerabilities reported by trivy before this policy can pass"
+        "guidance": "Update the packages trivy reports as vulnerable, or give trivy a VEX document or an ignore file for those that do not apply, and attest the report again."
       },
       "assessment": {
-        "message": "Attested trivy report has no vulnerabilities"
+        "message": "The attested trivy report has no vulnerabilities."
       }
     }
   ]

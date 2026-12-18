@@ -2,10 +2,11 @@
   "id": "trivy-no-vulns",
   "meta": {
     "name": "No Trivy Vulnerabilities",
-    "description": "Checks that an attested [trivy](https://github.com/aquasecurity/trivy) vulnerability report contains no vulnerabilities at all."
+    "description": "Checks that **a trivy scan of the artifact found no vulnerabilities**, by reading an attested [trivy](https://github.com/aquasecurity/trivy) vulnerability report.\n\nThe policy passes when no target in the report has vulnerabilities and fails with any, whatever its severity. To let some severities through, use `trivy-allow-severity`.\n\nVEX data is not applied here: to leave a vulnerability out, give trivy the VEX document or an ignore file before the report is attested."
   },
   "tenets": [
     {
+      "id": "01-trivy",
       "predicates": {
         "types": [
           "https://predicates.policylabs.dev/trivy/v1"
@@ -20,11 +21,11 @@
       },
       "code": "outputs.vulnCount == 0",
       "assessment": {
-        "message": "Attested trivy report has no vulnerabilities"
+        "message": "The attested trivy report has no vulnerabilities."
       },
       "error": {
         "message": "Attested trivy report has {{ .Outputs.vulnCount }} vulnerabilities",
-        "guidance": "Remediate or suppress the vulnerabilities reported by trivy before this policy can pass"
+        "guidance": "Update the packages trivy reports as vulnerable, or give trivy a VEX document or an ignore file for those that do not apply, and attest the report again."
       }
     }
   ]

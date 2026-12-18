@@ -1,0 +1,77 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "github.com/example/widget",
+      "digest": {
+        "gitCommit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    }
+  ],
+  "predicateType": "https://github.com/ossf/security-insights-spec",
+  "predicate": {
+    "header": {
+      "schema-version": "2.0.0",
+      "last-updated": "2026-01-02",
+      "last-reviewed": "2026-01-02",
+      "url": "https://github.com/example/widget/blob/main/security-insights.yml"
+    },
+    "project": {
+      "name": "Widget",
+      "administrators": [
+        {
+          "name": "Alex Example",
+          "primary": true
+        }
+      ],
+      "repositories": [
+        {
+          "name": "widget",
+          "url": "https://github.com/example/widget",
+          "comment": "The main repository."
+        }
+      ],
+      "vulnerability-reporting": {
+        "reports-accepted": true,
+        "bug-bounty-available": false,
+        "contact": {
+          "name": "Widget Security",
+          "primary": true,
+          "email": "security@example.com"
+        }
+      },
+      "documentation": {
+        "detailed-guide": "https://example.com/widget/docs",
+        "signature-verification": "https://example.com/widget/docs/verify"
+      }
+    },
+    "repository": {
+      "url": "https://github.com/example/widget",
+      "status": "active",
+      "accepts-change-request": true,
+      "accepts-automated-change-request": true,
+      "core-team": [
+        {
+          "name": "Alex Example",
+          "primary": true
+        }
+      ],
+      "license": {
+        "url": "https://github.com/example/widget/blob/main/LICENSE",
+        "expression": "Apache-2.0"
+      },
+      "documentation": {
+        "dependency-management-policy": "https://example.com/widget/docs/dependencies"
+      },
+      "security": {
+        "assessments": {
+          "self": {
+            "comment": "Reviewed by the maintainers.",
+            "date": "2025-11-03",
+            "evidence": "https://example.com/widget/docs/self-assessment"
+          }
+        }
+      }
+    }
+  }
+}

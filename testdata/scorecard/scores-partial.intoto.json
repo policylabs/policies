@@ -1,0 +1,54 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "github.com/example/project",
+      "digest": {
+        "gitCommit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    }
+  ],
+  "predicateType": "https://scorecard.dev/result/v0.1",
+  "predicate": {
+    "date": "2026-11-06T00:00:00Z",
+    "repo": {
+      "name": "github.com/example/project",
+      "commit": "0123456789abcdef0123456789abcdef01234567"
+    },
+    "scorecard": {
+      "version": "v5.4.0"
+    },
+    "checks": [
+      {
+        "name": "Binary-Artifacts",
+        "score": 9,
+        "reason": "binaries present in source code"
+      },
+      {
+        "name": "Code-Review",
+        "score": 7,
+        "reason": "found 2 unreviewed changesets out of 30 approved changesets, all by bots"
+      },
+      {
+        "name": "Dangerous-Workflow",
+        "score": 0,
+        "reason": "dangerous workflow patterns detected"
+      },
+      {
+        "name": "License",
+        "score": 10,
+        "reason": "example"
+      },
+      {
+        "name": "SAST",
+        "score": 7,
+        "reason": "SAST tool detected but not run on all commits"
+      },
+      {
+        "name": "Token-Permissions",
+        "score": 9,
+        "reason": "detected GitHub workflow tokens with no top level permissions"
+      }
+    ]
+  }
+}
