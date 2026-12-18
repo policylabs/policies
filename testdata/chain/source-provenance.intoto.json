@@ -1,0 +1,22 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "pkg:github/example-org/widget@5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d",
+      "digest": {
+        "sha1": "5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d",
+        "gitCommit": "5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+      }
+    }
+  ],
+  "predicateType": "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+  "predicate": {
+    "repoUri": "https://github.com/example-org/widget",
+    "branch": "refs/heads/main",
+    "activityType": "pr_merge",
+    "actor": "example-maintainer",
+    "prevCommit": "4c0b1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d",
+    "createdOn": "2026-01-15T10:00:00Z",
+    "controls": []
+  }
+}
