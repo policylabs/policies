@@ -12,8 +12,8 @@
     "origin": {
       "name": "osps-baseline.policy.hjson",
       "digest": {
-        "sha256": "138ef958bd4376b86825a9a421597ba9435a4d17d7c4083bf18e8a0761bab019",
-        "sha512": "f6f704c27689a88af9b19cfe29986729964cd16693fe5b777c45b55fcaeeeccdcdc3d5101080c4553571090268201452b5c450ed45df98a0c4e0d6b3b50e5d17"
+        "sha256": "5dcae8924adf466f1a876b20ec1d8364c4fa96b2a5382981a1985c789b4f9315",
+        "sha512": "49035533da74425878bad177fd3b6f51b9556de3c941115888553c4765bc3ceb2da1915187863a68985b370ccbacbc5b1a2586ff0f170f790f9e44bf33cd34f3"
       }
     },
     "name": "OpenSSF Security Baseline"
@@ -40,18 +40,19 @@
             {
               "id": "SLSA-SRC-GHORG",
               "meta": {
-                "description": "Evaluates if athe repository is hosted in GitHub",
+                "description": "Checks that **the repository is on GitHub**, by reading the repository's [SLSA source provenance](https://slsa.dev/spec/v1.2/source-requirements).\n\nThe policy takes the repository the provenance is about (`repoUri`) and passes when it is a repository on `github.com`. It is the first link of the policies that go from a commit to its repository and its organization: those that read GitHub settings build on it.\n\nIt fails for a repository on another host, and when there is no source provenance of the commit.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SLSA-SRC-GHORG",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#slsa-source/ghorg.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#slsa-source/ghorg.json",
                   "digest": {
-                    "sha256": "da566b451637ae149ac648cfc80f59e0129bdfcbbc02403c440b62281e0bafd3",
-                    "sha512": "fc09e14f2693ac3c543e12cb262904455598828377c59df366273593d5335b09ed4a28c4ae87eab876aa8bbd692380d6b43038ca8837415eccf9863bcc35be0d"
+                    "sha256": "06fc07fa325bd7dc2e816f8681e29569d2355ac9c3fcaff301de3353c3196ebd",
+                    "sha512": "c90c2d24f64f5d3bcf6fef0090422f0a533a8269fbfe6578749714d33b0111baaa7a51340de97d1369e3bcd0c38eeb97b17e358eebae4d2d12899f88ccadc9bd"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#slsa-source/ghorg.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#slsa-source/ghorg.json"
+                },
+                "name": "Hosted on GitHub"
               },
               "tenets": [
                 {
@@ -59,6 +60,7 @@
                   "code": "outputs.org.name.indexOf('github.com') == 0 ",
                   "predicates": {
                     "types": [
+                      "https://github.com/slsa-framework/source-tool/source-provenance/v1",
                       "https://github.com/slsa-framework/slsa-source-poc/source-provenance/v1-draft"
                     ]
                   },
@@ -67,8 +69,12 @@
                       "code": "github.orgDescriptorFromURI(predicate.data.repoUri)"
                     }
                   },
+                  "error": {
+                    "message": "The source provenance is not of a repository on GitHub.",
+                    "guidance": "The policies that read GitHub settings need the repository to be on github.com. Check the repository the SLSA source provenance was generated for."
+                  },
                   "assessment": {
-                    "message": "GitHub organization found in SLSA provenance"
+                    "message": "The source provenance is of a repository on GitHub."
                   }
                 }
               ]
@@ -97,31 +103,36 @@
             {
               "id": "SNAPPY-ORG-EXISTS",
               "meta": {
-                "description": "Attested GitHub organization data available",
+                "description": "Checks that **attested data about the GitHub organization of the project is available**: a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the organization's settings.\n\nThe policy only looks for the attestation and reads nothing in it. It is the first link of the policies that go from a repository to its organization, and those that read the settings of the organization build on it.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SNAPPY-ORG-EXISTS",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/org-exists.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/org-exists.json",
                   "digest": {
-                    "sha256": "d4b0550256121db1e3ad8659756ac107199db51c482e04e504a4df44183f6b37",
-                    "sha512": "23088190d5dc7347331b1a6f0f5df8a384f2c12fcc164fc9861d4706a9c48ba5f89e7ece37cab8de26b88d1e1f6bee24c955470cb64ea84f1bde4d5b872f6f55"
+                    "sha256": "4a5273059f82707f1f258dc938a3d93e574e08371222b449c58b0cc81bc5dc34",
+                    "sha512": "ec31b4b9d7944798802b78b2fd23546c4d4d19da6dab2a4ff9f75f0ce8ec94ee2b15650f87f6eeed5cb3d92b32b3b5177669bc570f3bbc4519eead975d33d81a"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/org-exists.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/org-exists.json"
+                },
+                "name": "Organization Data Available"
               },
               "tenets": [
                 {
                   "id": "01",
-                  "code": "true",
+                  "code": "size(predicates) > 0",
                   "predicates": {
                     "types": [
                       "http://github.com/carabiner-dev/snappy/specs/github/org.yaml",
                       "http://github.com/carabiner-dev/snappy/specs/org.yaml"
                     ]
                   },
+                  "error": {
+                    "message": "No attested snapshot of the GitHub organization was found.",
+                    "guidance": "Take a snapshot of the organization with snappy (the github/org spec) and publish it in an attestation."
+                  },
                   "assessment": {
-                    "message": "Attested GitHub organization data found"
+                    "message": "Found an attested snapshot of the GitHub organization."
                   }
                 }
               ]
@@ -142,7 +153,7 @@
     {
       "id": "OSPS-AC-03",
       "meta": {
-        "description": "The project's version control system MUST prevent unintentional modification of the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-branch-protection` policy, which requires force pushes to be disabled on the default branch.",
+        "description": "The project's version control system MUST prevent unintentional modification of the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-branch-protection` policy, which requires force pushes to be blocked and deletion to be restricted on the branch.",
         "controls": [
           {
             "id": "03",
@@ -159,21 +170,23 @@
             {
               "id": "SNAPPY-BRANCH-PROTECTION",
               "meta": {
-                "description": "VCS MUST prevent unintentional modification of the primary branch.",
+                "description": "Checks that the **branch is protected from force pushes and from deletion**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.\n\nThe policy passes when the branch has both rules:\n\n- **Block force pushes** (`non_fast_forward`)\n- **Restrict deletions** (`deletion`)\n\nand fails when one is missing or when there is no snapshot of the rules of the branch.\n\nOnly **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SNAPPY-BRANCH-PROTECTION",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/branch-branch-protection.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-branch-protection.json",
                   "digest": {
-                    "sha256": "f26d226bca6e23ad6b872783d75c008a3c3a74ce056d7b7d5ff7930eb313da12",
-                    "sha512": "33fa1bafa3db28f6454e6f42cb31071d6a32a3b44d14d77f3c11cb9dd28b6e65c403bfd7cd2c722e8e9bb5c77bd536bb97b8f34a89553370b4c9eba00b4015e3"
+                    "sha256": "f7181de256628315d4933c4413422e92413933b17716d682d16b8ff0865a2ead",
+                    "sha512": "074b5f14a4c637ba54aec8686840acb93109ccd8a2c344ddb75ede0b3a8360b143bd88514bfa390b94ee0fa96a62d9f5d4c84bb8c662033574dc94d78c9385b4"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/branch-branch-protection.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-branch-protection.json"
+                },
+                "name": "Branch Protection Enabled"
               },
               "tenets": [
                 {
+                  "id": "00",
                   "code": "size(predicates) > 0",
                   "predicates": {
                     "types": [
@@ -181,8 +194,12 @@
                       "http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml"
                     ]
                   },
+                  "error": {
+                    "message": "No attested snapshot of the rules of the branch was found.",
+                    "guidance": "Take a snapshot of the branch rules with snappy (the github/branch-rules spec) and publish it in an attestation."
+                  },
                   "assessment": {
-                    "message": "Found attested branch protection metadata"
+                    "message": "Found an attested snapshot of the rules of the branch."
                   }
                 },
                 {
@@ -195,11 +212,11 @@
                     ]
                   },
                   "error": {
-                    "message": "Force pushes can be sent to main branch",
-                    "guidance": "Create a branch ruleset protecting your default branch and enable \"Block force pushes\""
+                    "message": "Force pushes to the branch are not blocked.",
+                    "guidance": "Create a ruleset that targets the branch and enable \"Block force pushes\" in it. The older branch protection rules are not read."
                   },
                   "assessment": {
-                    "message": "Force pushing is disabled on default branch"
+                    "message": "Force pushes to the branch are blocked."
                   }
                 },
                 {
@@ -212,11 +229,11 @@
                     ]
                   },
                   "error": {
-                    "message": "Branch delete protection is not enabled",
-                    "guidance": "Create a branch ruleset protecting your default branch and enable \"Restrict deletions\""
+                    "message": "The branch is not protected from deletion.",
+                    "guidance": "Create a ruleset that targets the branch and enable \"Restrict deletions\" in it. The older branch protection rules are not read."
                   },
                   "assessment": {
-                    "message": "Branch deletion is disabled on default branch"
+                    "message": "The branch is protected from deletion."
                   }
                 }
               ]
@@ -254,23 +271,31 @@
             {
               "id": "SCORECARD-TOKEN-PERMISSIONS",
               "meta": {
-                "description": "CI/CD pipelines MUST follow the principle of least privilege",
+                "description": "Checks that the project's **workflows run with the least privileges they need**, by reading the `Token-Permissions` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard scores 10 when every workflow sets its permissions read-only at the top and declares the write permissions it needs in each job. It scores 9 when every job declares its permissions but the top of the workflow does not, which is as safe today. Below that a workflow has write permissions it did not ask for by job. The policy passes when the score of the check is at least the minimum.\n\nThe minimum is a context value, `minTokenPermissionsScore`, **9** by default.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.\n\nThe policy is **not enforced**: when it fails the result is a soft failure, reported and not counted against the project.",
                 "assertMode": "AND",
                 "enforce": "OFF",
                 "origin": {
                   "name": "SCORECARD-TOKEN-PERMISSIONS",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#scorecard/token-permissions.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/token-permissions.json",
                   "digest": {
-                    "sha256": "60fade5bac5e0584dd284b8ffddd3aacc9647879e0ce12246d27ee522f3ee483",
-                    "sha512": "dcf42d89f35599d42f24687b573b67e8e357429b639cd2aaec6e6cc5ba78fea6a4c68d53479257f1f6b8e8fcb88e6707f77691ede5d0beb76d8aff81d3d5e4fc"
+                    "sha256": "c5ebc1eb63a1ccd47d38c1369ebd6e9b89c2270cf9d2ffb299aa43b2fbe08cff",
+                    "sha512": "89e8cdea4bcbacaf0a176a53534ba9f4be628a5782e5413f42f42149178527ffd4ddeadbfee16c3f5e6bc09130eccc6cb7da4fd1c6111c413f5e583a1f188718"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#scorecard/token-permissions.json"
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/token-permissions.json"
+                },
+                "name": "Least Privilege Tokens"
+              },
+              "context": {
+                "minTokenPermissionsScore": {
+                  "type": "int",
+                  "default": 9,
+                  "description": "The lowest score of Scorecard's Token-Permissions check that passes, from 0 to 10. 10 is read-only permissions at the top of every workflow, 9 is permissions declared in every job."
                 }
               },
               "tenets": [
                 {
                   "id": "01-scorecard",
-                  "code": "outputs.perms.all(c, c.score == 10)",
+                  "code": "size(outputs.perms) > 0 && outputs.perms.all(c, c.score >= int(context.minTokenPermissionsScore))",
                   "predicates": {
                     "types": [
                       "https://scorecard.dev/result/v0.1"
@@ -282,11 +307,11 @@
                     }
                   },
                   "error": {
-                    "message": "Scorecard detected workflows with excessivce permissions",
-                    "guidance": "Ensure workflows drop all privileges and only escalte when needed"
+                    "message": "The Scorecard Token-Permissions check scores below the minimum, or the results do not have it.",
+                    "guidance": "Set `permissions: read-all` or `permissions: {}` at the top of each workflow and give each job only the write permissions it needs. Then attest the Scorecard results again."
                   },
                   "assessment": {
-                    "message": "Scorecard reports workflows are configured with least privileges"
+                    "message": "The Scorecard Token-Permissions check scores at least the minimum."
                   }
                 }
               ]
@@ -315,39 +340,47 @@
             {
               "id": "SCORECARD-DANGEROURS-WF",
               "meta": {
-                "description": "The project's build and release pipelines MUST NOT permit untrusted input",
+                "description": "Checks that the project's **GitHub Actions workflows have no dangerous patterns**, by reading the `Dangerous-Workflow` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard looks for untrusted code checked out in privileged workflows (`pull_request_target`, `workflow_run`) and for untrusted input used in scripts. The check scores 10 when it finds neither and 0 when it finds any. The policy passes when the score of the check is at least the minimum.\n\nThe minimum is a context value, `minDangerousWorkflowScore`, **10** by default. As the check only scores 0 or 10, a lower minimum lets every project through.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SCORECARD-DANGEROURS-WF",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#scorecard/dangerous-workflow.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/dangerous-workflow.json",
                   "digest": {
-                    "sha256": "32e62634fc89915554e0dff9f36e48bd15f641db9b5c363d99e89b02dcb65876",
-                    "sha512": "4b94dda07da96061c3ec0b91ab88388b8507e2d0753afa05101bdb6369c18f7e9b5c29739a918f8bc7952d28a4de0c5c5299ff60e59c18a6188e7f763a2f3169"
+                    "sha256": "f9cea591212bf720a6a7c6927922cd1a414081ce421bf26dea9ef65761e4aaf7",
+                    "sha512": "495225a29b20aca8f999eb164ca61fafdef24c01f31c833d23ae9258d067495e8340ff5aee7012ce8fff1af11383d19d991666256fa5f54dfdbaa29ebc0ecb8e"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#scorecard/dangerous-workflow.json"
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/dangerous-workflow.json"
+                },
+                "name": "No Dangerous Workflows"
+              },
+              "context": {
+                "minDangerousWorkflowScore": {
+                  "type": "int",
+                  "default": 10,
+                  "description": "The lowest score of Scorecard's Dangerous-Workflow check that passes, from 0 to 10. The check scores 10 with no dangerous pattern and 0 with any."
                 }
               },
               "tenets": [
                 {
                   "id": "01-scorecard",
-                  "code": "outputs.bin_artifacts_checks.all(c, c.score == 10)",
+                  "code": "size(outputs.dangerous_workflow_checks) > 0 && outputs.dangerous_workflow_checks.all(c, c.score >= int(context.minDangerousWorkflowScore))",
                   "predicates": {
                     "types": [
                       "https://scorecard.dev/result/v0.1"
                     ]
                   },
                   "outputs": {
-                    "bin_artifacts_checks": {
+                    "dangerous_workflow_checks": {
                       "code": "has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name == 'Dangerous-Workflow' && has(c.score)) : [] "
                     }
                   },
                   "error": {
-                    "message": "Scorecard detected workflows with dangerous patterns",
-                    "guidance": "Review your workflow files and look for dangerous patterns"
+                    "message": "The Scorecard Dangerous-Workflow check scores below the minimum, or the results do not have it.",
+                    "guidance": "Fix the workflows Scorecard reports: do not check out the code of a pull request in a pull_request_target or workflow_run workflow, and do not use untrusted values such as an issue title in a script. Then attest the Scorecard results again."
                   },
                   "assessment": {
-                    "message": "Scorecard found no dangerous pipelines"
+                    "message": "The Scorecard Dangerous-Workflow check scores at least the minimum."
                   }
                 }
               ]
@@ -376,26 +409,28 @@
             {
               "id": "sbom-has-versions",
               "meta": {
-                "description": "Checks an SBOMs top level components to ensure versions are set",
+                "description": "Checks that **what the SBOM describes has a version**: every top-level component of the SBOM, the project or the artifact the SBOM is of.\n\nThe policy fails when:\n\n- a top-level component has no version, or\n- the SBOM has no top-level component.\n\nAny value counts as a version: a release number, a tag or the commit the SBOM was generated from. The versions of the dependencies are not read.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "sbom-has-versions",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-has-versions.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-has-versions.json",
                   "digest": {
-                    "sha256": "abed0f47da012f2c11c8b3156385ebd6a6cd998d032cf148db44c2aca85d35e8",
-                    "sha512": "d75ea6eeeee1ba3301eb1470cd791aca1b9b60e8d3fad3fa2615accd399cb9bf3b20d717fc3a82143a0bd88a6535c9a96835bd813a7fa23636a289707deeeca1"
+                    "sha256": "e2ff063bb5f6cddfcfbbabea868a5c54744ab34aaee7273f6430f2ef8fec5ea9",
+                    "sha512": "1b416d612522ef06aeaf619e15dfd732629cffce8eded5d7d413f088004b3377c3ddc818d51d77c2a0349c5858d3e8c90463d0d2946dd1bf6cd8be109cee80f9"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-has-versions.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-has-versions.json"
+                },
+                "name": "Component Versions in SBOM"
               },
               "tenets": [
                 {
                   "id": "01-sbom",
-                  "code": "outputs.versions.all(s, s != \"\")",
+                  "code": "size(outputs.versions) > 0 && outputs.versions.all(s, s != \"\")",
                   "predicates": {
                     "types": [
                       "https://spdx.dev/Document",
+                      "https://spdx.dev/Document/v3",
                       "https://cyclonedx.org/bom"
                     ]
                   },
@@ -405,11 +440,11 @@
                     }
                   },
                   "error": {
-                    "message": "Som of the top level components in the SBOM are missing versions.",
-                    "guidance": "Ensure the SBOM generation tool is capturing the release version."
+                    "message": "The SBOM has no top-level component, or one that has no version.",
+                    "guidance": "Generate the SBOM with a tool that records the version of the project in the component the SBOM describes: its release, its tag or its commit."
                   },
                   "assessment": {
-                    "message": "All top level components have versions"
+                    "message": "Every top-level component of the SBOM has a version."
                   }
                 }
               ]
@@ -438,18 +473,19 @@
             {
               "id": "sbom-contains-changelog",
               "meta": {
-                "description": "Checks an SBOM to locate a Changelog in the file lists",
+                "description": "Checks that the project keeps a **changelog** in its repository, by looking for it among the files listed in its SBOM.\n\nA file counts when it has one of these names, alone or with a `.md`, `.rst`, `.txt` or `.adoc` extension:\n\n- `CHANGELOG`\n- `CHANGES`\n- `HISTORY`\n- `NEWS`\n- `RELEASE_NOTES`, `RELEASE-NOTES` or `RELEASENOTES`\n\nand is at the top of the repository or in `docs/`. Upper and lower case are not told apart. A file of that name anywhere else, such as in the code of a dependency, does not count, and neither does a package of that name.\n\nThe policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files. It does not read the file: what the changelog says of a release is not checked.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "sbom-contains-changelog",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-changelog.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-changelog.json",
                   "digest": {
-                    "sha256": "0d0c2e8097c2d126702e3f8ec84d0f8dabb35d73aae3f9b8759a9208440eb5f5",
-                    "sha512": "35b5dffb04b04622e7a7639c9c0503ff6baa300c3ab11b88ebc9cb752b328b11e8aa877c414010f6afd4fd6a17dfe4738aad3355b5a084e2640cc6ed5758a448"
+                    "sha256": "8b70d69f0ca2e9ddbe845b294435b218d97038756d8ab498eb6e6c08e49b19e5",
+                    "sha512": "df4a69019e61bcf94e8cbd3d4dea23e33ca3c6c20d989a58f5b0f5d039fef064f57c1e28cfab97b5c6a762b596967b8104ea0aa4856853d2a8da2e800a34ba92"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-changelog.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-changelog.json"
+                },
+                "name": "Changelog in SBOM"
               },
               "tenets": [
                 {
@@ -458,17 +494,18 @@
                   "predicates": {
                     "types": [
                       "https://spdx.dev/Document",
+                      "https://spdx.dev/Document/v3",
                       "https://cyclonedx.org/bom"
                     ]
                   },
                   "outputs": {
                     "files": {
-                      "code": "sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'CHANGELOG' || n.name == 'changelog.txt' || n.name == 'CHANGELOG.md' || n.name == 'CHANGELOG.rst' || n.name == 'CHANGELOG.txt'))"
+                      "code": "sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n.name.matches('(?i)^(docs/)?(changelog|changes|history|news|release[-_]?notes)([.](md|rst|txt|adoc))?$'))"
                     }
                   },
                   "error": {
-                    "message": "Could not detect a changelog file in the SBOM.",
-                    "guidance": "Add a file named CHANGELOG to your project's codebase registering major changes."
+                    "message": "Could not find a changelog among the files in the SBOM.",
+                    "guidance": "Keep a log of the changes of each release in a CHANGELOG.md file at the top of the repository or in docs/. If the file is there, check that the SBOM lists the project's files."
                   },
                   "assessment": {
                     "message": "Found a changelog in the project's SBOM."
@@ -500,18 +537,19 @@
             {
               "id": "sbom-contains-lockfile",
               "meta": {
-                "description": "Checks for a language dependency lockfile among the SBOM files",
+                "description": "Checks that the project keeps a **dependency lockfile** under version control, by looking for one among the files listed in its SBOM.\n\nA lockfile is what the dependency tooling of a language writes to fix the versions a build takes. A file counts when its name is one of:\n\n- **Go**: `go.mod`, `go.sum`\n- **Python**: `requirements.txt`, `poetry.lock`, `Pipfile.lock`, `uv.lock`, `pdm.lock`, `pylock.toml`\n- **JavaScript**: `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`, `pnpm-lock.yaml`, `bun.lock`, `bun.lockb`, `deno.lock`\n- **Ruby**: `Gemfile.lock`, `gems.locked`\n- **Rust**: `Cargo.lock`\n- **PHP**: `composer.lock`\n- **Java and Kotlin**: `gradle.lockfile`\n- **.NET**: `packages.lock.json`\n- **Swift and Objective-C**: `Package.resolved`, `Podfile.lock`\n- **Dart**: `pubspec.lock`\n- **Elixir**: `mix.lock`\n- **Haskell**: `cabal.project.freeze`, `stack.yaml.lock`\n- **Nix**: `flake.lock`\n- **Bazel**: `MODULE.bazel.lock`\n- **C and C++**: `conan.lock`\n- **Terraform and OpenTofu**: `.terraform.lock.hcl`\n- **Helm**: `Chart.lock`\n\nThe file can be in any directory of the project: it is matched by its name, whatever the path before it, and upper and lower case are told apart.\n\nThe policy fails when the SBOM lists none of them, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "sbom-contains-lockfile",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-lockfile.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-lockfile.json",
                   "digest": {
-                    "sha256": "b0f808b2e363b8e9129dccb1615664d5412542343bc3a3f6edff9038cfae6142",
-                    "sha512": "ef9c37500265f0b0ed11eb3b07ccf0c2baacb36f7fa9ff3e5589b299c12971fe8a3ed10125d5ce6000a62899d12b8643ea0900082c17b66f2f3724f1bc002fba"
+                    "sha256": "6b31585df834f1ad9ffe3f6c8019b05f5e36375c2e194d8920266f64b958a4ce",
+                    "sha512": "6f1171c0e9faa6ece531398cd3bd16670333ee635b11a9cec39660210c4c9f35eaec1b0013bdb2ad39e6d1dae04bc58f3eb31be25a724a1a0b917156e36cd554"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-lockfile.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-lockfile.json"
+                },
+                "name": "Dependency Lockfile in SBOM"
               },
               "tenets": [
                 {
@@ -520,17 +558,18 @@
                   "predicates": {
                     "types": [
                       "https://spdx.dev/Document",
+                      "https://spdx.dev/Document/v3",
                       "https://cyclonedx.org/bom"
                     ]
                   },
                   "outputs": {
                     "files": {
-                      "code": "sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'requirements.txt' || n.name == 'poetry.lock' || n.name == 'go.mod' || n.name == 'package.lock' || n.name == 'Gemfile.lock' ))"
+                      "code": "sboms[0].get_node_list().get_nodes().filter(n, ['go.mod', 'go.sum', 'requirements.txt', 'poetry.lock', 'Pipfile.lock', 'uv.lock', 'pdm.lock', 'pylock.toml', 'package-lock.json', 'npm-shrinkwrap.json', 'yarn.lock', 'pnpm-lock.yaml', 'bun.lock', 'bun.lockb', 'deno.lock', 'Gemfile.lock', 'gems.locked', 'Cargo.lock', 'composer.lock', 'gradle.lockfile', 'packages.lock.json', 'Package.resolved', 'Podfile.lock', 'pubspec.lock', 'mix.lock', 'cabal.project.freeze', 'stack.yaml.lock', 'flake.lock', 'MODULE.bazel.lock', 'conan.lock', '.terraform.lock.hcl', 'Chart.lock'].exists(f, n.name == f || n.name.endsWith('/' + f)))"
                     }
                   },
                   "error": {
                     "message": "Could not detect a package lock file",
-                    "guidance": "Ensure your project uses go, pypy, npm or ruby gems tooling o handle dependencies"
+                    "guidance": "Handle the project's dependencies with the tooling of its language and commit the lockfile it writes, for example go.sum, package-lock.json, poetry.lock, Cargo.lock or Gemfile.lock (the policy's description lists every name it recognizes). If the lockfile is in the repository, check that the SBOM lists the project's files."
                   },
                   "assessment": {
                     "message": "Found a package lock file"
@@ -562,18 +601,19 @@
             {
               "id": "slsa-has-attestation",
               "meta": {
-                "description": "Checks if a SLSA provenance attestation is available",
+                "description": "Checks that **the build of the artifact is recorded**, by looking for an attested [SLSA provenance](https://slsa.dev/spec/v1.2/build-provenance) of it.\n\nBoth versions of the provenance format are taken: v0.2 and v1. The policy only looks for the attestation: who built the artifact, from what and how is not read. The other `slsa` policies read the provenance.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "slsa-has-attestation",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#slsa/has-attestation.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#slsa/has-attestation.json",
                   "digest": {
-                    "sha256": "b7f9731dbed37e8eb838afbe57fbba20d26270dc656b4d218541e11e00ba8193",
-                    "sha512": "dbf56a2c60da7529a4d05e63304b48ed42863ef71e824d332fcf654dfd8915cf0612521c984bd0aba96aece51f69ccf616590313668368951fc1082942b2c278"
+                    "sha256": "ea6907a027ee1cbf2255cef21abfe36327a03f395f12b0ab9f7c5971b66d6046",
+                    "sha512": "9d14a974a593682f9b5eee602a722ac18b8baa13320c992e33e8bf6127ba32012d525933f52c82d5c5f7671f0e3b2cedc04f2c5f43c9e795b9993d058aa77d9e"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#slsa/has-attestation.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#slsa/has-attestation.json"
+                },
+                "name": "SLSA Provenance Available"
               },
               "tenets": [
                 {
@@ -586,11 +626,11 @@
                     ]
                   },
                   "error": {
-                    "message": "No SLSA attestation found",
-                    "guidance": "Capture the build process in a SLSA provenance attestation"
+                    "message": "No attested SLSA provenance of the artifact was found.",
+                    "guidance": "Build the artifact with a build system that writes SLSA provenance and publish the provenance in an attestation."
                   },
                   "assessment": {
-                    "message": "SLSA provenance attestation found"
+                    "message": "Found an attested SLSA provenance of the artifact."
                   }
                 }
               ]
@@ -619,21 +659,23 @@
             {
               "id": "SI-HAS-DOCUMENTATION",
               "meta": {
-                "description": "Ensure the detailed-guide field in SI is populated",
+                "description": "Checks that the project **links to its documentation**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file links to the detailed guide of the project, in `project.documentation.detailed-guide`. The document the link points to is not read.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SI-HAS-DOCUMENTATION",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/has-documentation.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/has-documentation.json",
                   "digest": {
-                    "sha256": "17ec8ce85a8e3cbcda350b91f5f0cffd15fe856f5ce8c829caaeb7247f12df3b",
-                    "sha512": "023b602eb0d7b4b04ad4956708dd655df544eac60db572306bccfc75fe031a76bbca726502167b723af62d469810ff89cff033c7e1526eec2fc54176d2d7e5a6"
+                    "sha256": "83baccf5e5b477ba3e8c9f10ff116aee6e640f156d4bfc653ddc0171548189bd",
+                    "sha512": "3a3181ef01af4f4b20b3a3baf0112edd06e5d2d6d3a44d6d3fe18de25c98449b4c61bb954ab0e33b7f3ac45edd89a65de017c01743aa4dabf1b29994d70ba468"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/has-documentation.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/has-documentation.json"
+                },
+                "name": "Documentation Linked"
               },
               "tenets": [
                 {
+                  "id": "00",
                   "code": "size(predicates) > 0",
                   "predicates": {
                     "types": [
@@ -641,14 +683,15 @@
                     ]
                   },
                   "error": {
-                    "message": "No Security Insights attestation found",
-                    "guidance": "Capture your security insights flile in an attestations at build point"
+                    "message": "No attested Security Insights file was found.",
+                    "guidance": "Add a Security Insights file to the repository and publish it in an attestation."
                   },
                   "assessment": {
-                    "message": "Security Insights attestation found"
+                    "message": "Found an attested Security Insights file."
                   }
                 },
                 {
+                  "id": "01",
                   "code": "outputs[\"docs\"] != \"\"",
                   "predicates": {
                     "types": [
@@ -657,15 +700,15 @@
                   },
                   "outputs": {
                     "docs": {
-                      "code": "\"documentation\" in predicates[0].data.project ? (\"detailed-guide\" in predicates[0].data.project.documentation ? predicates[0].data.project.documentation[\"detailed-guide\"] : \"\" ) : \"\" "
+                      "code": "has(predicates[0].data.project) && \"documentation\" in predicates[0].data.project ? (\"detailed-guide\" in predicates[0].data.project.documentation ? predicates[0].data.project.documentation[\"detailed-guide\"] : \"\" ) : \"\" "
                     }
                   },
                   "error": {
-                    "message": "No documentation link found in SI",
-                    "guidance": "Add a security insights file to your repository and define a documentation link"
+                    "message": "The Security Insights file does not link to the project's detailed guide.",
+                    "guidance": "Link to the documentation of the project from the Security Insights file, under project.documentation.detailed-guide."
                   },
                   "assessment": {
-                    "message": "Documentation link found in SECURITY_INSIGHTS.yaml"
+                    "message": "The Security Insights file links to the project's detailed guide."
                   }
                 }
               ]
@@ -694,21 +737,23 @@
             {
               "id": "SI-VULN-REPORTING",
               "meta": {
-                "description": "Checks SI data for a vulnerability reporting link and ensures reports are accepted",
+                "description": "Checks that the project **accepts vulnerability reports and names who to send them to**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when, under `project.vulnerability-reporting`:\n\n- `reports-accepted` is true, and\n- there is a `contact` to send the reports to.\n\nThe contact itself is not read.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SI-VULN-REPORTING",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/vulnerability-reporting.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/vulnerability-reporting.json",
                   "digest": {
-                    "sha256": "ff9d39536704e3602379ed4eedbfdc1ef64662691ed42b8319a419f52ed7a0a1",
-                    "sha512": "62b010abf3bfdbe27dad8317c988bb1d7bac4bfd3e674b16f6830af405913c8ce6455df7b19c0f10c462c9bd1b188a1d4865091789c25b7ed1cdfaa76275f25a"
+                    "sha256": "13fe2655b46fb84d8ba63e06bf71968e939200b743faf22a0b941654fdc707c3",
+                    "sha512": "90a1986e46f8b6b98cc4821c529cad45f9976464f39798682d56de07740461f795c32cd8bfedad0ab8736936bf69fcbf6ee9bb778985a2dac366ad1e0b919675"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/vulnerability-reporting.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/vulnerability-reporting.json"
+                },
+                "name": "Vulnerability Reports Accepted"
               },
               "tenets": [
                 {
+                  "id": "01",
                   "code": "outputs[\"reporting\"]  ",
                   "predicates": {
                     "types": [
@@ -717,18 +762,19 @@
                   },
                   "outputs": {
                     "reporting": {
-                      "code": "\"vulnerability-reporting\" in predicates[0].data.project ? (\"reports-accepted\" in predicates[0].data.project[\"vulnerability-reporting\"] ? predicates[0].data.project[\"vulnerability-reporting\"][\"reports-accepted\"]  : false  ) : false "
+                      "code": "has(predicates[0].data.project) && \"vulnerability-reporting\" in predicates[0].data.project ? (\"reports-accepted\" in predicates[0].data.project[\"vulnerability-reporting\"] ? predicates[0].data.project[\"vulnerability-reporting\"][\"reports-accepted\"]  : false  ) : false "
                     }
                   },
                   "error": {
-                    "message": "No vulnerability reports found in SI",
-                    "guidance": "Add a security insights file to your repository and define reports-accepted as true under vulnerability-reporting"
+                    "message": "The Security Insights file does not say the project accepts vulnerability reports.",
+                    "guidance": "Set reports-accepted to true in the Security Insights file, under project.vulnerability-reporting."
                   },
                   "assessment": {
-                    "message": "Project accepts vulnerability reports according to SECURITY_INSIGHTS.yml"
+                    "message": "The Security Insights file says the project accepts vulnerability reports."
                   }
                 },
                 {
+                  "id": "02",
                   "code": "outputs[\"vulnerability-report-contact\"]  ",
                   "predicates": {
                     "types": [
@@ -737,15 +783,15 @@
                   },
                   "outputs": {
                     "vulnerability-report-contact": {
-                      "code": "\"vulnerability-reporting\" in predicates[0].data.project ? (\"contact\" in predicates[0].data.project[\"vulnerability-reporting\"]  ) : false "
+                      "code": "has(predicates[0].data.project) && \"vulnerability-reporting\" in predicates[0].data.project ? (\"contact\" in predicates[0].data.project[\"vulnerability-reporting\"]  ) : false "
                     }
                   },
                   "error": {
-                    "message": "No contact information found in SECURITY_INSIGHTS.yml",
-                    "guidance": "Add contact data in the project's SECURITY_INSIGHTS.yml file, under vulnerability-reporting"
+                    "message": "The Security Insights file has no contact for vulnerability reports.",
+                    "guidance": "Name who receives vulnerability reports in the Security Insights file, under project.vulnerability-reporting.contact."
                   },
                   "assessment": {
-                    "message": "Vulnerability report contact found"
+                    "message": "The Security Insights file has a contact for vulnerability reports."
                   }
                 }
               ]
@@ -774,18 +820,19 @@
             {
               "id": "SI-SIGNATURE-VERIFY",
               "meta": {
-                "description": "Ensures the security insights file links a signature verification document",
+                "description": "Checks that the project **tells its users how to verify its signatures**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file links to the instructions to verify the signatures of the project's releases, in `project.documentation.signature-verification`. The document the link points to is not read.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SI-SIGNATURE-VERIFY",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/signature-verify.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/signature-verify.json",
                   "digest": {
-                    "sha256": "a83d7ed7e18b452dc80c116f548d54585c23dfa5af7b01383ccb8200866ec639",
-                    "sha512": "1d53070a2650e55ea07a438067d2b2cd24ee7c4bd9ae524b03227bab6e04c4f0629a455e47ae0a7a3048359cfc40ac9b4f9e3495d1e5681f196e3ef207504639"
+                    "sha256": "f5caeb21d3a1098baca0d658cf8938ff4eb297f09fb1473ec4afce3ad9103edd",
+                    "sha512": "065f767598f57013601781a678f755b8cd19a9f4b8fddf79f48fcd428f063b6581131a473dd9a40630a340ce3753f36815eb8d9117874fd5d863f24a48b5ae6b"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/signature-verify.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/signature-verify.json"
+                },
+                "name": "Signature Verification Instructions"
               },
               "tenets": [
                 {
@@ -802,11 +849,11 @@
                     }
                   },
                   "error": {
-                    "message": "No verification instructions found in SI",
-                    "guidance": "Point to instructions to verify your signatures in SECURITY_INSIGHTS.aml"
+                    "message": "The Security Insights file does not link to instructions to verify signatures.",
+                    "guidance": "Write down how to verify the signatures of the project's releases and link to the document from the Security Insights file, under project.documentation.signature-verification."
                   },
                   "assessment": {
-                    "message": "Signature verification instructions found in SECURITY_INSIGHTS.yml"
+                    "message": "The Security Insights file links to the instructions to verify signatures."
                   }
                 }
               ]
@@ -835,18 +882,19 @@
             {
               "id": "OPENEOX-EXISTS",
               "meta": {
-                "description": "Ensures there is an openeox attestation",
+                "description": "Checks that the project **says when support for the artifact ends**, by looking for an attested [OpenEoX](https://openeox.org) document about it.\n\nOpenEoX is the OASIS format for the end of life and end of security support dates of a product. The policy only looks for the attestation: the dates in it are not read, and a product whose support has ended passes as one that is supported does. Policies that read the dates can build on it.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "OPENEOX-EXISTS",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#openeox/has-openeox.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openeox/has-openeox.json",
                   "digest": {
-                    "sha256": "d2dd585ced72194e2cf3b1c23d961bcd150dc838e309a1e9543065568f0a4894",
-                    "sha512": "33b01d7332f0d935ad118c291c754a4c689e845e23d58af6a19a7cae9a37f3f00278b5eb6dec01cabcb2b7ad048f8958774f52c9e41f5058740ab2c1bc905c1e"
+                    "sha256": "7671524cdce81879c26f67c310101623ae410b637e4291a0e93314d7e73241c0",
+                    "sha512": "b4bdc9352cddea65ec798a9baeeba8c66909376588f3b62f1797ca212e0c22c64fa53a7351d5dae82b573a329a5c6b2444ff6a8f0331aef29d0d23e95f552557"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#openeox/has-openeox.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openeox/has-openeox.json"
+                },
+                "name": "OpenEoX Data Available"
               },
               "tenets": [
                 {
@@ -859,11 +907,11 @@
                     ]
                   },
                   "error": {
-                    "message": "No OpenEOX data found.",
-                    "guidance": "Capture the project End of Support in an OpenEOX file."
+                    "message": "No attested OpenEoX document about the artifact was found.",
+                    "guidance": "Write the end of life and end of security support dates of the project in an OpenEoX document and publish it in an attestation."
                   },
                   "assessment": {
-                    "message": "Found an OpenEoX statement with the artifact's EOS."
+                    "message": "Found an attested OpenEoX document about the artifact."
                   }
                 }
               ]
@@ -892,18 +940,19 @@
             {
               "id": "OPENEOX-EXISTS",
               "meta": {
-                "description": "Ensures there is an openeox attestation",
+                "description": "Checks that the project **says when support for the artifact ends**, by looking for an attested [OpenEoX](https://openeox.org) document about it.\n\nOpenEoX is the OASIS format for the end of life and end of security support dates of a product. The policy only looks for the attestation: the dates in it are not read, and a product whose support has ended passes as one that is supported does. Policies that read the dates can build on it.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "OPENEOX-EXISTS",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#openeox/has-openeox.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openeox/has-openeox.json",
                   "digest": {
-                    "sha256": "d2dd585ced72194e2cf3b1c23d961bcd150dc838e309a1e9543065568f0a4894",
-                    "sha512": "33b01d7332f0d935ad118c291c754a4c689e845e23d58af6a19a7cae9a37f3f00278b5eb6dec01cabcb2b7ad048f8958774f52c9e41f5058740ab2c1bc905c1e"
+                    "sha256": "7671524cdce81879c26f67c310101623ae410b637e4291a0e93314d7e73241c0",
+                    "sha512": "b4bdc9352cddea65ec798a9baeeba8c66909376588f3b62f1797ca212e0c22c64fa53a7351d5dae82b573a329a5c6b2444ff6a8f0331aef29d0d23e95f552557"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#openeox/has-openeox.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openeox/has-openeox.json"
+                },
+                "name": "OpenEoX Data Available"
               },
               "tenets": [
                 {
@@ -916,11 +965,11 @@
                     ]
                   },
                   "error": {
-                    "message": "No OpenEOX data found.",
-                    "guidance": "Capture the project End of Support in an OpenEOX file."
+                    "message": "No attested OpenEoX document about the artifact was found.",
+                    "guidance": "Write the end of life and end of security support dates of the project in an OpenEoX document and publish it in an attestation."
                   },
                   "assessment": {
-                    "message": "Found an OpenEoX statement with the artifact's EOS."
+                    "message": "Found an attested OpenEoX document about the artifact."
                   }
                 }
               ]
@@ -949,18 +998,19 @@
             {
               "id": "SI-DEPENDENCY-POLICY",
               "meta": {
-                "description": "Checks security insights to ensure it links to a dependency policy",
+                "description": "Checks that the project **publishes how it manages its dependencies**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file links to the dependency management policy of the repository, in `repository.documentation.dependency-management-policy`. The document the link points to is not read.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SI-DEPENDENCY-POLICY",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/dependency-policy.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/dependency-policy.json",
                   "digest": {
-                    "sha256": "5a4f470b74aec32f2610b0c441986c7f69195f8e6e771abb54cf6fe1e835d168",
-                    "sha512": "217cc7aa5bb1946470de2d802a8662523b6e8c8e93cc5e517854d9c3228587c7c9e2bcbf39cd27f3f2cec24e6caf03340779e604bb566a3dceae6ca8610f2a02"
+                    "sha256": "302680f3a1ee8c8680fe03b53b30c442ef0365fb0d548c5c070983886e0c9f6a",
+                    "sha512": "e94fcb1d70406a05d3c9a71183767a5fca1010a4992738d9b5eb59e7a42794b673b4ba0abf5d47c1b333ba3b260ff7d5661d7c4e464665d60a09d9b05dba8d86"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/dependency-policy.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/dependency-policy.json"
+                },
+                "name": "Dependency Policy Linked"
               },
               "tenets": [
                 {
@@ -977,11 +1027,11 @@
                     }
                   },
                   "error": {
-                    "message": "Could not detect a dependency policy in the Security Insights file.",
-                    "guidance": "Add a changelog entry to your SI file under repository.documentation.dependency-management-policy."
+                    "message": "The Security Insights file does not link to a dependency management policy.",
+                    "guidance": "Write down how the project chooses, updates and checks its dependencies, and link to the document from the Security Insights file, under repository.documentation.dependency-management-policy."
                   },
                   "assessment": {
-                    "message": "Found a link to the projects dependency policy in SECURITY_INSIGHTS.yml"
+                    "message": "The Security Insights file links to the dependency management policy."
                   }
                 }
               ]
@@ -1010,23 +1060,24 @@
             {
               "id": "SI-ROLES",
               "meta": {
-                "description": "Check the security insights file to ensure administrators are set",
+                "description": "Checks that the project **names its administrators**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file lists at least one administrator of the project, in `project.administrators`. Who they are is not read.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SI-ROLES",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/roles.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/roles.json",
                   "digest": {
-                    "sha256": "13b05b25bc7bb37546cc7a3f7e34bde0e6e69e931870c0c415ab07340fc1d2bd",
-                    "sha512": "6be46469187fd541c52e97f8aa065ce6f1687ec34cb9abd5e4a78413126dbb8a7160e57e46a9e8b4bcecc7a4d42bae2ea5857c900132258cc7cade86138f3126"
+                    "sha256": "9ebac09bd4aee06718ae4ab75d4ccd3236be835f225a5f87c681952fad2ae4fd",
+                    "sha512": "19838062b879ddd7ead192214424262fb554dbe07319d139ccbd9773529fb7e06fc74633d529ca1ffb4f91b27424718dbd5336349670aed51e480a2c6b91d57b"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/roles.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/roles.json"
+                },
+                "name": "Administrators Listed"
               },
               "tenets": [
                 {
                   "id": "01-si",
-                  "code": "outputs.admins.found ",
+                  "code": "outputs.admins.found && size(outputs.admins.admins) > 0",
                   "predicates": {
                     "types": [
                       "https://github.com/ossf/security-insights-spec"
@@ -1038,11 +1089,11 @@
                     }
                   },
                   "error": {
-                    "message": "Security Insights has no project administrators",
-                    "guidance": "List the project admins in your SI yaml under repository.administrators"
+                    "message": "The Security Insights file lists no administrators of the project.",
+                    "guidance": "List the people who administer the project in the Security Insights file, under project.administrators."
                   },
                   "assessment": {
-                    "message": "Administrators listed in Securty Insights"
+                    "message": "The Security Insights file lists the administrators of the project."
                   }
                 }
               ]
@@ -1071,21 +1122,23 @@
             {
               "id": "SNAPPY-REPO-HAS-ISSUES",
               "meta": {
-                "description": "Checks if a repository has issues enabled",
+                "description": "Checks that the **repository takes issues**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.\n\nThe policy passes when the issues feature of the repository is enabled (`has_issues`), and fails when it is off or when there is no snapshot of the repository.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SNAPPY-REPO-HAS-ISSUES",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/repo-issues.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-issues.json",
                   "digest": {
-                    "sha256": "a682cb176442ee03ce75dbb8431bc7c7f65df42c94b93515b9ddfc2b6618cbcf",
-                    "sha512": "790f86b3d00ab01f9fcbf6b2d844230b903c01a3ccf958f44e8a6345fe3c928d1ebffbd6f23ee5aff127be8a6e7f75395980876eabafa29859f53648d49b0988"
+                    "sha256": "77aa129eb79a9a1921cd7d03dcda0dadcbd0831c123f22ff2f7f28e07e2378d6",
+                    "sha512": "cfcb0e3ad04242d773de2ebb796aa9528e03ea0a62789380208d674df0bac32df3b0a70811f6036d80cc19b85103487e4ab203b67372d3aa5d23795ad84c89a8"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/repo-issues.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-issues.json"
+                },
+                "name": "Issues Enabled"
               },
               "tenets": [
                 {
+                  "id": "00",
                   "code": "size(predicates) > 0",
                   "predicates": {
                     "types": [
@@ -1093,8 +1146,12 @@
                       "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
                     ]
                   },
+                  "error": {
+                    "message": "No attested snapshot of the repository was found.",
+                    "guidance": "Take a snapshot of the repository with snappy (the github/repo spec) and publish it in an attestation."
+                  },
                   "assessment": {
-                    "message": "Found attested repository data"
+                    "message": "Found an attested snapshot of the repository."
                   }
                 },
                 {
@@ -1112,11 +1169,11 @@
                     }
                   },
                   "error": {
-                    "message": "Issues are not enabled in the repo",
-                    "guidance": "Turn on the issues setting in the repository"
+                    "message": "Issues are not enabled in the repository.",
+                    "guidance": "Turn on Issues in the settings of the repository, under Features."
                   },
                   "assessment": {
-                    "message": "Issues feature is enabled in the repository"
+                    "message": "Issues are enabled in the repository."
                   }
                 }
               ]
@@ -1154,18 +1211,19 @@
             {
               "id": "sbom-contains-contributing-md",
               "meta": {
-                "description": "Checks for a CONTRIBUTING.md file in the SBOM",
+                "description": "Checks that the project has a **contributing guide** in its repository, by looking for it among the files listed in its SBOM.\n\nA file counts when it is named `CONTRIBUTING`, alone or with a `.md`, `.rst`, `.txt` or `.adoc` extension, and is in one of the places a contributing guide is looked for:\n\n- the top of the repository\n- `docs/`\n- `.github/`\n\nUpper and lower case are not told apart. A file of that name anywhere else, such as in the code of a dependency, does not count.\n\nThe policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "sbom-contains-contributing-md",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-contributing-md.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-contributing-md.json",
                   "digest": {
-                    "sha256": "867cd97c9a0abd1679141bbc6d7627267d362f4285eb054faf7e4b1af77d13d5",
-                    "sha512": "449a022ee42c42aad13b078d96ecad0728eec13126c381913e91b5acb72b4ff89ffc3f2d97b1c6665874be3858fc329654e0b5592c96e3ba2f426bb05b5c61a0"
+                    "sha256": "2fd29e1d48d9815a771ef205e0351f262ab5bdf3d582b1f4f77c05294eccee16",
+                    "sha512": "b666681fab64dc4cb602cb54d03cff4d186366fcc754d4a9d67058d31c97fb6fb34cfddbdfb25ff5f2c3a1d98d6ae5c7fa9bb0fe2459b02634da9baccb66ed54"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-contributing-md.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-contributing-md.json"
+                },
+                "name": "Contributing Guide in SBOM"
               },
               "tenets": [
                 {
@@ -1174,20 +1232,21 @@
                   "predicates": {
                     "types": [
                       "https://spdx.dev/Document",
+                      "https://spdx.dev/Document/v3",
                       "https://cyclonedx.org/bom"
                     ]
                   },
                   "outputs": {
                     "files": {
-                      "code": "sboms[0].get_node_list().get_nodes().filter(n, n.name == \"CONTRIBUTING.md\")"
+                      "code": "sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n.name.matches('(?i)^(docs/|[.]github/)?contributing([.](md|rst|txt|adoc))?$'))"
                     }
                   },
                   "error": {
-                    "message": "Repository has no CONTRIBUTING.md file",
-                    "guidance": "Write up the project's contribution process into a CONTRIBUTING.md file and check it into the repository."
+                    "message": "Could not find a contributing guide among the files in the SBOM.",
+                    "guidance": "Write up how to contribute to the project in a CONTRIBUTING.md file at the top of the repository, in docs/ or in .github/. If the file is there, check that the SBOM lists the project's files."
                   },
                   "assessment": {
-                    "message": "Found a CONTRIBUTING.md file"
+                    "message": "Found the project's contributing guide in its SBOM."
                   }
                 }
               ]
@@ -1258,26 +1317,28 @@
             {
               "id": "sbom-licenses-are-foss",
               "meta": {
-                "description": "License of the top-level components is OSI/FSF approved",
+                "description": "Checks that **every license in the SBOM** is an open source license: those of the project and those of each of its dependencies and files.\n\nThe policy reads the licenses of all the components the SBOM lists and fails when:\n\n- one of them is not an approved license, or\n- no component in the SBOM has a license.\n\nA component with no license is passed over: the policy checks the licenses there are, not that each component has one.\n\nThe licenses approved are those the [OSI](https://opensource.org/licenses) or the [FSF](https://www.gnu.org/licenses/license-list.html) approve, by their [SPDX identifier](https://spdx.org/licenses/). A license written any other way, or an expression of several (`MIT OR Apache-2.0`), is not recognized.\n\nTo check the license of the project alone, and not those of what it depends on, use `sbom-project-licenses-are-foss`.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "sbom-licenses-are-foss",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-licenses-are-foss.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-licenses-are-foss.json",
                   "digest": {
-                    "sha256": "c8fa7dc665dc7d84f466a1dce255d95adc92894265d1ae44aea1ec6006778d0f",
-                    "sha512": "f7acd1d0b12f941aeae3908540ae788350875054ba71c0f139e5517eee73c78fc7cf67159eb9d942e4cb5fd9bd30fe53d9dac8d34158ed6b611b88a58a9fa697"
+                    "sha256": "3877026d2a590d450489e0b3646d8d8e73fb644dc7b562f9a200428dd62e7dbc",
+                    "sha512": "7008ff8f6abd46c15e8c86009a366e60c278790a7dfe1e915577e873297e317e5fd4db67e2e231bab165bb3d08964c5acb500cddb43d713f0f5f6200d05e9da7"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-licenses-are-foss.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-licenses-are-foss.json"
+                },
+                "name": "Open Source Licenses"
               },
               "tenets": [
                 {
                   "id": "01-sbom",
-                  "code": "outputs.licenses.all(license, license in outputs.license_list) && size(outputs.licenses) > 0",
+                  "code": "size(outputs.licenses) > 0 && outputs.licenses.all(license, license in outputs.license_list)",
                   "predicates": {
                     "types": [
                       "https://spdx.dev/Document",
+                      "https://spdx.dev/Document/v3",
                       "https://cyclonedx.org/bom"
                     ]
                   },
@@ -1286,18 +1347,15 @@
                       "code": "['0BSD', 'AAL', 'AFL-1.1', 'AFL-1.2', 'AFL-2.0', 'AFL-2.1', 'AFL-3.0', 'AGPL-3.0', 'AGPL-3.0-only', 'AGPL-3.0-or-later', 'Apache-1.1', 'Apache-2.0', 'APL-1.0', 'APSL-1.0', 'APSL-1.1', 'APSL-1.2', 'APSL-2.0', 'Artistic-1.0', 'Artistic-1.0-cl8', 'Artistic-1.0-Perl', 'Artistic-2.0', 'BlueOak-1.0.0', 'BSD-1-Clause', 'BSD-2-Clause', 'BSD-2-Clause-Patent', 'BSD-3-Clause', 'BSD-3-Clause-LBNL', 'BSL-1.0', 'CAL-1.0', 'CAL-1.0-Combined-Work-Exception', 'CATOSL-1.1', 'CDDL-1.0', 'CECILL-2.1', 'CERN-OHL-P-2.0', 'CERN-OHL-S-2.0', 'CERN-OHL-W-2.0', 'CNRI-Python', 'CPAL-1.0', 'CPL-1.0', 'CUA-OPL-1.0', 'ECL-1.0', 'ECL-2.0', 'EFL-1.0', 'EFL-2.0', 'Entessa', 'EPL-1.0', 'EPL-2.0', 'EUDatagrid', 'EUPL-1.1', 'EUPL-1.2', 'Fair', 'Frameworx-1.0', 'GPL-2.0', 'GPL-2.0+', 'GPL-2.0-only', 'GPL-2.0-or-later', 'GPL-3.0', 'GPL-3.0+', 'GPL-3.0-only', 'GPL-3.0-or-later', 'GPL-3.0-with-GCC-exception', 'HPND', 'ICU', 'Intel', 'IPA', 'IPL-1.0', 'ISC', 'Jam', 'LGPL-2.0', 'LGPL-2.0+', 'LGPL-2.0-only', 'LGPL-2.0-or-later', 'LGPL-2.1', 'LGPL-2.1+', 'LGPL-2.1-only', 'LGPL-2.1-or-later', 'LGPL-3.0', 'LGPL-3.0+', 'LGPL-3.0-only', 'LGPL-3.0-or-later', 'LiLiQ-P-1.1', 'LiLiQ-R-1.1', 'LiLiQ-Rplus-1.1', 'LPL-1.0', 'LPL-1.02', 'LPPL-1.3c', 'MirOS', 'MIT', 'MIT-0', 'MIT-Modern-Variant', 'Motosoto', 'MPL-1.0', 'MPL-1.1', 'MPL-2.0', 'MPL-2.0-no-copyleft-exception', 'MS-PL', 'MS-RL', 'MulanPSL-2.0', 'Multics', 'NASA-1.3', 'Naumen', 'NCSA', 'NGPL', 'Nokia', 'NPOSL-3.0', 'NTP', 'OCLC-2.0', 'OFL-1.1', 'OFL-1.1-no-RFN', 'OFL-1.1-RFN', 'OGTSL', 'OLDAP-2.8', 'OLFL-1.3', 'OSET-PL-2.1', 'OSL-1.0', 'OSL-2.0', 'OSL-2.1', 'OSL-3.0', 'PHP-3.0', 'PHP-3.01', 'PostgreSQL', 'Python-2.0', 'QPL-1.0', 'RPL-1.1', 'RPL-1.5', 'RPSL-1.0', 'RSCPL', 'SimPL-2.0', 'SISSL', 'Sleepycat', 'SPL-1.0', 'UCL-1.0', 'Unicode-3.0', 'Unicode-DFS-2016', 'Unlicense', 'UPL-1.0', 'VSL-1.0', 'W3C', 'W3C-20150513', 'Watcom-1.0', 'wxWindows', 'Xnet', 'Zlib', 'ZPL-2.0', 'ZPL-2.1'] "
                     },
                     "licenses": {
-                      "code": "sboms[0].get_node_list().get_nodes().filter(n, size(n.licenses) > 0).map(n, n.licenses[0])"
-                    },
-                    "licenses_test": {
-                      "code": "['AFL-2.1', 'Apache-2.0']"
+                      "code": "sboms[0].get_node_list().get_nodes().map(n, n.licenses).flatten()"
                     }
                   },
                   "error": {
-                    "message": "No licenses found in SBOM or licenses are not OSI approved",
-                    "guidance": "Ensure your SBOM has license info and that the licenses are OSI approved"
+                    "message": "The SBOM has no licenses, or has licenses that are not approved open source licenses.",
+                    "guidance": "Generate the SBOM with a tool that records the license of each component. If a dependency has a license that the OSI or the FSF do not approve, replace it."
                   },
                   "assessment": {
-                    "message": "Found a license file in the project's SBOM."
+                    "message": "Every license in the SBOM is an approved open source license."
                   }
                 }
               ]
@@ -1326,18 +1384,19 @@
             {
               "id": "sbom-contains-license-file",
               "meta": {
-                "description": "Locate a license file in the project files",
+                "description": "Checks that the project has its **license** in its repository, by looking for it among the files listed in its SBOM.\n\nA file counts when it is at the top of the repository and is named:\n\n- `LICENSE` or `LICENCE`\n- `COPYING`\n- `UNLICENSE`\n\nalone or followed by a dot or a dash and anything else, as in `LICENSE.md`, `LICENSE-MIT` or `COPYING.LESSER`. Any file in a `LICENSE/` or `LICENSES/` directory at the top of the repository counts too. Upper and lower case are not told apart.\n\nA license file in another directory does not count: it is most often that of a dependency kept with the code.\n\nThe policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files. It does not read the file: which license it is, is not checked.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "sbom-contains-license-file",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-license-file.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-license-file.json",
                   "digest": {
-                    "sha256": "12aa24dd3dc64376e2231fe0e959b4de27bbbad64bdefa84e600f15693c97ed7",
-                    "sha512": "c9eedc7763fc72f7810bd2cec70d606e71d52560507a29ca4ccf70e3741703f8f1b7aa9c4ff56e1fa9ff4e4910da0234b3ba3e9bc3cecdf7ec8de9b17cdb36e0"
+                    "sha256": "e708943a85bbd867e6e38ab0068843fe1c296fe524378368a4848410854149ad",
+                    "sha512": "1a379ed876a7cdeabd084350044213759153b537b68ca75af1693cf3c77f3a11535d5df69e09c977bf2d2ee58f6ec7ed0ac85c5e6ad25d7994b0091cdc64ba9a"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-license-file.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-license-file.json"
+                },
+                "name": "License File in SBOM"
               },
               "tenets": [
                 {
@@ -1346,17 +1405,18 @@
                   "predicates": {
                     "types": [
                       "https://spdx.dev/Document",
+                      "https://spdx.dev/Document/v3",
                       "https://cyclonedx.org/bom"
                     ]
                   },
                   "outputs": {
                     "files": {
-                      "code": "sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'LICENSE' || n.name == 'LICENSE.txt' ))"
+                      "code": "sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n.name.matches('(?i)^((licen[sc]e|copying|unlicense)([.-][^/]*)?|licen[sc]es?/.+)$'))"
                     }
                   },
                   "error": {
-                    "message": "Could not detect a license file in the SBOM.",
-                    "guidance": "Add a file named LICENSE to your project's codebase."
+                    "message": "Could not find a license file among the files in the SBOM.",
+                    "guidance": "Add the text of the project's license in a file named LICENSE at the top of the repository. If the file is there, check that the SBOM lists the project's files."
                   },
                   "assessment": {
                     "message": "Found a license file in the project's SBOM."
@@ -1388,18 +1448,19 @@
             {
               "id": "SNAPPY-REPO-PUBLIC-GIT",
               "meta": {
-                "description": "The repository is public and uses git as VCS.",
+                "description": "Checks that the **code of the project is in a public git repository**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.\n\nThe policy passes when:\n\n- the visibility of the repository is `public`, and\n- the repository has a git URL to read it from.\n\nIt fails when the repository is private or internal.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SNAPPY-REPO-PUBLIC-GIT",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/repo-public-git.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-public-git.json",
                   "digest": {
-                    "sha256": "23fcb7ceedde1175c8ad350211c79deb4b5d0c3b5760d478b461f46f57d87bb0",
-                    "sha512": "a87c510c96e5686e651084695ad9bae4000b97b6f2bba42275bb52d5ad6217c3b2a0ddebef67a9604612c5ba4bbadd52f43d6ef549ce83eaffb379726b2f1867"
+                    "sha256": "695b3f32a545c7e69b45fb4f097a6479d2d2b522ca8a04ebd5544e05cb23b67b",
+                    "sha512": "2282d5ccfca3c6cef032583ff60b64ffd19a9502782b4cb41714d3fef4f6bbfa6169998fb70d6eb9c5f77f021adc83e0ac6fd1604d760caf99fc46785b0b9313"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/repo-public-git.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-public-git.json"
+                },
+                "name": "Public Git Repository"
               },
               "tenets": [
                 {
@@ -1417,11 +1478,11 @@
                     }
                   },
                   "error": {
-                    "message": "Repository is private",
-                    "guidance": "Enable public visibility in the repository settings"
+                    "message": "The repository is not public.",
+                    "guidance": "Change the visibility of the repository to public in its settings."
                   },
                   "assessment": {
-                    "message": "Code repository is public"
+                    "message": "The repository is public."
                   }
                 },
                 {
@@ -1439,11 +1500,11 @@
                     }
                   },
                   "error": {
-                    "message": "No git repository found",
-                    "guidance": "Ensure the project's code is available in git or other VCS"
+                    "message": "The snapshot of the repository has no git URL.",
+                    "guidance": "Keep the code of the project in a git repository. If it is, take the snapshot again with a snappy spec that keeps git_url."
                   },
                   "assessment": {
-                    "message": "Code stored in git repository"
+                    "message": "The code is in a git repository."
                   }
                 }
               ]
@@ -1481,36 +1542,40 @@
             {
               "id": "sbom-exists",
               "meta": {
-                "description": "SBOM data found",
+                "description": "Checks that **an SBOM of the artifact is available**: an attestation with a software bill of materials whose subject is the artifact.\n\nThe SBOM can be in either format:\n\n- [SPDX](https://spdx.dev), versions 2 and 3\n- [CycloneDX](https://cyclonedx.org)\n\nOne is enough. The policy only looks for the attestation: what the SBOM lists is not read. The policies `sbom-has-versions`, `sbom-licenses-are-foss` and the `sbom-contains-*` ones build on it.",
                 "assertMode": "OR",
                 "enforce": "ON",
                 "origin": {
                   "name": "sbom-exists",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-exists.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-exists.json",
                   "digest": {
-                    "sha256": "410e9390f24dabe1d74fb5330a55031dd07302ba01271a141d4cc5d94a143dad",
-                    "sha512": "2189f01e0b452495c21e8397cf7b38c7c63ac287e40cda912cff404d0337bb8ede3c0beb1b170c6e51da0a31ebdbc9af7bdd7339ce0e352a22ff91eaffd25b2d"
+                    "sha256": "b4db9e2cd4151c464d661aaf2fb5867f73979ef75792fadb74153d74cd434cf1",
+                    "sha512": "945c58faa45c4dcdcd46c70661b38500d07ae58998c39d9232a52ddb5c214b3aa6a856826d13cdab9bea5830df9a77b703a0ab8836eeafc08195611638513516"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-exists.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-exists.json"
+                },
+                "name": "SBOM Available"
               },
               "tenets": [
                 {
+                  "id": "01-spdx",
                   "code": "size(predicates) > 0",
                   "predicates": {
                     "types": [
-                      "https://spdx.dev/Document"
+                      "https://spdx.dev/Document",
+                      "https://spdx.dev/Document/v3"
                     ]
                   },
                   "error": {
-                    "message": "No SPDX SBOM found",
-                    "guidance": "Generate an SPDX SBOM from your code"
+                    "message": "No attested SPDX SBOM of the artifact was found.",
+                    "guidance": "Generate an SBOM of the artifact, in SPDX or CycloneDX, and publish it in an attestation whose subject is the artifact."
                   },
                   "assessment": {
-                    "message": "Found attested SBOM (SPDX)"
+                    "message": "Found an attested SPDX SBOM of the artifact."
                   }
                 },
                 {
+                  "id": "02-cyclonedx",
                   "code": "size(predicates) > 0",
                   "predicates": {
                     "types": [
@@ -1518,11 +1583,11 @@
                     ]
                   },
                   "error": {
-                    "message": "No CycloneDX SBOM found",
-                    "guidance": "Generate a CycloneDX SBOM from your code"
+                    "message": "No attested CycloneDX SBOM of the artifact was found.",
+                    "guidance": "Generate an SBOM of the artifact, in SPDX or CycloneDX, and publish it in an attestation whose subject is the artifact."
                   },
                   "assessment": {
-                    "message": "Found attested SBOM (CycloneDX)"
+                    "message": "Found an attested CycloneDX SBOM of the artifact."
                   }
                 }
               ]
@@ -1551,18 +1616,19 @@
             {
               "id": "SNAPPY-BRANCH-STATUS-CHECKS",
               "meta": {
-                "description": "Checks for a branch rule requiring PR status checks to pass",
+                "description": "Checks that **changes to the branch have to pass status checks before they merge**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.\n\nThe policy passes when the branch has the **Require status checks to pass** rule (`required_status_checks`). Which checks the rule requires is not read.\n\nOnly **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SNAPPY-BRANCH-STATUS-CHECKS",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/branch-status-checks.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-status-checks.json",
                   "digest": {
-                    "sha256": "10d7d82fd5cece57cc9d5e3c002125cf5b52f47388f646689e60bd6cefa1ac01",
-                    "sha512": "9aebca98ac2d8c9a27427d96846352c2eb939ca94f89d2ddb7b21f3f8bdf8cd971ee0338d3da74f6476b089277d680f8cc6beb3427f43182abab83f9081b242c"
+                    "sha256": "d13f399424870b9dec136da8c65c551f2ab8f5741b3ef587d2f3cf206e4960cf",
+                    "sha512": "9d7289781d86537fad4e7558315c13014aa3a31922f55b29343ba3234de821c9269e98ee12e8b3b1642228d6da5f5e60f391605654398299e9d853c7d3d3466a"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#snappy/branch-status-checks.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-status-checks.json"
+                },
+                "name": "Status Checks Required"
               },
               "tenets": [
                 {
@@ -1575,11 +1641,11 @@
                     ]
                   },
                   "error": {
-                    "message": "Add a branch rule to ensure status checks must pass",
-                    "guidance": "Enable \"Require status checks to pass\" in the repository branch rulesets"
+                    "message": "The branch does not require status checks to pass.",
+                    "guidance": "Create a ruleset that targets the branch, enable \"Require status checks to pass\" in it and add the checks a change has to pass. The older branch protection rules are not read."
                   },
                   "assessment": {
-                    "message": "Status checks enforced"
+                    "message": "Changes to the branch have to pass status checks."
                   }
                 }
               ]
@@ -1617,18 +1683,19 @@
             {
               "id": "SI-HAS-SUBPROJECTS",
               "meta": {
-                "description": "project has subprojects defined in Security Insights",
+                "description": "Checks that the project **lists its repositories**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file has the list of the repositories of the project, in `project.repositories`. The list itself is not read: one with no entries passes.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SI-HAS-SUBPROJECTS",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/has-subprojects.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/has-subprojects.json",
                   "digest": {
-                    "sha256": "2be00d7c9110b5bbee5fe908c695db348534997beb1e248b6156304780abcbdc",
-                    "sha512": "507acd5d733c5f5ae7c35e447e53f9c1ee89ba62b996cdf04f555b463e97aa70e3db8827d7213ba3103a98c30c7914ddf348fc78d82c890968e4200135b7c066"
+                    "sha256": "14f6d7eb8e5d219e6fb532eaf557bbb0102ac8041fea4fe3bb6de004f532d302",
+                    "sha512": "5597db2218de464e36a44865386e7177e901e7afa65ecbb1982ece6e1cee8b9cf88fbafe9e9fcc28f84a26abc2a748dbb6f751f100371ecd7099a90c66982bef"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/has-subprojects.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/has-subprojects.json"
+                },
+                "name": "Subprojects Declared"
               },
               "tenets": [
                 {
@@ -1645,11 +1712,11 @@
                     }
                   },
                   "error": {
-                    "message": "Could not find subprojects in security insights.",
-                    "guidance": "Add a subprojects list (empty will do) to SI YAML under project.repositories"
+                    "message": "The Security Insights file does not list the repositories of the project.",
+                    "guidance": "List the repositories of the project, this one and its subprojects, in the Security Insights file under project.repositories."
                   },
                   "assessment": {
-                    "message": "Found a changelog entry in the project's security insights file."
+                    "message": "The Security Insights file lists the repositories of the project."
                   }
                 }
               ]
@@ -1678,23 +1745,31 @@
             {
               "id": "SCORECARD-BINARY-ARTIFACTS",
               "meta": {
-                "description": "Checks for binary artifacts in the repository",
+                "description": "Checks that the repository has **no generated executables checked in**, by reading the `Binary-Artifacts` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard starts the check at 10 and takes a point off for each binary it finds, so 10 means it found none. The policy passes when the score of the check is at least the minimum.\n\nThe minimum is a context value, `minBinaryArtifactsScore`, **10** by default. Lower it to let a project keep some binaries: 8 allows two.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SCORECARD-BINARY-ARTIFACTS",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#scorecard/binary-artifacts.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/binary-artifacts.json",
                   "digest": {
-                    "sha256": "86b6298821197fbe4404ff1c675820cd78a927c01722455214d2c866571d4f55",
-                    "sha512": "f2a6b4b55e7e4f4d3e56f195cf30579d643d991db4e9d02245c5758a15963224e3c1aabc1026964880ea15a45db16ecc754218f07338acdfbbe539527d256c75"
+                    "sha256": "33c68196360e57a200468a26a1b0e33923ca62b3d3dd3453d483af36bbf604ec",
+                    "sha512": "3e04f1b82d8340fae5ce8bb32222a1de0d8a605dc2e7dc10fa1513490ab9a9a267fba4681e29423dae7c4f9b637af5223ba45409805495a6cdb711a5ca1022f5"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#scorecard/binary-artifacts.json"
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/binary-artifacts.json"
+                },
+                "name": "No Binary Artifacts"
+              },
+              "context": {
+                "minBinaryArtifactsScore": {
+                  "type": "int",
+                  "default": 10,
+                  "description": "The lowest score of Scorecard's Binary-Artifacts check that passes, from 0 to 10. Scorecard takes a point off 10 for each binary in the repository."
                 }
               },
               "tenets": [
                 {
                   "id": "01-scorecard",
-                  "code": "outputs.bin_artifacts_checks.all(c, c.score == 10)",
+                  "code": "size(outputs.bin_artifacts_checks) > 0 && outputs.bin_artifacts_checks.all(c, c.score >= int(context.minBinaryArtifactsScore))",
                   "predicates": {
                     "types": [
                       "https://scorecard.dev/result/v0.1"
@@ -1706,11 +1781,11 @@
                     }
                   },
                   "error": {
-                    "message": "Scorecard detected binaries in the repository",
-                    "guidance": "Check your codebase and remove any checked-in executables"
+                    "message": "The Scorecard Binary-Artifacts check scores below the minimum, or the results do not have it.",
+                    "guidance": "Remove the executables checked into the repository and build them from source, then attest the Scorecard results again. The check's details in the Scorecard results list the files."
                   },
                   "assessment": {
-                    "message": "Scorecard did not detect any binaries in the repo"
+                    "message": "The Scorecard Binary-Artifacts check scores at least the minimum."
                   }
                 }
               ]
@@ -1739,18 +1814,19 @@
             {
               "id": "test-results-pass",
               "meta": {
-                "description": "Verify that test results recored in an attestation pass",
+                "description": "Checks that **the tests of the artifact were run and passed**, by reading an attested test run in the in-toto [test result](https://github.com/in-toto/attestation/blob/main/spec/predicates/test-result.md) format.\n\nThe policy passes when there is a test result of the artifact and:\n\n- its overall `result` is `PASSED`, and\n- it lists no failed tests (`failedTests`).\n\nA run that ended with warnings (`WARNED`) or failures (`FAILED`) fails the policy. The `result` is read in any case, and `pass` is taken as `PASSED`: some tools write it that way.\n\nWhich tests ran is not read: a run with a single test passes as one with a thousand does. When there are several test results of the artifact, the first is read.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "test-results-pass",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#test-results/tests-pass.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#test-results/tests-pass.json",
                   "digest": {
-                    "sha256": "cca9333f7705579e43f902673f21d7d00ad8006001ae7886964d5b1741d681ac",
-                    "sha512": "4a339fdfa7a6adcb6752a1802de9ac24c536180d93691fa81089762315a6f75247898aa00b3a5d427634a7d3476d997fcd279daf37a306c523c14619853ca201"
+                    "sha256": "17862e48460f31198d054abb302f04f7aaa1947816a8f9e7f729fde10f4685e2",
+                    "sha512": "024898ecb1daa265b9151f0d0ca8c83aa293e85ba5f47963776b843bb79d77e1ca008281494ea98da1d8d1da83875be8bc92fadea6147cee99e7887c157f5971"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#test-results/tests-pass.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#test-results/tests-pass.json"
+                },
+                "name": "Tests Pass"
               },
               "tenets": [
                 {
@@ -1762,32 +1838,35 @@
                     ]
                   },
                   "error": {
-                    "message": "No attested test runs found",
-                    "guidance": "Generate a test-run attestation to capture the results of your unit tests"
+                    "message": "No attested test run of the artifact was found.",
+                    "guidance": "Run the tests of the project in CI and publish their result in an in-toto test result attestation, with a tool such as beaker."
                   },
                   "assessment": {
-                    "message": "Attested test run found"
+                    "message": "Found an attested test run of the artifact."
                   }
                 },
                 {
                   "id": "01b",
-                  "code": "outputs.result == 'pass' ",
+                  "code": "outputs.result in ['passed', 'pass'] && outputs.failed == 0",
                   "predicates": {
                     "types": [
                       "https://in-toto.io/attestation/test-result/v0.1"
                     ]
                   },
                   "outputs": {
+                    "failed": {
+                      "code": "has(predicates[0].data.failedTests) ? size(predicates[0].data.failedTests) : 0"
+                    },
                     "result": {
-                      "code": "has(predicates[0].data.result) ? predicates[0].data.result : '' "
+                      "code": "has(predicates[0].data.result) ? predicates[0].data.result.lowerAscii() : '' "
                     }
                   },
                   "error": {
-                    "message": "Some of the attested test runs failed",
-                    "guidance": "Check the output of your unit tests, ensure they are passing"
+                    "message": "The attested test run did not pass, or it lists failed tests.",
+                    "guidance": "Fix the tests that fail and run them again. The failedTests field of the attestation names them."
                   },
                   "assessment": {
-                    "message": "All attested tests are passing"
+                    "message": "The attested test run passed, with no failed tests."
                   }
                 }
               ]
@@ -1816,23 +1895,31 @@
             {
               "id": "SCORECARD-CODE-REVIEW",
               "meta": {
-                "description": "VCS MUST require at least one non-author approval of changes to the primary branch.",
+                "description": "Checks that **changes to the project are reviewed by someone else before they merge**, by reading the `Code-Review` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard looks at the last 30 or so changes and scores the check in steps:\n\n| Score | The recent changes |\n|---|---|\n| 10 | all reviewed |\n| 7 | changes by bots merged without review |\n| 3 | one change by a person merged without review |\n| 0 | several changes by people merged without review |\n\nThe policy passes when the score of the check is at least the minimum. It reads what was done, not what the repository requires: a rule that asks for reviews does not pass a project whose recent changes skipped it.\n\nThe minimum is a context value, `minCodeReviewScore`, **7** by default. That is every change by a person reviewed. Set it to 10 to ask the same of the changes by bots.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SCORECARD-CODE-REVIEW",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#scorecard/code-review.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/code-review.json",
                   "digest": {
-                    "sha256": "70f0cf629493b25cc847a3fdc7e1055160be08a67fce327d99fca27b992e053b",
-                    "sha512": "2799a7bc363d89ed1edd0434dc4c82c3a4b47c9c49d30514316a5189761459e8e3fba2130d59698093f7255f533978410d21a42b9ba995305f7f64d09a7403e5"
+                    "sha256": "f1bd70cbaefbdd0602661f027d755150b0c52b0afcdc1caa770e2ab33a5794f7",
+                    "sha512": "bbf02e523c6ffb4b368f5855fdbc109bf6e25642a1a4497c5fff3b2a12d631b7b76a9b86aad890cefcf48af18d39bdec5e649f15556d03c0a7338faa7f81b403"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#scorecard/code-review.json"
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/code-review.json"
+                },
+                "name": "Code Review Required"
+              },
+              "context": {
+                "minCodeReviewScore": {
+                  "type": "int",
+                  "default": 7,
+                  "description": "The lowest score of Scorecard's Code-Review check that passes, from 0 to 10. 10 is every recent change reviewed, 7 is unreviewed changes by bots only, 3 and 0 are unreviewed changes by people."
                 }
               },
               "tenets": [
                 {
                   "id": "01-scorecard",
-                  "code": "outputs.codereview.all(c, c.score == 10)",
+                  "code": "size(outputs.codereview) > 0 && outputs.codereview.all(c, c.score >= int(context.minCodeReviewScore))",
                   "predicates": {
                     "types": [
                       "https://scorecard.dev/result/v0.1"
@@ -1844,11 +1931,11 @@
                     }
                   },
                   "error": {
-                    "message": "Scorecard detected code review is not enabled in the repository",
-                    "guidance": "Ensure your repo requires a review from another party for every pull request"
+                    "message": "The Scorecard Code-Review check scores below the minimum, or the results do not have it.",
+                    "guidance": "Have every pull request approved by someone other than its author before it merges, and require it with a branch rule. The score looks at the last 30 or so changes, so it recovers as reviewed changes merge. Then attest the Scorecard results again."
                   },
                   "assessment": {
-                    "message": "Scorecard reports code review is required for changes"
+                    "message": "The Scorecard Code-Review check scores at least the minimum."
                   }
                 }
               ]
@@ -1961,18 +2048,19 @@
             {
               "id": "SI-ASSESSMENTS",
               "meta": {
-                "description": "Checks for assessments URL set in security insights",
+                "description": "Checks that the project **lists its security assessments**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file has security assessments under `repository.security.assessments`: the project's own (`self`) or those of third parties (`third-party`). What the assessments say, and how old they are, is not read.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SI-ASSESSMENTS",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/assessments.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/assessments.json",
                   "digest": {
-                    "sha256": "1df8a2358e8a5e03177c7f42fe832e3a04a0f0b4fa73cefd6128799fb47d49a1",
-                    "sha512": "fc29be4fb4c918b620a75487ea8adfb3ce91595a3e1962b06130cda3d0c183c034a041e26e015377a0a2670b13cdd8db866271545f24a17e4945c81627ad0f3c"
+                    "sha256": "1192491bc81361707f92f326e6c02a836fa1a0a76efb28a70f83f1beac32bb87",
+                    "sha512": "d94b431f2a5f96d56997fe313b86f00fdf63482c07b9148234d827b226215ec7e8cea1195b34a4885abe1e7c1e4d84b514a23624b3339be8532f225b91f79caf"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/assessments.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/assessments.json"
+                },
+                "name": "Security Assessments Listed"
               },
               "tenets": [
                 {
@@ -1989,11 +2077,11 @@
                     }
                   },
                   "error": {
-                    "message": "No assessments found in security insights",
-                    "guidance": "Perform a security assessment on your project and record it in SECURITY_INSIGHTS.yml"
+                    "message": "The Security Insights file lists no security assessment.",
+                    "guidance": "Assess the security of the project and record the assessment in the Security Insights file, under repository.security.assessments."
                   },
                   "assessment": {
-                    "message": "Found at least one security assessment listed in security insights."
+                    "message": "The Security Insights file lists a security assessment."
                   }
                 }
               ]
@@ -2022,18 +2110,19 @@
             {
               "id": "sbom-contains-security-md",
               "meta": {
-                "description": "Checks an SBOM's files for a SECURITY.md file",
+                "description": "Checks that the project has a **security policy** in its repository, by looking for it among the files listed in its SBOM.\n\nA file counts when it is named `SECURITY`, alone or with a `.md`, `.rst`, `.txt` or `.adoc` extension, and is in one of the places a security policy is looked for:\n\n- the top of the repository\n- `docs/`\n- `.github/`\n\nUpper and lower case are not told apart. A file of that name anywhere else, such as in the code of a dependency, does not count.\n\nThe policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "sbom-contains-security-md",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-security-md.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-security-md.json",
                   "digest": {
-                    "sha256": "6cd2cc69489e37917ef91a8a3285bf9c9fa78a9c4f15457ec937521537083204",
-                    "sha512": "1734c904b5bcc7ccbcfb62f75a8929ab426f2701c26899147e19fb3ed263f39190738f35bbc1b47320e107b3a97107d04ae72f46ea943dfb0919152888afd9a3"
+                    "sha256": "5287e2efcc9a1da89a6bcd6dd0a0f301bc23367e71b4f2f4b27f4b56c0e8aad2",
+                    "sha512": "2643d232c7adfa36a6148a005aa0c163dae8398907c4698d037b34bd998476580c798dc967eff96c9816eea2a3a6d8df21b11eeed814735d1e37cb7f2c24488e"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#sbom/sbom-contains-security-md.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-security-md.json"
+                },
+                "name": "Security Policy in SBOM"
               },
               "tenets": [
                 {
@@ -2042,20 +2131,21 @@
                   "predicates": {
                     "types": [
                       "https://spdx.dev/Document",
+                      "https://spdx.dev/Document/v3",
                       "https://cyclonedx.org/bom"
                     ]
                   },
                   "outputs": {
                     "files": {
-                      "code": "sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'SECURITY.md' ))"
+                      "code": "sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n.name.matches('(?i)^(docs/|[.]github/)?security([.](md|rst|txt|adoc))?$'))"
                     }
                   },
                   "error": {
-                    "message": "Could not detect a SECURITY.md file in the SBOM.",
-                    "guidance": "Add a file named SECURITY.md to your project's vulnerability disclosure policy"
+                    "message": "Could not find a security policy among the files in the SBOM.",
+                    "guidance": "Write how to report a vulnerability to the project in a SECURITY.md file at the top of the repository, in docs/ or in .github/. If the file is there, check that the SBOM lists the project's files."
                   },
                   "assessment": {
-                    "message": "Found a SECURITY.md file in the project's SBOM."
+                    "message": "Found the project's security policy in its SBOM."
                   }
                 }
               ]
@@ -2084,18 +2174,19 @@
             {
               "id": "SI-VULN-REP-CONTACT",
               "meta": {
-                "description": "Ensures there is a contact for vulnerability reporting in SI",
+                "description": "Checks that the project **names who to report a vulnerability to**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file has a contact for vulnerability reports, in `project.vulnerability-reporting.contact`. Whether the project accepts reports is checked by `SI-VULN-REPORTING`.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SI-VULN-REP-CONTACT",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/vulnerability-reporting-contact.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/vulnerability-reporting-contact.json",
                   "digest": {
-                    "sha256": "4fe2e497f56ca443394160b306c2519558e96ef07c930ac35072c40d3a923f57",
-                    "sha512": "31b1d40412c4dceee80cf52545288026e1d7758c26231eba9181872c5927f5a3d2aaf9f7f156f6820149adcd2e818dcaefece2081cbb8631fc6e9ac3cf062f43"
+                    "sha256": "333bc0bf603b0f56626fb87ac4749cd8069f8be17cccc8f7ccf9ade32ba548c1",
+                    "sha512": "cdb6b326da458dccc733b22295efe5c03b2ee5de2769c2053d89295f7169b16322ea033c54d77ce7e7acd2f24a204e64083ecef043594cfdc979959b1cce9a9a"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#security-insights/vulnerability-reporting-contact.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/vulnerability-reporting-contact.json"
+                },
+                "name": "Vulnerability Reporting Contact"
               },
               "tenets": [
                 {
@@ -2112,11 +2203,11 @@
                     }
                   },
                   "error": {
-                    "message": "No vulnerability reporting contact found in SI",
-                    "guidance": "Add a vulnerability reporting contact under the project data in the SI yaml file"
+                    "message": "The Security Insights file has no contact for vulnerability reports.",
+                    "guidance": "Name who receives vulnerability reports in the Security Insights file, under project.vulnerability-reporting.contact."
                   },
                   "assessment": {
-                    "message": "Found vulnerability reporting contact in Security Insights"
+                    "message": "The Security Insights file has a contact for vulnerability reports."
                   }
                 }
               ]
@@ -2146,44 +2237,59 @@
             {
               "id": "OPENVEX-VULNS-ARE-VEXED",
               "meta": {
-                "description": "The project MUST publicly publish data about discovered vulnerabilities",
+                "description": "Checks that the project **publishes the vulnerabilities found in the artifact and accounts in VEX for those that do not affect it**, by reading its attested [OSV](https://ossf.github.io/osv-schema/) vulnerability report with the project's VEX data applied to it.\n\nThe policy passes when there is a vulnerability report of the artifact and:\n\n- the report has no findings, or\n- every finding in it is taken out by a VEX statement.\n\nIt fails when there is no report, and when the report has a finding that no VEX statement accounts for.\n\n**How VEX is applied.** A finding is left out of the report when an [OpenVEX](https://openvex.dev) statement attested about the artifact says it does not affect it:\n\n- its `status` is `not_affected`,\n- its **product** is the artifact the policy verifies, named by its digest or its identifier, and\n- the vulnerable package is a **subcomponent** of that product, named by its package URL.\n\nA vulnerability is found in a component *of* the scanned artifact, so a statement that names the package as the product says nothing of the artifact and is not applied. Statements with another status (`affected`, `fixed`, `under_investigation`) do not take a finding out. When several statements speak of the same finding, the latest one counts.\n\nOnly the findings in Go modules can be matched to a package URL today: those of other ecosystems stay in the report whatever the VEX data says.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "OPENVEX-VULNS-ARE-VEXED",
-                  "uri": "git+https://github.com/policylabs/policies@f013fe5c22d051c17329d7b41ecb5c3df2e59b92#openvex/project-is-vexing.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openvex/project-is-vexing.json",
                   "digest": {
-                    "sha256": "de38d63a3c2833f9ac3ffb4980fb1db5e7ad897b2b9ed54d39c7b6b044d0630e",
-                    "sha512": "2fb4b2ff6a7d75e94eb6764aaeccaa2d90c6c2c2f9b8795e0e447be1f4e9d70a45224aca637baaa4e9a0a79bca855e2925b6983ba79a594b12afd20415a736fe"
+                    "sha256": "dde1d3c7a682763364b6dea18606b9c7f036d789fb0bab977bbf2de0515eaf9f",
+                    "sha512": "2b79c1bad11abcc18c7e30710cd05254db25cbe57389d6ff462841f685e494123a57123a90692081fdbfc766482df76842e7aa3a2ce457f676f6d321881fe452"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@f013fe5c22d051c17329d7b41ecb5c3df2e59b92#openvex/project-is-vexing.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openvex/project-is-vexing.json"
+                },
+                "name": "Vulnerabilities Published and Vexed"
               },
+              "transformers": [
+                {
+                  "id": "internal:vex"
+                }
+              ],
               "tenets": [
                 {
                   "id": "01",
-                  "code": "size(predicates) > 0",
+                  "code": "outputs.reports > 0",
                   "predicates": {
                     "types": [
+                      "https://ossf.github.io/osv-schema/results@v1.6.7",
                       "https://ossf.github.io/osv-schema/results@v1",
-                      "https://ossf.github.io/osv-schema/results@v1.6.7"
+                      "https://ossf.github.io/osv-schema/results",
+                      "https://openvex.dev/ns/v0.2.0",
+                      "https://openvex.dev/ns"
                     ]
                   },
+                  "outputs": {
+                    "reports": {
+                      "code": "size(predicates.filter(p, p.predicate_type.contains('osv-schema')))"
+                    }
+                  },
                   "error": {
-                    "message": "A vulnerability report was found",
-                    "guidance": "The artifact was published with an attested OSV results"
+                    "message": "No attested vulnerability report of the artifact was found.",
+                    "guidance": "Scan the artifact for vulnerabilities with a tool that writes OSV results, such as osv-scanner, and publish the results in an attestation."
                   },
                   "assessment": {
-                    "message": "Vulnerability report published"
+                    "message": "Found an attested vulnerability report of the artifact."
                   }
                 },
                 {
                   "id": "02",
-                  "code": "outputs.reports > 0 && (size(outputs.vulnerabilities) == 0 || outputs.vexes > 0)",
+                  "code": "outputs.reports > 0 && size(outputs.vulnerabilities) == 0",
                   "predicates": {
                     "types": [
-                      "https://ossf.github.io/osv-schema/results@v1",
                       "https://ossf.github.io/osv-schema/results@v1.6.7",
+                      "https://ossf.github.io/osv-schema/results@v1",
+                      "https://ossf.github.io/osv-schema/results",
                       "https://openvex.dev/ns/v0.2.0",
                       "https://openvex.dev/ns"
                     ]
@@ -2192,19 +2298,16 @@
                     "reports": {
                       "code": "size(predicates.filter(p, p.predicate_type.contains('osv-schema')))"
                     },
-                    "vexes": {
-                      "code": "size(predicates.filter(p, p.predicate_type.contains('openvex')))"
-                    },
                     "vulnerabilities": {
-                      "code": "predicates.filter(p, p.predicate_type.contains('osv-schema')).map(p, p.data.results.map(r, has(r.packages), r.packages.map(p, p.vulnerabilities.map(v, v.id)).flatten()).flatten()).flatten()"
+                      "code": "predicates.filter(p, p.predicate_type.contains('osv-schema')).map(p, has(p.data.results) ? p.data.results.map(r, has(r.packages), r.packages.map(k, k.vulnerabilities.map(v, v.id)).flatten()).flatten() : []).flatten()"
                     }
                   },
                   "error": {
-                    "message": "Unvexed vulnerabilities found",
-                    "guidance": "All vulnerabilities must be patched or accounted in VEX documents"
+                    "message": "The vulnerability report has findings that no VEX statement accounts for.",
+                    "guidance": "Update the dependencies that have the vulnerabilities. For those that do not affect the artifact, publish an OpenVEX statement with the status not_affected, the artifact as its product and the vulnerable package as a subcomponent."
                   },
                   "assessment": {
-                    "message": "No vulnerabilities and/or VEX data found"
+                    "message": "The vulnerability report has no findings, or VEX statements account for all of them."
                   }
                 }
               ]
@@ -2216,21 +2319,23 @@
             {
               "id": "grype-no-vulns",
               "meta": {
-                "description": "Ensures an attested grype vulnerability report contains no vulnerability matches",
+                "description": "Checks that **a grype scan of the artifact found no vulnerabilities**, by reading an attested [grype](https://github.com/anchore/grype) vulnerability report.\n\nThe policy passes when the report has no matches at all and fails with any, whatever its severity. To let some severities through, use `grype-allow-severity`.\n\nVEX data is not applied here: to leave a match out, suppress it in grype's own configuration before the report is attested.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "grype-no-vulns",
-                  "uri": "git+https://github.com/policylabs/policies@f013fe5c22d051c17329d7b41ecb5c3df2e59b92#grype/grype-no-vulns.hjson",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#grype/grype-no-vulns.hjson",
                   "digest": {
-                    "sha256": "0c302ef8882a61f191bac541d4a84c7b4470712aa3ba9f8d9930a61cf3c2151a",
-                    "sha512": "ff5b94d8a69b23a9b73f0f692d57ce27c8279c89f14937204de983c554e362c26df135941cadaf7a22765f73ebc54edee5577d159a3acf5ed717f00047fea640"
+                    "sha256": "30ec4bb34ce0f3d9ca69a567dfc9bd3fadec4e7bbebd4d38d895494e164ec1ba",
+                    "sha512": "1ddd24315f528dcaab4c7e17c6ddee53faccb6fd1271b09602607f0605c06e6070e0b6c1706985b16fc41da07ac00bf8e2d382c157c8a20fe219ebda683f6aaf"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@f013fe5c22d051c17329d7b41ecb5c3df2e59b92#grype/grype-no-vulns.hjson"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#grype/grype-no-vulns.hjson"
+                },
+                "name": "No Grype Vulnerabilities"
               },
               "tenets": [
                 {
+                  "id": "01-grype",
                   "code": "outputs.vulnCount == 0",
                   "predicates": {
                     "types": [
@@ -2244,10 +2349,10 @@
                   },
                   "error": {
                     "message": "Attested grype report has {{ .Outputs.vulnCount }} vulnerability matches",
-                    "guidance": "Remediate or suppress the vulnerabilities reported by grype before this policy can pass"
+                    "guidance": "Update the packages grype reports as vulnerable, or suppress in grype's configuration the matches that do not apply, and attest the report again."
                   },
                   "assessment": {
-                    "message": "Attested grype report has no vulnerability matches"
+                    "message": "The attested grype report has no vulnerability matches."
                   }
                 }
               ]
@@ -2259,21 +2364,23 @@
             {
               "id": "trivy-no-vulns",
               "meta": {
-                "description": "Ensures an attested trivy vulnerability report contains no vulnerabilities",
+                "description": "Checks that **a trivy scan of the artifact found no vulnerabilities**, by reading an attested [trivy](https://github.com/aquasecurity/trivy) vulnerability report.\n\nThe policy passes when no target in the report has vulnerabilities and fails with any, whatever its severity. To let some severities through, use `trivy-allow-severity`.\n\nVEX data is not applied here: to leave a vulnerability out, give trivy the VEX document or an ignore file before the report is attested.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "trivy-no-vulns",
-                  "uri": "git+https://github.com/policylabs/policies@f013fe5c22d051c17329d7b41ecb5c3df2e59b92#trivy/trivy-no-vulns.hjson",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#trivy/trivy-no-vulns.hjson",
                   "digest": {
-                    "sha256": "e2dd020bcd3c9ec9616eaf33c17e655ee9b39fa8be44034c2fe92fb7a9256176",
-                    "sha512": "50bf04040594da9113938b10d36a4817d6a23001a2bcce52e466de1f1cd5092ac47c2b2825be02216d3451ebb998057fd2487bc965b96af6adeacd628660db15"
+                    "sha256": "9a5603c6db7a13dbdf841fb3f912967753befd2feaf737ba1c9e58ec2115d17a",
+                    "sha512": "309aed74341d0bf72bfae52c51ec8eb23e7dc3a9eb6e4f7287ee187587bb5e34bb6bc78252c5dc3698b3cb47eb59d5fed8178b168a41658dcab5816b046aa78b"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@f013fe5c22d051c17329d7b41ecb5c3df2e59b92#trivy/trivy-no-vulns.hjson"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#trivy/trivy-no-vulns.hjson"
+                },
+                "name": "No Trivy Vulnerabilities"
               },
               "tenets": [
                 {
+                  "id": "01-trivy",
                   "code": "outputs.vulnCount == 0",
                   "predicates": {
                     "types": [
@@ -2287,10 +2394,10 @@
                   },
                   "error": {
                     "message": "Attested trivy report has {{ .Outputs.vulnCount }} vulnerabilities",
-                    "guidance": "Remediate or suppress the vulnerabilities reported by trivy before this policy can pass"
+                    "guidance": "Update the packages trivy reports as vulnerable, or give trivy a VEX document or an ignore file for those that do not apply, and attest the report again."
                   },
                   "assessment": {
-                    "message": "Attested trivy report has no vulnerabilities"
+                    "message": "The attested trivy report has no vulnerabilities."
                   }
                 }
               ]
@@ -2319,18 +2426,19 @@
             {
               "id": "openvex-no-exploitable-vulns",
               "meta": {
-                "description": "Ensure the project has no exploitable vulnerabilities",
+                "description": "Checks that the artifact has **no known vulnerabilities that affect it**, by reading its attested [OSV](https://ossf.github.io/osv-schema/) vulnerability report with the project's VEX data applied to it.\n\nThe policy passes when:\n\n- the report has no findings, or\n- every finding in it is taken out by a VEX statement.\n\nIt fails when a finding is left, and when there is no vulnerability report of the artifact.\n\n**How VEX is applied.** A finding is left out of the report when an [OpenVEX](https://openvex.dev) statement attested about the artifact says it does not affect it:\n\n- its `status` is `not_affected`,\n- its **product** is the artifact the policy verifies, named by its digest or its identifier, and\n- the vulnerable package is a **subcomponent** of that product, named by its package URL.\n\nA vulnerability is found in a component *of* the scanned artifact, so a statement that names the package as the product says nothing of the artifact and is not applied. Statements with another status (`affected`, `fixed`, `under_investigation`) do not take a finding out. When several statements speak of the same finding, the latest one counts.\n\nOnly the findings in Go modules can be matched to a package URL today: those of other ecosystems stay in the report whatever the VEX data says.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "openvex-no-exploitable-vulns",
-                  "uri": "git+https://github.com/policylabs/policies@7d4728aad32c265459cb6d33e3cba0be61d5da28#openvex/no-exploitable-vulns-osv.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openvex/no-exploitable-vulns-osv.json",
                   "digest": {
-                    "sha256": "83e07778ab0e94ac1c0581a041a6cadd923e2123d22a683978d5567cb342304b",
-                    "sha512": "5a3cf67e11fe42539eadf3bade9f09feb763a26d1d73d71f2fb4bc027880247e4d8f96dea09aa3c528524ed7b008583d6e92ce07cc4737a5e0f66c22a7199710"
+                    "sha256": "58f7bf76a9b06db2f8e3221555f3327615e91dcfc1d050587aaa052798ec8828",
+                    "sha512": "56e65813e80b79db50e20beae7f6b3006a430841c0623a16dab9aaedfcc0c15cc88459ae8af7251e5d3a4db4070a610f568dd93c9d02fe6cb7d2eee5a4dab80b"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@7d4728aad32c265459cb6d33e3cba0be61d5da28#openvex/no-exploitable-vulns-osv.json"
-                }
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openvex/no-exploitable-vulns-osv.json"
+                },
+                "name": "No Exploitable Vulnerabilities"
               },
               "transformers": [
                 {
@@ -2340,26 +2448,30 @@
               "tenets": [
                 {
                   "id": "02-osv+vex",
-                  "code": "outputs.vulnerabilities == null ? true : size(outputs.vulnerabilities) == 0",
+                  "code": "outputs.reports > 0 && size(outputs.vulnerabilities) == 0",
                   "predicates": {
                     "types": [
                       "https://ossf.github.io/osv-schema/results@v1.6.7",
                       "https://ossf.github.io/osv-schema/results@v1",
                       "https://ossf.github.io/osv-schema/results",
-                      "https://openvex.dev/ns/v0.2.0"
+                      "https://openvex.dev/ns/v0.2.0",
+                      "https://openvex.dev/ns"
                     ]
                   },
                   "outputs": {
+                    "reports": {
+                      "code": "size(predicates.filter(p, p.predicate_type.contains('osv-schema')))"
+                    },
                     "vulnerabilities": {
-                      "code": "predicates[0].data.results.map(r, has(r.packages), r.packages.map(p, p.vulnerabilities.map(v, v.id)).flatten()).flatten()"
+                      "code": "predicates.filter(p, p.predicate_type.contains('osv-schema')).map(p, has(p.data.results) ? p.data.results.map(r, has(r.packages), r.packages.map(k, k.vulnerabilities.map(v, v.id)).flatten()).flatten() : []).flatten()"
                     }
                   },
                   "error": {
-                    "message": "Vulnerabilities found in code dependencies",
-                    "guidance": "A scan of your source code found vulnerabilities. Ensure your dependencies are up to date or issue VEX documents to supress them."
+                    "message": "The vulnerability report has findings that no VEX statement takes out, or there is no vulnerability report.",
+                    "guidance": "Update the dependencies that have the vulnerabilities. For those that do not affect the artifact, publish an OpenVEX statement with the status not_affected, the artifact as its product and the vulnerable package as a subcomponent."
                   },
                   "assessment": {
-                    "message": "No exploitable vulnerabilities found"
+                    "message": "The vulnerability report has no findings that affect the artifact."
                   }
                 }
               ]
@@ -2388,23 +2500,31 @@
             {
               "id": "SCORECARD-SAST",
               "meta": {
-                "description": "Checks the SAST score in a scorecard attestation",
+                "description": "Checks that the project **runs a static analysis (SAST) tool on its code**, by reading the `SAST` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard looks for a CodeQL workflow and for known tools, such as CodeQL and SonarCloud, running on the recent pull requests. It scores 10 when a tool ran on every recent change, at least 7 when CodeQL is set up in a workflow but did not run on all of them, and less when no tool is set up and only some changes were analyzed. The policy passes when the score of the check is at least the minimum.\n\nScorecard only knows some tools: a project that uses another one can score low here.\n\nThe minimum is a context value, `minSASTScore`, **7** by default. That is a tool set up. Set it to 10 to ask that it ran on every recent change.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.",
                 "assertMode": "AND",
                 "enforce": "ON",
                 "origin": {
                   "name": "SCORECARD-SAST",
-                  "uri": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#scorecard/sast.json",
+                  "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/sast.json",
                   "digest": {
-                    "sha256": "36bc11637352fa5e01d0599830ed24886c93e65187e1633336cb98d0d15d59be",
-                    "sha512": "5f6c20ec7c15e40de5351e3d3944a5462570be58dd9306ebe85aeb0c3e7d63dd08506d8b7b24a49d6435821e9e1d312968b28ccf70943064a0a1e912df5cefdd"
+                    "sha256": "ba66a17ed0e08893d836f81c2ab3dff5979f85ff3b27b2a2161b320eb783b82d",
+                    "sha512": "4a17b8e433495379b2025a08e61c10688751dd2a9f82ac60f0a90f1815458d2e69af90592765955a4dc4ae7483f243a9af5e86212a1bcf47fc097265c7302bec"
                   },
-                  "downloadLocation": "git+https://github.com/policylabs/policies@99012828fd251a3ed12a561479f677bedd3e9bf9#scorecard/sast.json"
+                  "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/sast.json"
+                },
+                "name": "SAST Tooling in Use"
+              },
+              "context": {
+                "minSASTScore": {
+                  "type": "int",
+                  "default": 7,
+                  "description": "The lowest score of Scorecard's SAST check that passes, from 0 to 10. 10 is a tool run on every recent change, 7 or more is CodeQL set up in a workflow."
                 }
               },
               "tenets": [
                 {
                   "id": "01-scorecard",
-                  "code": "outputs.sast.all(c, c.score == 10)",
+                  "code": "size(outputs.sast) > 0 && outputs.sast.all(c, c.score >= int(context.minSASTScore))",
                   "predicates": {
                     "types": [
                       "https://scorecard.dev/result/v0.1"
@@ -2416,11 +2536,11 @@
                     }
                   },
                   "error": {
-                    "message": "Scorecard did not detect a SAST tool",
-                    "guidance": "Configure a SAST tool like CodeQL in your repo and reattest the scorecard"
+                    "message": "The Scorecard SAST check scores below the minimum, or the results do not have it.",
+                    "guidance": "Set up a static analysis tool that Scorecard knows, such as CodeQL with github/codeql-action, to run on every pull request. Then attest the Scorecard results again."
                   },
                   "assessment": {
-                    "message": "Scorecard detected a SAST tool"
+                    "message": "The Scorecard SAST check scores at least the minimum."
                   }
                 }
               ]
