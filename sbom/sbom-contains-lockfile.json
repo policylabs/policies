@@ -1,14 +1,14 @@
 {
   "id": "sbom-contains-lockfile",
   "meta": {
-    "description": "Looks through the files listed in the project's SBOM for a language dependency lockfile, such as those of Go, Python, npm or Ruby tooling, and fails when none is found.",
+    "description": "Looks through the files listed in the project's SBOM for a language dependency lockfile, such as those of Go, Python, npm or Ruby tooling, in any directory of the project, and fails when none is found.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "sbom-contains-lockfile.hjson",
       "digest": {
-        "sha256": "da7f55eea73c62a790a3b67ebdb37b4ac8e7b61314f9dcf44632c6f681414950",
-        "sha512": "e768a6a1fb70ca767d0eb8d9b210356d80c122173c13b087aa2960ce0f4c1ebcceb3e81d5b1fc4db3aa1636b1d2d57fef3ab9a7d7555d9eeec41e64999c0529b"
+        "sha256": "f510e24731d8700cafe74b6f846817fcdf8f068fc6a7c8bd618ce8dc98f8dddc",
+        "sha512": "85c5b8809fd774c2966eeba86032fc2c5480a6760a9eba70b56ff5c1040fee80142d3a727e20fb28dfac1075889703d0b863faa9c8808a88996385c009bcaa02"
       }
     },
     "name": "Dependency Lockfile in SBOM"
@@ -26,12 +26,12 @@
       },
       "outputs": {
         "files": {
-          "code": "sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'requirements.txt' || n.name == 'poetry.lock' || n.name == 'go.mod' || n.name == 'package.lock' || n.name == 'Gemfile.lock' ))"
+          "code": "sboms[0].get_node_list().get_nodes().filter(n, ['requirements.txt', 'poetry.lock', 'go.mod', 'go.sum', 'package-lock.json', 'Gemfile.lock'].exists(f, n.name == f || n.name.endsWith('/' + f)))"
         }
       },
       "error": {
         "message": "Could not detect a package lock file",
-        "guidance": "Ensure your project uses go, pypy, npm or ruby gems tooling o handle dependencies"
+        "guidance": "Ensure your project uses Go, Python, npm or RubyGems tooling to handle its dependencies, and that the file it writes (go.mod, go.sum, requirements.txt, poetry.lock, package-lock.json or Gemfile.lock) is in the repository"
       },
       "assessment": {
         "message": "Found a package lock file"
