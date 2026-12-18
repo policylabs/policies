@@ -24,6 +24,15 @@
 #                           with the code, files whose names only
 #                           contain the name of one, and packages named
 #                           as one
+#   licenses-all-foss     - the project and its dependencies under
+#                           approved licenses
+#   licenses-dependency-not-foss - one dependency under a license that
+#                           is not approved
+#   licenses-project-without - the project with no license, its
+#                           dependencies with approved ones
+#   licenses-project-not-foss - the project under a license that is not
+#                           approved
+#   licenses-none         - no component has a license
 tests:
   - name: lockfile-passes-with-one-at-the-top
     policy: sbom-contains-lockfile.hjson
@@ -176,3 +185,83 @@ tests:
     subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
     attestations:
       - ../testdata/sbom/no-docs.intoto.json
+
+  # Every license in the SBOM is approved.
+  - name: licenses-pass-when-all-are-foss
+    policy: sbom-licenses-are-foss.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-all-foss.intoto.json
+
+  # The license of one dependency is not approved.
+  - name: licenses-fail-with-a-dependency-that-is-not-foss
+    policy: sbom-licenses-are-foss.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-dependency-not-foss.intoto.json
+
+  # A component with no license is passed over, the project too.
+  - name: licenses-pass-when-the-project-has-none
+    policy: sbom-licenses-are-foss.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-project-without.intoto.json
+
+  # The license of the project is one of those read.
+  - name: licenses-fail-when-the-project-is-not-foss
+    policy: sbom-licenses-are-foss.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-project-not-foss.intoto.json
+
+  # An SBOM with no licenses says nothing.
+  - name: licenses-fail-with-no-licenses
+    policy: sbom-licenses-are-foss.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-none.intoto.json
+
+  # The project is under an approved license.
+  - name: project-license-passes-when-foss
+    policy: sbom-project-licenses-are-foss.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-all-foss.intoto.json
+
+  # The licenses of the dependencies are not read.
+  - name: project-license-passes-with-a-dependency-that-is-not-foss
+    policy: sbom-project-licenses-are-foss.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-dependency-not-foss.intoto.json
+
+  # The project has to have a license, whatever its dependencies have.
+  - name: project-license-fails-when-the-project-has-none
+    policy: sbom-project-licenses-are-foss.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-project-without.intoto.json
+
+  # The license of the project is not approved.
+  - name: project-license-fails-when-not-foss
+    policy: sbom-project-licenses-are-foss.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-project-not-foss.intoto.json
+
+  # No license at all.
+  - name: project-license-fails-with-no-licenses
+    policy: sbom-project-licenses-are-foss.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/licenses-none.intoto.json

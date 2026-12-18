@@ -13,4 +13,5 @@
 | [`sbom-exists`](sbom-exists.md) | SBOM Available |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`sbom-has-versions`](sbom-has-versions.md) | Component Versions in SBOM |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`sbom-licenses-are-foss`](sbom-licenses-are-foss.md) | Open Source Licenses |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
+| [`sbom-project-licenses-are-foss`](sbom-project-licenses-are-foss.md) | Open Source Project License |  | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 <!-- policyctl:index:policies:end -->
