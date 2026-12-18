@@ -38,6 +38,9 @@
 #   versions-one-missing  - two top-level components, one with no
 #                           version
 #   versions-no-components - an SBOM with no components
+#   exists-cyclonedx      - a CycloneDX SBOM
+#   exists-other-attestation - an attestation about the same subject
+#                           that is not an SBOM
 tests:
   - name: lockfile-passes-with-one-at-the-top
     policy: sbom-contains-lockfile.hjson
@@ -294,3 +297,35 @@ tests:
     subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
     attestations:
       - ../testdata/sbom/versions-no-components.intoto.json
+
+  # An SPDX SBOM is enough.
+  - name: exists-passes-with-an-spdx-sbom
+    policy: sbom-exists.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/versions-set.intoto.json
+
+  # A CycloneDX SBOM is enough.
+  - name: exists-passes-with-a-cyclonedx-sbom
+    policy: sbom-exists.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/exists-cyclonedx.intoto.json
+
+  # An attestation about the artifact that is not an SBOM.
+  - name: exists-fails-with-another-attestation
+    policy: sbom-exists.hjson
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/exists-other-attestation.intoto.json
+
+  # An SBOM whose subject is another artifact.
+  - name: exists-fails-with-the-sbom-of-another-artifact
+    policy: sbom-exists.hjson
+    expect: FAIL
+    subject: "gitCommit:ffffffffffffffffffffffffffffffffffffffff"
+    attestations:
+      - ../testdata/sbom/versions-set.intoto.json

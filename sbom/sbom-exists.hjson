@@ -2,11 +2,12 @@
     id: "sbom-exists"
     meta: {
         name: "SBOM Available"
-        description: "Checks that an attested SBOM describing the artifact is available, in either SPDX or CycloneDX format."
+        description: "Checks that **an SBOM of the artifact is available**: an attestation with a software bill of materials whose subject is the artifact.\n\nThe SBOM can be in either format:\n\n- [SPDX](https://spdx.dev), versions 2 and 3\n- [CycloneDX](https://cyclonedx.org)\n\nOne is enough. The policy only looks for the attestation: what the SBOM lists is not read. The policies `sbom-has-versions`, `sbom-licenses-are-foss` and the `sbom-contains-*` ones build on it."
         assert_mode: "OR"
     }
     tenets: [
         {
+            id: "01-spdx"
             code: "size(predicates) > 0"
             predicates: {
                 types: [
@@ -15,14 +16,15 @@
                 ]
             }
             assessment: {
-                message: "Found attested SBOM (SPDX)"
+                message: "Found an attested SPDX SBOM of the artifact."
             }
             error: {
-                message: "No SPDX SBOM found"
-                guidance: "Generate an SPDX SBOM from your code"
+                message: "No attested SPDX SBOM of the artifact was found."
+                guidance: "Generate an SBOM of the artifact, in SPDX or CycloneDX, and publish it in an attestation whose subject is the artifact."
             }
         }
         {
+            id: "02-cyclonedx"
             code: "size(predicates) > 0"
             predicates: {
                 types: [
@@ -30,11 +32,11 @@
                 ]
             }
             assessment: {
-                message: "Found attested SBOM (CycloneDX)"
+                message: "Found an attested CycloneDX SBOM of the artifact."
             }
             error: {
-                message: "No CycloneDX SBOM found"
-                guidance: "Generate a CycloneDX SBOM from your code"
+                message: "No attested CycloneDX SBOM of the artifact was found."
+                guidance: "Generate an SBOM of the artifact, in SPDX or CycloneDX, and publish it in an attestation whose subject is the artifact."
             }
         }
     ]

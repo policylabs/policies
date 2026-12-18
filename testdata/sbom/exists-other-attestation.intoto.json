@@ -1,0 +1,15 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "pkg:github/example/widget@0123456789abcdef0123456789abcdef01234567",
+      "digest": {
+        "gitCommit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    }
+  ],
+  "predicateType": "https://example.com/not-an-sbom/v1",
+  "predicate": {
+    "note": "an attestation about the artifact that is not an SBOM"
+  }
+}
