@@ -19,88 +19,88 @@ flowchart TD
     S["📦 OSPS"]
     S --> G0["📂 OSPS-AC-01"]
     G0 --> G0_B0["⚡ Block 1"]
-    G0_B0 --> G0_B0_P0["🛡️ SLSA-SRC-GHORG"]
+    G0_B0 --> G0_B0_P0["🛡️ Hosted on GitHub"]
     S --> G1["📂 OSPS-AC-02"]
     G1 --> G1_B0["⚡ Block 1"]
-    G1_B0 --> G1_B0_P0["🛡️ SNAPPY-ORG-EXISTS"]
+    G1_B0 --> G1_B0_P0["🛡️ Organization Data Available"]
     S --> G2["📂 OSPS-AC-03"]
     G2 --> G2_B0["⚡ Block 1"]
-    G2_B0 --> G2_B0_P0["🛡️ SNAPPY-BRANCH-PROTECTION"]
+    G2_B0 --> G2_B0_P0["🛡️ Branch Protection Enabled"]
     S --> G3["📂 OSPS-AC-04"]
     G3 --> G3_B0["⚡ Block 1"]
-    G3_B0 --> G3_B0_P0["🛡️ SCORECARD-TOKEN-PERMISSIONS"]
+    G3_B0 --> G3_B0_P0["🛡️ Least Privilege Tokens"]
     S --> G4["📂 OSPS-BR-01"]
     G4 --> G4_B0["⚡ Block 1"]
-    G4_B0 --> G4_B0_P0["🛡️ SCORECARD-DANGEROURS-WF"]
+    G4_B0 --> G4_B0_P0["🛡️ No Dangerous Workflows"]
     S --> G5["📂 OSPS-BR-02"]
     G5 --> G5_B0["⚡ Block 1"]
-    G5_B0 --> G5_B0_P0["🛡️ sbom-has-versions"]
+    G5_B0 --> G5_B0_P0["🛡️ Component Versions in SBOM"]
     S --> G6["📂 OSPS-BR-04"]
     G6 --> G6_B0["⚡ Block 1"]
-    G6_B0 --> G6_B0_P0["🛡️ sbom-contains-changelog"]
+    G6_B0 --> G6_B0_P0["🛡️ Changelog in SBOM"]
     S --> G7["📂 OSPS-BR-05"]
     G7 --> G7_B0["⚡ Block 1"]
-    G7_B0 --> G7_B0_P0["🛡️ sbom-contains-lockfile"]
+    G7_B0 --> G7_B0_P0["🛡️ Dependency Lockfile in SBOM"]
     S --> G8["📂 OSPS-BR-06"]
     G8 --> G8_B0["⚡ Block 1"]
-    G8_B0 --> G8_B0_P0["🛡️ slsa-has-attestation"]
+    G8_B0 --> G8_B0_P0["🛡️ SLSA Provenance Available"]
     S --> G9["📂 OSPS-DO-01"]
     G9 --> G9_B0["⚡ Block 1"]
-    G9_B0 --> G9_B0_P0["🛡️ SI-HAS-DOCUMENTATION"]
+    G9_B0 --> G9_B0_P0["🛡️ Documentation Linked"]
     S --> G10["📂 OSPS-DO-02"]
     G10 --> G10_B0["⚡ Block 1"]
-    G10_B0 --> G10_B0_P0["🛡️ SI-VULN-REPORTING"]
+    G10_B0 --> G10_B0_P0["🛡️ Vulnerability Reports Accepted"]
     S --> G11["📂 OSPS-DO-03"]
     G11 --> G11_B0["⚡ Block 1"]
-    G11_B0 --> G11_B0_P0["🛡️ SI-SIGNATURE-VERIFY"]
+    G11_B0 --> G11_B0_P0["🛡️ Signature Verification Instructions"]
     S --> G12["📂 OSPS-DO-04"]
     G12 --> G12_B0["⚡ Block 1"]
-    G12_B0 --> G12_B0_P0["🛡️ OPENEOX-EXISTS"]
+    G12_B0 --> G12_B0_P0["🛡️ OpenEoX Data Available"]
     S --> G13["📂 OSPS-DO-05"]
     G13 --> G13_B0["⚡ Block 1"]
-    G13_B0 --> G13_B0_P0["🛡️ OPENEOX-EXISTS"]
+    G13_B0 --> G13_B0_P0["🛡️ OpenEoX Data Available"]
     S --> G14["📂 OSPS-DO-06"]
     G14 --> G14_B0["⚡ Block 1"]
-    G14_B0 --> G14_B0_P0["🛡️ SI-DEPENDENCY-POLICY"]
+    G14_B0 --> G14_B0_P0["🛡️ Dependency Policy Linked"]
     S --> G15["📂 OSPS-GV-01"]
     G15 --> G15_B0["⚡ Block 1"]
-    G15_B0 --> G15_B0_P0["🛡️ SI-ROLES"]
+    G15_B0 --> G15_B0_P0["🛡️ Administrators Listed"]
     S --> G16["📂 OSPS-GV-02"]
     G16 --> G16_B0["⚡ Block 1"]
-    G16_B0 --> G16_B0_P0["🛡️ SNAPPY-REPO-HAS-ISSUES"]
+    G16_B0 --> G16_B0_P0["🛡️ Issues Enabled"]
     S --> G17["📂 OSPS-GV-03"]
     G17 --> G17_B0["⚡ Block 1"]
-    G17_B0 --> G17_B0_P0["🛡️ sbom-contains-contributing-md"]
+    G17_B0 --> G17_B0_P0["🛡️ Contributing Guide in SBOM"]
     S --> G18["📂 OSPS-GV-04"]
     G18 --> G18_B0["⚡ Block 1"]
     G18_B0 --> G18_B0_P0["🛡️ Not Implemented"]
     S --> G19["📂 OSPS-LE-02"]
     G19 --> G19_B0["⚡ Block 1"]
-    G19_B0 --> G19_B0_P0["🛡️ sbom-licenses-are-foss"]
+    G19_B0 --> G19_B0_P0["🛡️ Open Source Licenses"]
     S --> G20["📂 OSPS-LE-03"]
     G20 --> G20_B0["⚡ Block 1"]
-    G20_B0 --> G20_B0_P0["🛡️ sbom-contains-license-file"]
+    G20_B0 --> G20_B0_P0["🛡️ License File in SBOM"]
     S --> G21["📂 OSPS-QA-01"]
     G21 --> G21_B0["⚡ Block 1"]
-    G21_B0 --> G21_B0_P0["🛡️ SNAPPY-REPO-PUBLIC-GIT"]
+    G21_B0 --> G21_B0_P0["🛡️ Public Git Repository"]
     S --> G22["📂 OSPS-QA-02"]
     G22 --> G22_B0["⚡ Block 1"]
-    G22_B0 --> G22_B0_P0["🛡️ sbom-exists"]
+    G22_B0 --> G22_B0_P0["🛡️ SBOM Available"]
     S --> G23["📂 OSPS-QA-03"]
     G23 --> G23_B0["⚡ Block 1"]
-    G23_B0 --> G23_B0_P0["🛡️ SNAPPY-BRANCH-STATUS-CHECKS"]
+    G23_B0 --> G23_B0_P0["🛡️ Status Checks Required"]
     S --> G24["📂 OSPS-QA-04"]
     G24 --> G24_B0["⚡ Block 1"]
-    G24_B0 --> G24_B0_P0["🛡️ SI-HAS-SUBPROJECTS"]
+    G24_B0 --> G24_B0_P0["🛡️ Subprojects Declared"]
     S --> G25["📂 OSPS-QA-05"]
     G25 --> G25_B0["⚡ Block 1"]
-    G25_B0 --> G25_B0_P0["🛡️ SCORECARD-BINARY-ARTIFACTS"]
+    G25_B0 --> G25_B0_P0["🛡️ No Binary Artifacts"]
     S --> G26["📂 OSPS-QA-06"]
     G26 --> G26_B0["⚡ Block 1"]
-    G26_B0 --> G26_B0_P0["🛡️ test-results-pass"]
+    G26_B0 --> G26_B0_P0["🛡️ Tests Pass"]
     S --> G27["📂 OSPS-QA-07"]
     G27 --> G27_B0["⚡ Block 1"]
-    G27_B0 --> G27_B0_P0["🛡️ SCORECARD-CODE-REVIEW"]
+    G27_B0 --> G27_B0_P0["🛡️ Code Review Required"]
     S --> G28["📂 OSPS-SA-01"]
     G28 --> G28_B0["⚡ Block 1"]
     G28_B0 --> G28_B0_P0["🛡️ Not Implemented"]
@@ -109,27 +109,27 @@ flowchart TD
     G29_B0 --> G29_B0_P0["🛡️ Not Implemented"]
     S --> G30["📂 OSPS-SA-03"]
     G30 --> G30_B0["⚡ Block 1"]
-    G30_B0 --> G30_B0_P0["🛡️ SI-ASSESSMENTS"]
+    G30_B0 --> G30_B0_P0["🛡️ Security Assessments Listed"]
     S --> G31["📂 OSPS-VM-01"]
     G31 --> G31_B0["⚡ Block 1"]
-    G31_B0 --> G31_B0_P0["🛡️ sbom-contains-security-md"]
+    G31_B0 --> G31_B0_P0["🛡️ Security Policy in SBOM"]
     S --> G32["📂 OSPS-VM-02"]
     G32 --> G32_B0["⚡ Block 1"]
-    G32_B0 --> G32_B0_P0["🛡️ SI-VULN-REP-CONTACT"]
+    G32_B0 --> G32_B0_P0["🛡️ Vulnerability Reporting Contact"]
     S --> G33["📂 OSPS-VM-04"]
     G33 --> G33_M{"ANY block passing suffices"}
     G33_M --> G33_B0["⚡ Block 1"]
-    G33_B0 --> G33_B0_P0["🛡️ OPENVEX-VULNS-ARE-VEXED"]
+    G33_B0 --> G33_B0_P0["🛡️ Vulnerabilities Published and Vexed"]
     G33_M --> G33_B1["⚡ Block 2"]
-    G33_B1 --> G33_B1_P0["🛡️ grype-no-vulns"]
+    G33_B1 --> G33_B1_P0["🛡️ No Grype Vulnerabilities"]
     G33_M --> G33_B2["⚡ Block 3"]
-    G33_B2 --> G33_B2_P0["🛡️ trivy-no-vulns"]
+    G33_B2 --> G33_B2_P0["🛡️ No Trivy Vulnerabilities"]
     S --> G34["📂 OSPS-VM-05"]
     G34 --> G34_B0["⚡ Block 1"]
-    G34_B0 --> G34_B0_P0["🛡️ openvex-no-exploitable-vulns"]
+    G34_B0 --> G34_B0_P0["🛡️ No Exploitable Vulnerabilities"]
     S --> G35["📂 OSPS-VM-06"]
     G35 --> G35_B0["⚡ Block 1"]
-    G35_B0 --> G35_B0_P0["🛡️ SCORECARD-SAST"]
+    G35_B0 --> G35_B0_P0["🛡️ SAST Tooling in Use"]
 ```
 
 ## Use MFA for Sensitive Actions
@@ -153,14 +153,18 @@ Checked through the repository's SLSA source provenance with the `slsa-source/gh
 flowchart TD
     G["📂 OSPS-AC-01"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SLSA-SRC-GHORG"]
+    G_B0 --> G_B0_P0["🛡️ Hosted on GitHub"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SLSA-SRC-GHORG`
+#### Hosted on GitHub
 
-Evaluates if athe repository is hosted in GitHub
+Checks that **the repository is on GitHub**, by reading the repository's [SLSA source provenance](https://slsa.dev/spec/v1.2/source-requirements).
+
+The policy takes the repository the provenance is about (`repoUri`) and passes when it is a repository on `github.com`. It is the first link of the policies that go from a commit to its repository and its organization: those that read GitHub settings build on it.
+
+It fails for a repository on another host, and when there is no source provenance of the commit.
 
 ##### Overview
 
@@ -177,6 +181,7 @@ Evaluates if athe repository is hosted in GitHub
 ###### Tenet: `01`
 
 **Attestation types:**
+- `https://github.com/slsa-framework/source-tool/source-provenance/v1`
 - `https://github.com/slsa-framework/slsa-source-poc/source-provenance/v1-draft`
 
 **Evaluation:**
@@ -187,7 +192,10 @@ outputs.org.name.indexOf('github.com') == 0
 **Outputs:**
 - `org`: `github.orgDescriptorFromURI(predicate.data.repoUri)`
 
-**On pass:** GitHub organization found in SLSA provenance
+**On pass:** The source provenance is of a repository on GitHub.
+
+**On fail:** The source provenance is not of a repository on GitHub.
+**Guidance:** The policies that read GitHub settings need the repository to be on github.com. Check the repository the SLSA source provenance was generated for.
 
 
 ## Restrict Collaborator Permissions
@@ -211,14 +219,16 @@ Checked through the attested GitHub organization data with the `snappy/org-exist
 flowchart TD
     G["📂 OSPS-AC-02"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SNAPPY-ORG-EXISTS"]
+    G_B0 --> G_B0_P0["🛡️ Organization Data Available"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SNAPPY-ORG-EXISTS`
+#### Organization Data Available
 
-Attested GitHub organization data available
+Checks that **attested data about the GitHub organization of the project is available**: a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the organization's settings.
+
+The policy only looks for the attestation and reads nothing in it. It is the first link of the policies that go from a repository to its organization, and those that read the settings of the organization build on it.
 
 ##### Overview
 
@@ -240,17 +250,20 @@ Attested GitHub organization data available
 
 **Evaluation:**
 ```cel
-true
+size(predicates) > 0
 ```
 
-**On pass:** Attested GitHub organization data found
+**On pass:** Found an attested snapshot of the GitHub organization.
+
+**On fail:** No attested snapshot of the GitHub organization was found.
+**Guidance:** Take a snapshot of the organization with snappy (the github/org spec) and publish it in an attestation.
 
 
 ## Protect the Primary Branch
 
 The project's version control system MUST prevent unintentional modification of the primary branch.
 
-Checked through the attested branch protection rules with the `snappy/branch-branch-protection` policy, which requires force pushes to be disabled on the default branch.
+Checked through the attested branch protection rules with the `snappy/branch-branch-protection` policy, which requires force pushes to be blocked and deletion to be restricted on the branch.
 
 ### Overview
 
@@ -267,14 +280,23 @@ Checked through the attested branch protection rules with the `snappy/branch-bra
 flowchart TD
     G["📂 OSPS-AC-03"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SNAPPY-BRANCH-PROTECTION"]
+    G_B0 --> G_B0_P0["🛡️ Branch Protection Enabled"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SNAPPY-BRANCH-PROTECTION`
+#### Branch Protection Enabled
 
-VCS MUST prevent unintentional modification of the primary branch.
+Checks that the **branch is protected from force pushes and from deletion**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.
+
+The policy passes when the branch has both rules:
+
+- **Block force pushes** (`non_fast_forward`)
+- **Restrict deletions** (`deletion`)
+
+and fails when one is missing or when there is no snapshot of the rules of the branch.
+
+Only **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails.
 
 ##### Overview
 
@@ -288,7 +310,7 @@ VCS MUST prevent unintentional modification of the primary branch.
 
 ##### Tenets
 
-###### Tenet: `tenet-1`
+###### Tenet: `00`
 
 **Attestation types:**
 - `http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml`
@@ -299,7 +321,10 @@ VCS MUST prevent unintentional modification of the primary branch.
 size(predicates) > 0
 ```
 
-**On pass:** Found attested branch protection metadata
+**On pass:** Found an attested snapshot of the rules of the branch.
+
+**On fail:** No attested snapshot of the rules of the branch was found.
+**Guidance:** Take a snapshot of the branch rules with snappy (the github/branch-rules spec) and publish it in an attestation.
 
 ###### Tenet: `01`
 
@@ -312,10 +337,10 @@ size(predicates) > 0
 has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.type == "non_fast_forward") : false
 ```
 
-**On pass:** Force pushing is disabled on default branch
+**On pass:** Force pushes to the branch are blocked.
 
-**On fail:** Force pushes can be sent to main branch
-**Guidance:** Create a branch ruleset protecting your default branch and enable "Block force pushes"
+**On fail:** Force pushes to the branch are not blocked.
+**Guidance:** Create a ruleset that targets the branch and enable "Block force pushes" in it. The older branch protection rules are not read.
 
 ###### Tenet: `02`
 
@@ -328,10 +353,10 @@ has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.typ
 has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.type == "deletion") : false
 ```
 
-**On pass:** Branch deletion is disabled on default branch
+**On pass:** The branch is protected from deletion.
 
-**On fail:** Branch delete protection is not enabled
-**Guidance:** Create a branch ruleset protecting your default branch and enable "Restrict deletions"
+**On fail:** The branch is not protected from deletion.
+**Guidance:** Create a ruleset that targets the branch and enable "Restrict deletions" in it. The older branch protection rules are not read.
 
 
 ## Least Privilege for CI/CD Pipelines
@@ -355,14 +380,22 @@ Checked through the attested OpenSSF Scorecard results with the `scorecard/token
 flowchart TD
     G["📂 OSPS-AC-04"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SCORECARD-TOKEN-PERMISSIONS"]
+    G_B0 --> G_B0_P0["🛡️ Least Privilege Tokens"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SCORECARD-TOKEN-PERMISSIONS`
+#### Least Privilege Tokens
 
-CI/CD pipelines MUST follow the principle of least privilege
+Checks that the project's **workflows run with the least privileges they need**, by reading the `Token-Permissions` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.
+
+Scorecard scores 10 when every workflow sets its permissions read-only at the top and declares the write permissions it needs in each job. It scores 9 when every job declares its permissions but the top of the workflow does not, which is as safe today. Below that a workflow has write permissions it did not ask for by job. The policy passes when the score of the check is at least the minimum.
+
+The minimum is a context value, `minTokenPermissionsScore`, **9** by default.
+
+The policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.
+
+The policy is **not enforced**: when it fails the result is a soft failure, reported and not counted against the project.
 
 ##### Overview
 
@@ -374,6 +407,12 @@ CI/CD pipelines MUST follow the principle of least privilege
 | **Tenets** | 1 |
 | **Enforce** | OFF |
 
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `minTokenPermissionsScore` | int | no | `9` |
+
 ##### Tenets
 
 ###### Tenet: `01-scorecard`
@@ -383,16 +422,16 @@ CI/CD pipelines MUST follow the principle of least privilege
 
 **Evaluation:**
 ```cel
-outputs.perms.all(c, c.score == 10)
+size(outputs.perms) > 0 && outputs.perms.all(c, c.score >= int(context.minTokenPermissionsScore))
 ```
 
 **Outputs:**
 - `perms`: `has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name =...`
 
-**On pass:** Scorecard reports workflows are configured with least privileges
+**On pass:** The Scorecard Token-Permissions check scores at least the minimum.
 
-**On fail:** Scorecard detected workflows with excessivce permissions
-**Guidance:** Ensure workflows drop all privileges and only escalte when needed
+**On fail:** The Scorecard Token-Permissions check scores below the minimum, or the results do not have it.
+**Guidance:** Set `permissions: read-all` or `permissions: {}` at the top of each workflow and give each job only the write permissions it needs. Then attest the Scorecard results again.
 
 
 ## No Untrusted Input in Build Pipelines
@@ -416,14 +455,20 @@ Checked through the attested OpenSSF Scorecard results with the `scorecard/dange
 flowchart TD
     G["📂 OSPS-BR-01"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SCORECARD-DANGEROURS-WF"]
+    G_B0 --> G_B0_P0["🛡️ No Dangerous Workflows"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SCORECARD-DANGEROURS-WF`
+#### No Dangerous Workflows
 
-The project's build and release pipelines MUST NOT permit untrusted input
+Checks that the project's **GitHub Actions workflows have no dangerous patterns**, by reading the `Dangerous-Workflow` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.
+
+Scorecard looks for untrusted code checked out in privileged workflows (`pull_request_target`, `workflow_run`) and for untrusted input used in scripts. The check scores 10 when it finds neither and 0 when it finds any. The policy passes when the score of the check is at least the minimum.
+
+The minimum is a context value, `minDangerousWorkflowScore`, **10** by default. As the check only scores 0 or 10, a lower minimum lets every project through.
+
+The policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.
 
 ##### Overview
 
@@ -435,6 +480,12 @@ The project's build and release pipelines MUST NOT permit untrusted input
 | **Tenets** | 1 |
 | **Enforce** | ON |
 
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `minDangerousWorkflowScore` | int | no | `10` |
+
 ##### Tenets
 
 ###### Tenet: `01-scorecard`
@@ -444,16 +495,16 @@ The project's build and release pipelines MUST NOT permit untrusted input
 
 **Evaluation:**
 ```cel
-outputs.bin_artifacts_checks.all(c, c.score == 10)
+size(outputs.dangerous_workflow_checks) > 0 && outputs.dangerous_workflow_checks.all(c, c.score >= int(context.minDangerousWorkflowScore))
 ```
 
 **Outputs:**
-- `bin_artifacts_checks`: `has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name =...`
+- `dangerous_workflow_checks`: `has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name =...`
 
-**On pass:** Scorecard found no dangerous pipelines
+**On pass:** The Scorecard Dangerous-Workflow check scores at least the minimum.
 
-**On fail:** Scorecard detected workflows with dangerous patterns
-**Guidance:** Review your workflow files and look for dangerous patterns
+**On fail:** The Scorecard Dangerous-Workflow check scores below the minimum, or the results do not have it.
+**Guidance:** Fix the workflows Scorecard reports: do not check out the code of a pull request in a pull_request_target or workflow_run workflow, and do not use untrusted values such as an issue title in a script. Then attest the Scorecard results again.
 
 
 ## Unique Version Identifiers
@@ -477,14 +528,21 @@ Checked through the release SBOM with the `sbom/sbom-has-versions` policy, which
 flowchart TD
     G["📂 OSPS-BR-02"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ sbom-has-versions"]
+    G_B0 --> G_B0_P0["🛡️ Component Versions in SBOM"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `sbom-has-versions`
+#### Component Versions in SBOM
 
-Checks an SBOMs top level components to ensure versions are set
+Checks that **what the SBOM describes has a version**: every top-level component of the SBOM, the project or the artifact the SBOM is of.
+
+The policy fails when:
+
+- a top-level component has no version, or
+- the SBOM has no top-level component.
+
+Any value counts as a version: a release number, a tag or the commit the SBOM was generated from. The versions of the dependencies are not read.
 
 ##### Overview
 
@@ -502,20 +560,21 @@ Checks an SBOMs top level components to ensure versions are set
 
 **Attestation types:**
 - `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
 - `https://cyclonedx.org/bom`
 
 **Evaluation:**
 ```cel
-outputs.versions.all(s, s != "")
+size(outputs.versions) > 0 && outputs.versions.all(s, s != "")
 ```
 
 **Outputs:**
 - `versions`: `sboms[0].get_node_list().get_root_nodes().map(s, s.version)`
 
-**On pass:** All top level components have versions
+**On pass:** Every top-level component of the SBOM has a version.
 
-**On fail:** Som of the top level components in the SBOM are missing versions.
-**Guidance:** Ensure the SBOM generation tool is capturing the release version.
+**On fail:** The SBOM has no top-level component, or one that has no version.
+**Guidance:** Generate the SBOM with a tool that records the version of the project in the component the SBOM describes: its release, its tag or its commit.
 
 
 ## Change Log With Release
@@ -539,14 +598,26 @@ Checked through the release SBOM with the `sbom/sbom-contains-changelog` policy,
 flowchart TD
     G["📂 OSPS-BR-04"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ sbom-contains-changelog"]
+    G_B0 --> G_B0_P0["🛡️ Changelog in SBOM"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `sbom-contains-changelog`
+#### Changelog in SBOM
 
-Checks an SBOM to locate a Changelog in the file lists
+Checks that the project keeps a **changelog** in its repository, by looking for it among the files listed in its SBOM.
+
+A file counts when it has one of these names, alone or with a `.md`, `.rst`, `.txt` or `.adoc` extension:
+
+- `CHANGELOG`
+- `CHANGES`
+- `HISTORY`
+- `NEWS`
+- `RELEASE_NOTES`, `RELEASE-NOTES` or `RELEASENOTES`
+
+and is at the top of the repository or in `docs/`. Upper and lower case are not told apart. A file of that name anywhere else, such as in the code of a dependency, does not count, and neither does a package of that name.
+
+The policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files. It does not read the file: what the changelog says of a release is not checked.
 
 ##### Overview
 
@@ -564,6 +635,7 @@ Checks an SBOM to locate a Changelog in the file lists
 
 **Attestation types:**
 - `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
 - `https://cyclonedx.org/bom`
 
 **Evaluation:**
@@ -572,12 +644,12 @@ size(outputs["files"]) > 0
 ```
 
 **Outputs:**
-- `files`: `sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'CHANGELOG' || n.na...`
+- `files`: `sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n....`
 
 **On pass:** Found a changelog in the project's SBOM.
 
-**On fail:** Could not detect a changelog file in the SBOM.
-**Guidance:** Add a file named CHANGELOG to your project's codebase registering major changes.
+**On fail:** Could not find a changelog among the files in the SBOM.
+**Guidance:** Keep a log of the changes of each release in a CHANGELOG.md file at the top of the repository or in docs/. If the file is there, check that the SBOM lists the project's files.
 
 
 ## Standardized Dependency Tooling
@@ -601,14 +673,38 @@ Checked through the release SBOM with the `sbom/sbom-contains-lockfile` policy, 
 flowchart TD
     G["📂 OSPS-BR-05"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ sbom-contains-lockfile"]
+    G_B0 --> G_B0_P0["🛡️ Dependency Lockfile in SBOM"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `sbom-contains-lockfile`
+#### Dependency Lockfile in SBOM
 
-Checks for a language dependency lockfile among the SBOM files
+Checks that the project keeps a **dependency lockfile** under version control, by looking for one among the files listed in its SBOM.
+
+A lockfile is what the dependency tooling of a language writes to fix the versions a build takes. A file counts when its name is one of:
+
+- **Go**: `go.mod`, `go.sum`
+- **Python**: `requirements.txt`, `poetry.lock`, `Pipfile.lock`, `uv.lock`, `pdm.lock`, `pylock.toml`
+- **JavaScript**: `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`, `pnpm-lock.yaml`, `bun.lock`, `bun.lockb`, `deno.lock`
+- **Ruby**: `Gemfile.lock`, `gems.locked`
+- **Rust**: `Cargo.lock`
+- **PHP**: `composer.lock`
+- **Java and Kotlin**: `gradle.lockfile`
+- **.NET**: `packages.lock.json`
+- **Swift and Objective-C**: `Package.resolved`, `Podfile.lock`
+- **Dart**: `pubspec.lock`
+- **Elixir**: `mix.lock`
+- **Haskell**: `cabal.project.freeze`, `stack.yaml.lock`
+- **Nix**: `flake.lock`
+- **Bazel**: `MODULE.bazel.lock`
+- **C and C++**: `conan.lock`
+- **Terraform and OpenTofu**: `.terraform.lock.hcl`
+- **Helm**: `Chart.lock`
+
+The file can be in any directory of the project: it is matched by its name, whatever the path before it, and upper and lower case are told apart.
+
+The policy fails when the SBOM lists none of them, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files.
 
 ##### Overview
 
@@ -626,6 +722,7 @@ Checks for a language dependency lockfile among the SBOM files
 
 **Attestation types:**
 - `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
 - `https://cyclonedx.org/bom`
 
 **Evaluation:**
@@ -634,12 +731,12 @@ size(outputs["files"]) > 0
 ```
 
 **Outputs:**
-- `files`: `sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'requirements.txt' ...`
+- `files`: `sboms[0].get_node_list().get_nodes().filter(n, ['go.mod', 'go.sum', 'requirem...`
 
 **On pass:** Found a package lock file
 
 **On fail:** Could not detect a package lock file
-**Guidance:** Ensure your project uses go, pypy, npm or ruby gems tooling o handle dependencies
+**Guidance:** Handle the project's dependencies with the tooling of its language and commit the lockfile it writes, for example go.sum, package-lock.json, poetry.lock, Cargo.lock or Gemfile.lock (the policy's description lists every name it recognizes). If the lockfile is in the repository, check that the SBOM lists the project's files.
 
 
 ## Signed Releases
@@ -663,14 +760,16 @@ Checked with the `slsa/has-attestation` policy, which requires signed SLSA prove
 flowchart TD
     G["📂 OSPS-BR-06"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ slsa-has-attestation"]
+    G_B0 --> G_B0_P0["🛡️ SLSA Provenance Available"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `slsa-has-attestation`
+#### SLSA Provenance Available
 
-Checks if a SLSA provenance attestation is available
+Checks that **the build of the artifact is recorded**, by looking for an attested [SLSA provenance](https://slsa.dev/spec/v1.2/build-provenance) of it.
+
+Both versions of the provenance format are taken: v0.2 and v1. The policy only looks for the attestation: who built the artifact, from what and how is not read. The other `slsa` policies read the provenance.
 
 ##### Overview
 
@@ -695,10 +794,10 @@ Checks if a SLSA provenance attestation is available
 size(predicates) > 0
 ```
 
-**On pass:** SLSA provenance attestation found
+**On pass:** Found an attested SLSA provenance of the artifact.
 
-**On fail:** No SLSA attestation found
-**Guidance:** Capture the build process in a SLSA provenance attestation
+**On fail:** No attested SLSA provenance of the artifact was found.
+**Guidance:** Build the artifact with a build system that writes SLSA provenance and publish the provenance in an attestation.
 
 
 ## User Guides Published
@@ -722,14 +821,18 @@ Checked through the project's Security Insights data with the `security-insights
 flowchart TD
     G["📂 OSPS-DO-01"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SI-HAS-DOCUMENTATION"]
+    G_B0 --> G_B0_P0["🛡️ Documentation Linked"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SI-HAS-DOCUMENTATION`
+#### Documentation Linked
 
-Ensure the detailed-guide field in SI is populated
+Checks that the project **links to its documentation**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.
+
+The policy passes when the file links to the detailed guide of the project, in `project.documentation.detailed-guide`. The document the link points to is not read.
+
+The field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.
 
 ##### Overview
 
@@ -743,7 +846,7 @@ Ensure the detailed-guide field in SI is populated
 
 ##### Tenets
 
-###### Tenet: `tenet-1`
+###### Tenet: `00`
 
 **Attestation types:**
 - `https://github.com/ossf/security-insights-spec`
@@ -753,12 +856,12 @@ Ensure the detailed-guide field in SI is populated
 size(predicates) > 0
 ```
 
-**On pass:** Security Insights attestation found
+**On pass:** Found an attested Security Insights file.
 
-**On fail:** No Security Insights attestation found
-**Guidance:** Capture your security insights flile in an attestations at build point
+**On fail:** No attested Security Insights file was found.
+**Guidance:** Add a Security Insights file to the repository and publish it in an attestation.
 
-###### Tenet: `tenet-2`
+###### Tenet: `01`
 
 **Attestation types:**
 - `https://github.com/ossf/security-insights-spec`
@@ -769,12 +872,12 @@ outputs["docs"] != ""
 ```
 
 **Outputs:**
-- `docs`: `"documentation" in predicates[0].data.project ? ("detailed-guide" in predicat...`
+- `docs`: `has(predicates[0].data.project) && "documentation" in predicates[0].data.proj...`
 
-**On pass:** Documentation link found in SECURITY_INSIGHTS.yaml
+**On pass:** The Security Insights file links to the project's detailed guide.
 
-**On fail:** No documentation link found in SI
-**Guidance:** Add a security insights file to your repository and define a documentation link
+**On fail:** The Security Insights file does not link to the project's detailed guide.
+**Guidance:** Link to the documentation of the project from the Security Insights file, under project.documentation.detailed-guide.
 
 
 ## Defect Reporting Mechanism
@@ -798,14 +901,23 @@ Checked through the project's Security Insights data with the `security-insights
 flowchart TD
     G["📂 OSPS-DO-02"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SI-VULN-REPORTING"]
+    G_B0 --> G_B0_P0["🛡️ Vulnerability Reports Accepted"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SI-VULN-REPORTING`
+#### Vulnerability Reports Accepted
 
-Checks SI data for a vulnerability reporting link and ensures reports are accepted
+Checks that the project **accepts vulnerability reports and names who to send them to**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.
+
+The policy passes when, under `project.vulnerability-reporting`:
+
+- `reports-accepted` is true, and
+- there is a `contact` to send the reports to.
+
+The contact itself is not read.
+
+The field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.
 
 ##### Overview
 
@@ -819,7 +931,7 @@ Checks SI data for a vulnerability reporting link and ensures reports are accept
 
 ##### Tenets
 
-###### Tenet: `tenet-1`
+###### Tenet: `01`
 
 **Attestation types:**
 - `https://github.com/ossf/security-insights-spec`
@@ -830,14 +942,14 @@ outputs["reporting"]
 ```
 
 **Outputs:**
-- `reporting`: `"vulnerability-reporting" in predicates[0].data.project ? ("reports-accepted"...`
+- `reporting`: `has(predicates[0].data.project) && "vulnerability-reporting" in predicates[0]...`
 
-**On pass:** Project accepts vulnerability reports according to SECURITY_INSIGHTS.yml
+**On pass:** The Security Insights file says the project accepts vulnerability reports.
 
-**On fail:** No vulnerability reports found in SI
-**Guidance:** Add a security insights file to your repository and define reports-accepted as true under vulnerability-reporting
+**On fail:** The Security Insights file does not say the project accepts vulnerability reports.
+**Guidance:** Set reports-accepted to true in the Security Insights file, under project.vulnerability-reporting.
 
-###### Tenet: `tenet-2`
+###### Tenet: `02`
 
 **Attestation types:**
 - `https://github.com/ossf/security-insights-spec`
@@ -848,12 +960,12 @@ outputs["vulnerability-report-contact"]
 ```
 
 **Outputs:**
-- `vulnerability-report-contact`: `"vulnerability-reporting" in predicates[0].data.project ? ("contact" in predi...`
+- `vulnerability-report-contact`: `has(predicates[0].data.project) && "vulnerability-reporting" in predicates[0]...`
 
-**On pass:** Vulnerability report contact found
+**On pass:** The Security Insights file has a contact for vulnerability reports.
 
-**On fail:** No contact information found in SECURITY_INSIGHTS.yml
-**Guidance:** Add contact data in the project's SECURITY_INSIGHTS.yml file, under vulnerability-reporting
+**On fail:** The Security Insights file has no contact for vulnerability reports.
+**Guidance:** Name who receives vulnerability reports in the Security Insights file, under project.vulnerability-reporting.contact.
 
 
 ## Release Verification Instructions
@@ -877,14 +989,18 @@ Checked through the project's Security Insights data with the `security-insights
 flowchart TD
     G["📂 OSPS-DO-03"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SI-SIGNATURE-VERIFY"]
+    G_B0 --> G_B0_P0["🛡️ Signature Verification Instructions"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SI-SIGNATURE-VERIFY`
+#### Signature Verification Instructions
 
-Ensures the security insights file links a signature verification document
+Checks that the project **tells its users how to verify its signatures**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.
+
+The policy passes when the file links to the instructions to verify the signatures of the project's releases, in `project.documentation.signature-verification`. The document the link points to is not read.
+
+The field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.
 
 ##### Overview
 
@@ -911,10 +1027,10 @@ outputs['verify'] != ''
 **Outputs:**
 - `verify`: `has(predicates[0].data.project) ? (has(predicates[0].data.project.documentati...`
 
-**On pass:** Signature verification instructions found in SECURITY_INSIGHTS.yml
+**On pass:** The Security Insights file links to the instructions to verify signatures.
 
-**On fail:** No verification instructions found in SI
-**Guidance:** Point to instructions to verify your signatures in SECURITY_INSIGHTS.aml
+**On fail:** The Security Insights file does not link to instructions to verify signatures.
+**Guidance:** Write down how to verify the signatures of the project's releases and link to the document from the Security Insights file, under project.documentation.signature-verification.
 
 
 ## Support Scope and Duration
@@ -938,14 +1054,16 @@ Checked with the `openeox/has-openeox` policy, which requires an OpenEoX stateme
 flowchart TD
     G["📂 OSPS-DO-04"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ OPENEOX-EXISTS"]
+    G_B0 --> G_B0_P0["🛡️ OpenEoX Data Available"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `OPENEOX-EXISTS`
+#### OpenEoX Data Available
 
-Ensures there is an openeox attestation
+Checks that the project **says when support for the artifact ends**, by looking for an attested [OpenEoX](https://openeox.org) document about it.
+
+OpenEoX is the OASIS format for the end of life and end of security support dates of a product. The policy only looks for the attestation: the dates in it are not read, and a product whose support has ended passes as one that is supported does. Policies that read the dates can build on it.
 
 ##### Overview
 
@@ -970,10 +1088,10 @@ Ensures there is an openeox attestation
 size(predicates) > 0
 ```
 
-**On pass:** Found an OpenEoX statement with the artifact's EOS.
+**On pass:** Found an attested OpenEoX document about the artifact.
 
-**On fail:** No OpenEOX data found.
-**Guidance:** Capture the project End of Support in an OpenEOX file.
+**On fail:** No attested OpenEoX document about the artifact was found.
+**Guidance:** Write the end of life and end of security support dates of the project in an OpenEoX document and publish it in an attestation.
 
 
 ## Security Update Scope and Duration
@@ -997,14 +1115,16 @@ Checked with the `openeox/has-openeox` policy, which requires an OpenEoX stateme
 flowchart TD
     G["📂 OSPS-DO-05"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ OPENEOX-EXISTS"]
+    G_B0 --> G_B0_P0["🛡️ OpenEoX Data Available"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `OPENEOX-EXISTS`
+#### OpenEoX Data Available
 
-Ensures there is an openeox attestation
+Checks that the project **says when support for the artifact ends**, by looking for an attested [OpenEoX](https://openeox.org) document about it.
+
+OpenEoX is the OASIS format for the end of life and end of security support dates of a product. The policy only looks for the attestation: the dates in it are not read, and a product whose support has ended passes as one that is supported does. Policies that read the dates can build on it.
 
 ##### Overview
 
@@ -1029,10 +1149,10 @@ Ensures there is an openeox attestation
 size(predicates) > 0
 ```
 
-**On pass:** Found an OpenEoX statement with the artifact's EOS.
+**On pass:** Found an attested OpenEoX document about the artifact.
 
-**On fail:** No OpenEOX data found.
-**Guidance:** Capture the project End of Support in an OpenEOX file.
+**On fail:** No attested OpenEoX document about the artifact was found.
+**Guidance:** Write the end of life and end of security support dates of the project in an OpenEoX document and publish it in an attestation.
 
 
 ## Dependency Management Policy
@@ -1056,14 +1176,16 @@ Checked through the project's Security Insights data with the `security-insights
 flowchart TD
     G["📂 OSPS-DO-06"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SI-DEPENDENCY-POLICY"]
+    G_B0 --> G_B0_P0["🛡️ Dependency Policy Linked"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SI-DEPENDENCY-POLICY`
+#### Dependency Policy Linked
 
-Checks security insights to ensure it links to a dependency policy
+Checks that the project **publishes how it manages its dependencies**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.
+
+The policy passes when the file links to the dependency management policy of the repository, in `repository.documentation.dependency-management-policy`. The document the link points to is not read.
 
 ##### Overview
 
@@ -1090,10 +1212,10 @@ outputs.deppolicy != ''
 **Outputs:**
 - `deppolicy`: `has(predicates[0].data.repository) ? (has(predicates[0].data.repository.docum...`
 
-**On pass:** Found a link to the projects dependency policy in SECURITY_INSIGHTS.yml
+**On pass:** The Security Insights file links to the dependency management policy.
 
-**On fail:** Could not detect a dependency policy in the Security Insights file.
-**Guidance:** Add a changelog entry to your SI file under repository.documentation.dependency-management-policy.
+**On fail:** The Security Insights file does not link to a dependency management policy.
+**Guidance:** Write down how the project chooses, updates and checks its dependencies, and link to the document from the Security Insights file, under repository.documentation.dependency-management-policy.
 
 
 ## Roles and Responsibilities Published
@@ -1117,14 +1239,18 @@ Checked through the project's Security Insights data with the `security-insights
 flowchart TD
     G["📂 OSPS-GV-01"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SI-ROLES"]
+    G_B0 --> G_B0_P0["🛡️ Administrators Listed"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SI-ROLES`
+#### Administrators Listed
 
-Check the security insights file to ensure administrators are set
+Checks that the project **names its administrators**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.
+
+The policy passes when the file lists at least one administrator of the project, in `project.administrators`. Who they are is not read.
+
+The field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.
 
 ##### Overview
 
@@ -1145,16 +1271,16 @@ Check the security insights file to ensure administrators are set
 
 **Evaluation:**
 ```cel
-outputs.admins.found 
+outputs.admins.found && size(outputs.admins.admins) > 0
 ```
 
 **Outputs:**
 - `admins`: `has(predicates[0].data.project) ? (has(predicates[0].data.project.administrat...`
 
-**On pass:** Administrators listed in Securty Insights
+**On pass:** The Security Insights file lists the administrators of the project.
 
-**On fail:** Security Insights has no project administrators
-**Guidance:** List the project admins in your SI yaml under repository.administrators
+**On fail:** The Security Insights file lists no administrators of the project.
+**Guidance:** List the people who administer the project in the Security Insights file, under project.administrators.
 
 
 ## Public Discussion Mechanisms
@@ -1178,14 +1304,16 @@ Checked through the attested repository data with the `snappy/repo-issues` polic
 flowchart TD
     G["📂 OSPS-GV-02"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SNAPPY-REPO-HAS-ISSUES"]
+    G_B0 --> G_B0_P0["🛡️ Issues Enabled"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SNAPPY-REPO-HAS-ISSUES`
+#### Issues Enabled
 
-Checks if a repository has issues enabled
+Checks that the **repository takes issues**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.
+
+The policy passes when the issues feature of the repository is enabled (`has_issues`), and fails when it is off or when there is no snapshot of the repository.
 
 ##### Overview
 
@@ -1199,7 +1327,7 @@ Checks if a repository has issues enabled
 
 ##### Tenets
 
-###### Tenet: `tenet-1`
+###### Tenet: `00`
 
 **Attestation types:**
 - `http://github.com/carabiner-dev/snappy/specs/github/repo.yaml`
@@ -1210,7 +1338,10 @@ Checks if a repository has issues enabled
 size(predicates) > 0
 ```
 
-**On pass:** Found attested repository data
+**On pass:** Found an attested snapshot of the repository.
+
+**On fail:** No attested snapshot of the repository was found.
+**Guidance:** Take a snapshot of the repository with snappy (the github/repo spec) and publish it in an attestation.
 
 ###### Tenet: `01`
 
@@ -1226,10 +1357,10 @@ outputs["issues"]
 **Outputs:**
 - `issues`: `has(predicates[0].data.values.has_issues) ? predicates[0].data.values.has_iss...`
 
-**On pass:** Issues feature is enabled in the repository
+**On pass:** Issues are enabled in the repository.
 
-**On fail:** Issues are not enabled in the repo
-**Guidance:** Turn on the issues setting in the repository
+**On fail:** Issues are not enabled in the repository.
+**Guidance:** Turn on Issues in the settings of the repository, under Features.
 
 
 ## Contribution Guide Published
@@ -1253,14 +1384,24 @@ Checked through the release SBOM with the `sbom/sbom-contains-contributing-md` p
 flowchart TD
     G["📂 OSPS-GV-03"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ sbom-contains-contributing-md"]
+    G_B0 --> G_B0_P0["🛡️ Contributing Guide in SBOM"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `sbom-contains-contributing-md`
+#### Contributing Guide in SBOM
 
-Checks for a CONTRIBUTING.md file in the SBOM
+Checks that the project has a **contributing guide** in its repository, by looking for it among the files listed in its SBOM.
+
+A file counts when it is named `CONTRIBUTING`, alone or with a `.md`, `.rst`, `.txt` or `.adoc` extension, and is in one of the places a contributing guide is looked for:
+
+- the top of the repository
+- `docs/`
+- `.github/`
+
+Upper and lower case are not told apart. A file of that name anywhere else, such as in the code of a dependency, does not count.
+
+The policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files.
 
 ##### Overview
 
@@ -1278,6 +1419,7 @@ Checks for a CONTRIBUTING.md file in the SBOM
 
 **Attestation types:**
 - `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
 - `https://cyclonedx.org/bom`
 
 **Evaluation:**
@@ -1286,12 +1428,12 @@ size(outputs['files']) > 0
 ```
 
 **Outputs:**
-- `files`: `sboms[0].get_node_list().get_nodes().filter(n, n.name == "CONTRIBUTING.md")`
+- `files`: `sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n....`
 
-**On pass:** Found a CONTRIBUTING.md file
+**On pass:** Found the project's contributing guide in its SBOM.
 
-**On fail:** Repository has no CONTRIBUTING.md file
-**Guidance:** Write up the project's contribution process into a CONTRIBUTING.md file and check it into the repository.
+**On fail:** Could not find a contributing guide among the files in the SBOM.
+**Guidance:** Write up how to contribute to the project in a CONTRIBUTING.md file at the top of the repository, in docs/ or in .github/. If the file is there, check that the SBOM lists the project's files.
 
 
 ## Formal Review of Permission Grants
@@ -1369,14 +1511,25 @@ Checked through the release SBOM with the `sbom/sbom-licenses-are-foss` policy.
 flowchart TD
     G["📂 OSPS-LE-02"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ sbom-licenses-are-foss"]
+    G_B0 --> G_B0_P0["🛡️ Open Source Licenses"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `sbom-licenses-are-foss`
+#### Open Source Licenses
 
-License of the top-level components is OSI/FSF approved
+Checks that **every license in the SBOM** is an open source license: those of the project and those of each of its dependencies and files.
+
+The policy reads the licenses of all the components the SBOM lists and fails when:
+
+- one of them is not an approved license, or
+- no component in the SBOM has a license.
+
+A component with no license is passed over: the policy checks the licenses there are, not that each component has one.
+
+The licenses approved are those the [OSI](https://opensource.org/licenses) or the [FSF](https://www.gnu.org/licenses/license-list.html) approve, by their [SPDX identifier](https://spdx.org/licenses/). A license written any other way, or an expression of several (`MIT OR Apache-2.0`), is not recognized.
+
+To check the license of the project alone, and not those of what it depends on, use `sbom-project-licenses-are-foss`.
 
 ##### Overview
 
@@ -1394,22 +1547,22 @@ License of the top-level components is OSI/FSF approved
 
 **Attestation types:**
 - `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
 - `https://cyclonedx.org/bom`
 
 **Evaluation:**
 ```cel
-outputs.licenses.all(license, license in outputs.license_list) && size(outputs.licenses) > 0
+size(outputs.licenses) > 0 && outputs.licenses.all(license, license in outputs.license_list)
 ```
 
 **Outputs:**
 - `license_list`: `['0BSD', 'AAL', 'AFL-1.1', 'AFL-1.2', 'AFL-2.0', 'AFL-2.1', 'AFL-3.0', 'AGPL-...`
-- `licenses`: `sboms[0].get_node_list().get_nodes().filter(n, size(n.licenses) > 0).map(n, n...`
-- `licenses_test`: `['AFL-2.1', 'Apache-2.0']`
+- `licenses`: `sboms[0].get_node_list().get_nodes().map(n, n.licenses).flatten()`
 
-**On pass:** Found a license file in the project's SBOM.
+**On pass:** Every license in the SBOM is an approved open source license.
 
-**On fail:** No licenses found in SBOM or licenses are not OSI approved
-**Guidance:** Ensure your SBOM has license info and that the licenses are OSI approved
+**On fail:** The SBOM has no licenses, or has licenses that are not approved open source licenses.
+**Guidance:** Generate the SBOM with a tool that records the license of each component. If a dependency has a license that the OSI or the FSF do not approve, replace it.
 
 
 ## License in a Well Known Location
@@ -1433,14 +1586,26 @@ Checked through the release SBOM with the `sbom/sbom-contains-license-file` poli
 flowchart TD
     G["📂 OSPS-LE-03"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ sbom-contains-license-file"]
+    G_B0 --> G_B0_P0["🛡️ License File in SBOM"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `sbom-contains-license-file`
+#### License File in SBOM
 
-Locate a license file in the project files
+Checks that the project has its **license** in its repository, by looking for it among the files listed in its SBOM.
+
+A file counts when it is at the top of the repository and is named:
+
+- `LICENSE` or `LICENCE`
+- `COPYING`
+- `UNLICENSE`
+
+alone or followed by a dot or a dash and anything else, as in `LICENSE.md`, `LICENSE-MIT` or `COPYING.LESSER`. Any file in a `LICENSE/` or `LICENSES/` directory at the top of the repository counts too. Upper and lower case are not told apart.
+
+A license file in another directory does not count: it is most often that of a dependency kept with the code.
+
+The policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files. It does not read the file: which license it is, is not checked.
 
 ##### Overview
 
@@ -1458,6 +1623,7 @@ Locate a license file in the project files
 
 **Attestation types:**
 - `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
 - `https://cyclonedx.org/bom`
 
 **Evaluation:**
@@ -1466,12 +1632,12 @@ size(outputs["files"]) > 0
 ```
 
 **Outputs:**
-- `files`: `sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'LICENSE' || n.name...`
+- `files`: `sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n....`
 
 **On pass:** Found a license file in the project's SBOM.
 
-**On fail:** Could not detect a license file in the SBOM.
-**Guidance:** Add a file named LICENSE to your project's codebase.
+**On fail:** Could not find a license file among the files in the SBOM.
+**Guidance:** Add the text of the project's license in a file named LICENSE at the top of the repository. If the file is there, check that the SBOM lists the project's files.
 
 
 ## Source Code Publicly Readable
@@ -1495,14 +1661,21 @@ Checked through the attested repository data with the `snappy/repo-public-git` p
 flowchart TD
     G["📂 OSPS-QA-01"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SNAPPY-REPO-PUBLIC-GIT"]
+    G_B0 --> G_B0_P0["🛡️ Public Git Repository"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SNAPPY-REPO-PUBLIC-GIT`
+#### Public Git Repository
 
-The repository is public and uses git as VCS.
+Checks that the **code of the project is in a public git repository**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.
+
+The policy passes when:
+
+- the visibility of the repository is `public`, and
+- the repository has a git URL to read it from.
+
+It fails when the repository is private or internal.
 
 ##### Overview
 
@@ -1530,10 +1703,10 @@ outputs["public"]
 **Outputs:**
 - `public`: `has(predicates[0].data.values.visibility) ? predicates[0].data.values.visibil...`
 
-**On pass:** Code repository is public
+**On pass:** The repository is public.
 
-**On fail:** Repository is private
-**Guidance:** Enable public visibility in the repository settings
+**On fail:** The repository is not public.
+**Guidance:** Change the visibility of the repository to public in its settings.
 
 ###### Tenet: `02`
 
@@ -1549,10 +1722,10 @@ outputs["git"] != ''
 **Outputs:**
 - `git`: `has(predicates[0].data.values.git_url) ? predicates[0].data.values.git_url : '' `
 
-**On pass:** Code stored in git repository
+**On pass:** The code is in a git repository.
 
-**On fail:** No git repository found
-**Guidance:** Ensure the project's code is available in git or other VCS
+**On fail:** The snapshot of the repository has no git URL.
+**Guidance:** Keep the code of the project in a git repository. If it is, take the snapshot again with a snappy spec that keeps git_url.
 
 
 ## Software Dependencies Published
@@ -1576,14 +1749,21 @@ Checked with the `sbom/sbom-exists` policy, which requires an attested SBOM for 
 flowchart TD
     G["📂 OSPS-QA-02"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ sbom-exists"]
+    G_B0 --> G_B0_P0["🛡️ SBOM Available"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `sbom-exists`
+#### SBOM Available
 
-SBOM data found
+Checks that **an SBOM of the artifact is available**: an attestation with a software bill of materials whose subject is the artifact.
+
+The SBOM can be in either format:
+
+- [SPDX](https://spdx.dev), versions 2 and 3
+- [CycloneDX](https://cyclonedx.org)
+
+One is enough. The policy only looks for the attestation: what the SBOM lists is not read. The policies `sbom-has-versions`, `sbom-licenses-are-foss` and the `sbom-contains-*` ones build on it.
 
 ##### Overview
 
@@ -1597,22 +1777,23 @@ SBOM data found
 
 ##### Tenets
 
-###### Tenet: `tenet-1`
+###### Tenet: `01-spdx`
 
 **Attestation types:**
 - `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
 
 **Evaluation:**
 ```cel
 size(predicates) > 0
 ```
 
-**On pass:** Found attested SBOM (SPDX)
+**On pass:** Found an attested SPDX SBOM of the artifact.
 
-**On fail:** No SPDX SBOM found
-**Guidance:** Generate an SPDX SBOM from your code
+**On fail:** No attested SPDX SBOM of the artifact was found.
+**Guidance:** Generate an SBOM of the artifact, in SPDX or CycloneDX, and publish it in an attestation whose subject is the artifact.
 
-###### Tenet: `tenet-2`
+###### Tenet: `02-cyclonedx`
 
 **Attestation types:**
 - `https://cyclonedx.org/bom`
@@ -1622,10 +1803,10 @@ size(predicates) > 0
 size(predicates) > 0
 ```
 
-**On pass:** Found attested SBOM (CycloneDX)
+**On pass:** Found an attested CycloneDX SBOM of the artifact.
 
-**On fail:** No CycloneDX SBOM found
-**Guidance:** Generate a CycloneDX SBOM from your code
+**On fail:** No attested CycloneDX SBOM of the artifact was found.
+**Guidance:** Generate an SBOM of the artifact, in SPDX or CycloneDX, and publish it in an attestation whose subject is the artifact.
 
 
 ## Status Checks Before Merging
@@ -1649,14 +1830,18 @@ Checked through the attested branch protection rules with the `snappy/branch-sta
 flowchart TD
     G["📂 OSPS-QA-03"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SNAPPY-BRANCH-STATUS-CHECKS"]
+    G_B0 --> G_B0_P0["🛡️ Status Checks Required"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SNAPPY-BRANCH-STATUS-CHECKS`
+#### Status Checks Required
 
-Checks for a branch rule requiring PR status checks to pass
+Checks that **changes to the branch have to pass status checks before they merge**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.
+
+The policy passes when the branch has the **Require status checks to pass** rule (`required_status_checks`). Which checks the rule requires is not read.
+
+Only **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails.
 
 ##### Overview
 
@@ -1681,10 +1866,10 @@ Checks for a branch rule requiring PR status checks to pass
 has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.type == "required_status_checks") : false
 ```
 
-**On pass:** Status checks enforced
+**On pass:** Changes to the branch have to pass status checks.
 
-**On fail:** Add a branch rule to ensure status checks must pass
-**Guidance:** Enable "Require status checks to pass" in the repository branch rulesets
+**On fail:** The branch does not require status checks to pass.
+**Guidance:** Create a ruleset that targets the branch, enable "Require status checks to pass" in it and add the checks a change has to pass. The older branch protection rules are not read.
 
 
 ## Security Requirements on All Codebases
@@ -1708,14 +1893,18 @@ Checked through the project's Security Insights data with the `security-insights
 flowchart TD
     G["📂 OSPS-QA-04"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SI-HAS-SUBPROJECTS"]
+    G_B0 --> G_B0_P0["🛡️ Subprojects Declared"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SI-HAS-SUBPROJECTS`
+#### Subprojects Declared
 
-project has subprojects defined in Security Insights
+Checks that the project **lists its repositories**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.
+
+The policy passes when the file has the list of the repositories of the project, in `project.repositories`. The list itself is not read: one with no entries passes.
+
+The field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.
 
 ##### Overview
 
@@ -1742,10 +1931,10 @@ outputs.subprojects.found
 **Outputs:**
 - `subprojects`: `has(predicates[0].data.project) ? (has(predicates[0].data.project.repositorie...`
 
-**On pass:** Found a changelog entry in the project's security insights file.
+**On pass:** The Security Insights file lists the repositories of the project.
 
-**On fail:** Could not find subprojects in security insights.
-**Guidance:** Add a subprojects list (empty will do) to SI YAML under project.repositories
+**On fail:** The Security Insights file does not list the repositories of the project.
+**Guidance:** List the repositories of the project, this one and its subprojects, in the Security Insights file under project.repositories.
 
 
 ## No Executables in the Codebase
@@ -1769,14 +1958,20 @@ Checked through the attested OpenSSF Scorecard results with the `scorecard/binar
 flowchart TD
     G["📂 OSPS-QA-05"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SCORECARD-BINARY-ARTIFACTS"]
+    G_B0 --> G_B0_P0["🛡️ No Binary Artifacts"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SCORECARD-BINARY-ARTIFACTS`
+#### No Binary Artifacts
 
-Checks for binary artifacts in the repository
+Checks that the repository has **no generated executables checked in**, by reading the `Binary-Artifacts` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.
+
+Scorecard starts the check at 10 and takes a point off for each binary it finds, so 10 means it found none. The policy passes when the score of the check is at least the minimum.
+
+The minimum is a context value, `minBinaryArtifactsScore`, **10** by default. Lower it to let a project keep some binaries: 8 allows two.
+
+The policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.
 
 ##### Overview
 
@@ -1788,6 +1983,12 @@ Checks for binary artifacts in the repository
 | **Tenets** | 1 |
 | **Enforce** | ON |
 
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `minBinaryArtifactsScore` | int | no | `10` |
+
 ##### Tenets
 
 ###### Tenet: `01-scorecard`
@@ -1797,16 +1998,16 @@ Checks for binary artifacts in the repository
 
 **Evaluation:**
 ```cel
-outputs.bin_artifacts_checks.all(c, c.score == 10)
+size(outputs.bin_artifacts_checks) > 0 && outputs.bin_artifacts_checks.all(c, c.score >= int(context.minBinaryArtifactsScore))
 ```
 
 **Outputs:**
 - `bin_artifacts_checks`: `has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name =...`
 
-**On pass:** Scorecard did not detect any binaries in the repo
+**On pass:** The Scorecard Binary-Artifacts check scores at least the minimum.
 
-**On fail:** Scorecard detected binaries in the repository
-**Guidance:** Check your codebase and remove any checked-in executables
+**On fail:** The Scorecard Binary-Artifacts check scores below the minimum, or the results do not have it.
+**Guidance:** Remove the executables checked into the repository and build them from source, then attest the Scorecard results again. The check's details in the Scorecard results list the files.
 
 
 ## Automated Tests in CI/CD
@@ -1830,14 +2031,23 @@ Checked with the `test-results/tests-pass` policy, which requires an attested te
 flowchart TD
     G["📂 OSPS-QA-06"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ test-results-pass"]
+    G_B0 --> G_B0_P0["🛡️ Tests Pass"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `test-results-pass`
+#### Tests Pass
 
-Verify that test results recored in an attestation pass
+Checks that **the tests of the artifact were run and passed**, by reading an attested test run in the in-toto [test result](https://github.com/in-toto/attestation/blob/main/spec/predicates/test-result.md) format.
+
+The policy passes when there is a test result of the artifact and:
+
+- its overall `result` is `PASSED`, and
+- it lists no failed tests (`failedTests`).
+
+A run that ended with warnings (`WARNED`) or failures (`FAILED`) fails the policy. The `result` is read in any case, and `pass` is taken as `PASSED`: some tools write it that way.
+
+Which tests ran is not read: a run with a single test passes as one with a thousand does. When there are several test results of the artifact, the first is read.
 
 ##### Overview
 
@@ -1861,10 +2071,10 @@ Verify that test results recored in an attestation pass
 size(predicates) > 0
 ```
 
-**On pass:** Attested test run found
+**On pass:** Found an attested test run of the artifact.
 
-**On fail:** No attested test runs found
-**Guidance:** Generate a test-run attestation to capture the results of your unit tests
+**On fail:** No attested test run of the artifact was found.
+**Guidance:** Run the tests of the project in CI and publish their result in an in-toto test result attestation, with a tool such as beaker.
 
 ###### Tenet: `01b`
 
@@ -1873,16 +2083,17 @@ size(predicates) > 0
 
 **Evaluation:**
 ```cel
-outputs.result == 'pass' 
+outputs.result in ['passed', 'pass'] && outputs.failed == 0
 ```
 
 **Outputs:**
-- `result`: `has(predicates[0].data.result) ? predicates[0].data.result : '' `
+- `failed`: `has(predicates[0].data.failedTests) ? size(predicates[0].data.failedTests) : 0`
+- `result`: `has(predicates[0].data.result) ? predicates[0].data.result.lowerAscii() : '' `
 
-**On pass:** All attested tests are passing
+**On pass:** The attested test run passed, with no failed tests.
 
-**On fail:** Some of the attested test runs failed
-**Guidance:** Check the output of your unit tests, ensure they are passing
+**On fail:** The attested test run did not pass, or it lists failed tests.
+**Guidance:** Fix the tests that fail and run them again. The failedTests field of the attestation names them.
 
 
 ## Merge Approvals Required
@@ -1906,14 +2117,29 @@ Checked through the attested OpenSSF Scorecard results with the `scorecard/code-
 flowchart TD
     G["📂 OSPS-QA-07"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SCORECARD-CODE-REVIEW"]
+    G_B0 --> G_B0_P0["🛡️ Code Review Required"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SCORECARD-CODE-REVIEW`
+#### Code Review Required
 
-VCS MUST require at least one non-author approval of changes to the primary branch.
+Checks that **changes to the project are reviewed by someone else before they merge**, by reading the `Code-Review` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.
+
+Scorecard looks at the last 30 or so changes and scores the check in steps:
+
+| Score | The recent changes |
+|---|---|
+| 10 | all reviewed |
+| 7 | changes by bots merged without review |
+| 3 | one change by a person merged without review |
+| 0 | several changes by people merged without review |
+
+The policy passes when the score of the check is at least the minimum. It reads what was done, not what the repository requires: a rule that asks for reviews does not pass a project whose recent changes skipped it.
+
+The minimum is a context value, `minCodeReviewScore`, **7** by default. That is every change by a person reviewed. Set it to 10 to ask the same of the changes by bots.
+
+The policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.
 
 ##### Overview
 
@@ -1925,6 +2151,12 @@ VCS MUST require at least one non-author approval of changes to the primary bran
 | **Tenets** | 1 |
 | **Enforce** | ON |
 
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `minCodeReviewScore` | int | no | `7` |
+
 ##### Tenets
 
 ###### Tenet: `01-scorecard`
@@ -1934,16 +2166,16 @@ VCS MUST require at least one non-author approval of changes to the primary bran
 
 **Evaluation:**
 ```cel
-outputs.codereview.all(c, c.score == 10)
+size(outputs.codereview) > 0 && outputs.codereview.all(c, c.score >= int(context.minCodeReviewScore))
 ```
 
 **Outputs:**
 - `codereview`: `has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name =...`
 
-**On pass:** Scorecard reports code review is required for changes
+**On pass:** The Scorecard Code-Review check scores at least the minimum.
 
-**On fail:** Scorecard detected code review is not enabled in the repository
-**Guidance:** Ensure your repo requires a review from another party for every pull request
+**On fail:** The Scorecard Code-Review check scores below the minimum, or the results do not have it.
+**Guidance:** Have every pull request approved by someone other than its author before it merges, and require it with a branch rule. The score looks at the last 30 or so changes, so it recovers as reviewed changes merge. Then attest the Scorecard results again.
 
 
 ## System Design Documentation
@@ -2075,14 +2307,16 @@ Checked through the project's Security Insights data with the `security-insights
 flowchart TD
     G["📂 OSPS-SA-03"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SI-ASSESSMENTS"]
+    G_B0 --> G_B0_P0["🛡️ Security Assessments Listed"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SI-ASSESSMENTS`
+#### Security Assessments Listed
 
-Checks for assessments URL set in security insights
+Checks that the project **lists its security assessments**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.
+
+The policy passes when the file has security assessments under `repository.security.assessments`: the project's own (`self`) or those of third parties (`third-party`). What the assessments say, and how old they are, is not read.
 
 ##### Overview
 
@@ -2109,10 +2343,10 @@ size(outputs.assessments) > 0
 **Outputs:**
 - `assessments`: `has(predicates[0].data.repository) && has(predicates[0].data.repository.secur...`
 
-**On pass:** Found at least one security assessment listed in security insights.
+**On pass:** The Security Insights file lists a security assessment.
 
-**On fail:** No assessments found in security insights
-**Guidance:** Perform a security assessment on your project and record it in SECURITY_INSIGHTS.yml
+**On fail:** The Security Insights file lists no security assessment.
+**Guidance:** Assess the security of the project and record the assessment in the Security Insights file, under repository.security.assessments.
 
 
 ## Coordinated Vulnerability Disclosure Policy
@@ -2136,14 +2370,24 @@ Checked through the release SBOM with the `sbom/sbom-contains-security-md` polic
 flowchart TD
     G["📂 OSPS-VM-01"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ sbom-contains-security-md"]
+    G_B0 --> G_B0_P0["🛡️ Security Policy in SBOM"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `sbom-contains-security-md`
+#### Security Policy in SBOM
 
-Checks an SBOM's files for a SECURITY.md file
+Checks that the project has a **security policy** in its repository, by looking for it among the files listed in its SBOM.
+
+A file counts when it is named `SECURITY`, alone or with a `.md`, `.rst`, `.txt` or `.adoc` extension, and is in one of the places a security policy is looked for:
+
+- the top of the repository
+- `docs/`
+- `.github/`
+
+Upper and lower case are not told apart. A file of that name anywhere else, such as in the code of a dependency, does not count.
+
+The policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files.
 
 ##### Overview
 
@@ -2161,6 +2405,7 @@ Checks an SBOM's files for a SECURITY.md file
 
 **Attestation types:**
 - `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
 - `https://cyclonedx.org/bom`
 
 **Evaluation:**
@@ -2169,12 +2414,12 @@ size(outputs["files"]) > 0
 ```
 
 **Outputs:**
-- `files`: `sboms[0].get_node_list().get_nodes().filter(n, (n.name == 'SECURITY.md' ))`
+- `files`: `sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n....`
 
-**On pass:** Found a SECURITY.md file in the project's SBOM.
+**On pass:** Found the project's security policy in its SBOM.
 
-**On fail:** Could not detect a SECURITY.md file in the SBOM.
-**Guidance:** Add a file named SECURITY.md to your project's vulnerability disclosure policy
+**On fail:** Could not find a security policy among the files in the SBOM.
+**Guidance:** Write how to report a vulnerability to the project in a SECURITY.md file at the top of the repository, in docs/ or in .github/. If the file is there, check that the SBOM lists the project's files.
 
 
 ## Vulnerability Reporting Contacts
@@ -2198,14 +2443,18 @@ Checked through the project's Security Insights data with the `security-insights
 flowchart TD
     G["📂 OSPS-VM-02"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SI-VULN-REP-CONTACT"]
+    G_B0 --> G_B0_P0["🛡️ Vulnerability Reporting Contact"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SI-VULN-REP-CONTACT`
+#### Vulnerability Reporting Contact
 
-Ensures there is a contact for vulnerability reporting in SI
+Checks that the project **names who to report a vulnerability to**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.
+
+The policy passes when the file has a contact for vulnerability reports, in `project.vulnerability-reporting.contact`. Whether the project accepts reports is checked by `SI-VULN-REPORTING`.
+
+The field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.
 
 ##### Overview
 
@@ -2232,10 +2481,10 @@ outputs.contact != null
 **Outputs:**
 - `contact`: `has(predicates[0].data.project) ? ('vulnerability-reporting' in predicates[0]...`
 
-**On pass:** Found vulnerability reporting contact in Security Insights
+**On pass:** The Security Insights file has a contact for vulnerability reports.
 
-**On fail:** No vulnerability reporting contact found in SI
-**Guidance:** Add a vulnerability reporting contact under the project data in the SI yaml file
+**On fail:** The Security Insights file has no contact for vulnerability reports.
+**Guidance:** Name who receives vulnerability reports in the Security Insights file, under project.vulnerability-reporting.contact.
 
 
 ## Discovered Vulnerabilities Published
@@ -2260,18 +2509,35 @@ flowchart TD
     G["📂 OSPS-VM-04"]
     G --> G_M{"ANY block passing suffices"}
     G_M --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ OPENVEX-VULNS-ARE-VEXED"]
+    G_B0 --> G_B0_P0["🛡️ Vulnerabilities Published and Vexed"]
     G_M --> G_B1["⚡ Block 2"]
-    G_B1 --> G_B1_P0["🛡️ grype-no-vulns"]
+    G_B1 --> G_B1_P0["🛡️ No Grype Vulnerabilities"]
     G_M --> G_B2["⚡ Block 3"]
-    G_B2 --> G_B2_P0["🛡️ trivy-no-vulns"]
+    G_B2 --> G_B2_P0["🛡️ No Trivy Vulnerabilities"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `OPENVEX-VULNS-ARE-VEXED`
+#### Vulnerabilities Published and Vexed
 
-The project MUST publicly publish data about discovered vulnerabilities
+Checks that the project **publishes the vulnerabilities found in the artifact and accounts in VEX for those that do not affect it**, by reading its attested [OSV](https://ossf.github.io/osv-schema/) vulnerability report with the project's VEX data applied to it.
+
+The policy passes when there is a vulnerability report of the artifact and:
+
+- the report has no findings, or
+- every finding in it is taken out by a VEX statement.
+
+It fails when there is no report, and when the report has a finding that no VEX statement accounts for.
+
+**How VEX is applied.** A finding is left out of the report when an [OpenVEX](https://openvex.dev) statement attested about the artifact says it does not affect it:
+
+- its `status` is `not_affected`,
+- its **product** is the artifact the policy verifies, named by its digest or its identifier, and
+- the vulnerable package is a **subcomponent** of that product, named by its package URL.
+
+A vulnerability is found in a component *of* the scanned artifact, so a statement that names the package as the product says nothing of the artifact and is not applied. Statements with another status (`affected`, `fixed`, `under_investigation`) do not take a finding out. When several statements speak of the same finding, the latest one counts.
+
+Only the findings in Go modules can be matched to a package URL today: those of other ecosystems stay in the report whatever the VEX data says.
 
 ##### Overview
 
@@ -2288,48 +2554,58 @@ The project MUST publicly publish data about discovered vulnerabilities
 ###### Tenet: `01`
 
 **Attestation types:**
-- `https://ossf.github.io/osv-schema/results@v1`
 - `https://ossf.github.io/osv-schema/results@v1.6.7`
-
-**Evaluation:**
-```cel
-size(predicates) > 0
-```
-
-**On pass:** Vulnerability report published
-
-**On fail:** A vulnerability report was found
-**Guidance:** The artifact was published with an attested OSV results
-
-###### Tenet: `02`
-
-**Attestation types:**
 - `https://ossf.github.io/osv-schema/results@v1`
-- `https://ossf.github.io/osv-schema/results@v1.6.7`
+- `https://ossf.github.io/osv-schema/results`
 - `https://openvex.dev/ns/v0.2.0`
 - `https://openvex.dev/ns`
 
 **Evaluation:**
 ```cel
-outputs.reports > 0 && (size(outputs.vulnerabilities) == 0 || outputs.vexes > 0)
+outputs.reports > 0
 ```
 
 **Outputs:**
 - `reports`: `size(predicates.filter(p, p.predicate_type.contains('osv-schema')))`
-- `vexes`: `size(predicates.filter(p, p.predicate_type.contains('openvex')))`
-- `vulnerabilities`: `predicates.filter(p, p.predicate_type.contains('osv-schema')).map(p, p.data.r...`
 
-**On pass:** No vulnerabilities and/or VEX data found
+**On pass:** Found an attested vulnerability report of the artifact.
 
-**On fail:** Unvexed vulnerabilities found
-**Guidance:** All vulnerabilities must be patched or accounted in VEX documents
+**On fail:** No attested vulnerability report of the artifact was found.
+**Guidance:** Scan the artifact for vulnerabilities with a tool that writes OSV results, such as osv-scanner, and publish the results in an attestation.
+
+###### Tenet: `02`
+
+**Attestation types:**
+- `https://ossf.github.io/osv-schema/results@v1.6.7`
+- `https://ossf.github.io/osv-schema/results@v1`
+- `https://ossf.github.io/osv-schema/results`
+- `https://openvex.dev/ns/v0.2.0`
+- `https://openvex.dev/ns`
+
+**Evaluation:**
+```cel
+outputs.reports > 0 && size(outputs.vulnerabilities) == 0
+```
+
+**Outputs:**
+- `reports`: `size(predicates.filter(p, p.predicate_type.contains('osv-schema')))`
+- `vulnerabilities`: `predicates.filter(p, p.predicate_type.contains('osv-schema')).map(p, has(p.da...`
+
+**On pass:** The vulnerability report has no findings, or VEX statements account for all of them.
+
+**On fail:** The vulnerability report has findings that no VEX statement accounts for.
+**Guidance:** Update the dependencies that have the vulnerabilities. For those that do not affect the artifact, publish an OpenVEX statement with the status not_affected, the artifact as its product and the vulnerable package as a subcomponent.
 
 
 ### Block: `block-2` (assert: AND)
 
-#### Policy: `grype-no-vulns`
+#### No Grype Vulnerabilities
 
-Ensures an attested grype vulnerability report contains no vulnerability matches
+Checks that **a grype scan of the artifact found no vulnerabilities**, by reading an attested [grype](https://github.com/anchore/grype) vulnerability report.
+
+The policy passes when the report has no matches at all and fails with any, whatever its severity. To let some severities through, use `grype-allow-severity`.
+
+VEX data is not applied here: to leave a match out, suppress it in grype's own configuration before the report is attested.
 
 ##### Overview
 
@@ -2343,7 +2619,7 @@ Ensures an attested grype vulnerability report contains no vulnerability matches
 
 ##### Tenets
 
-###### Tenet: `tenet-1`
+###### Tenet: `01-grype`
 
 **Attestation types:**
 - `https://predicates.policylabs.dev/grype/v1`
@@ -2356,17 +2632,21 @@ outputs.vulnCount == 0
 **Outputs:**
 - `vulnCount`: `has(predicate.data.matches) ? size(predicate.data.matches) : 0`
 
-**On pass:** Attested grype report has no vulnerability matches
+**On pass:** The attested grype report has no vulnerability matches.
 
 **On fail:** Attested grype report has {{ .Outputs.vulnCount }} vulnerability matches
-**Guidance:** Remediate or suppress the vulnerabilities reported by grype before this policy can pass
+**Guidance:** Update the packages grype reports as vulnerable, or suppress in grype's configuration the matches that do not apply, and attest the report again.
 
 
 ### Block: `block-3` (assert: AND)
 
-#### Policy: `trivy-no-vulns`
+#### No Trivy Vulnerabilities
 
-Ensures an attested trivy vulnerability report contains no vulnerabilities
+Checks that **a trivy scan of the artifact found no vulnerabilities**, by reading an attested [trivy](https://github.com/aquasecurity/trivy) vulnerability report.
+
+The policy passes when no target in the report has vulnerabilities and fails with any, whatever its severity. To let some severities through, use `trivy-allow-severity`.
+
+VEX data is not applied here: to leave a vulnerability out, give trivy the VEX document or an ignore file before the report is attested.
 
 ##### Overview
 
@@ -2380,7 +2660,7 @@ Ensures an attested trivy vulnerability report contains no vulnerabilities
 
 ##### Tenets
 
-###### Tenet: `tenet-1`
+###### Tenet: `01-trivy`
 
 **Attestation types:**
 - `https://predicates.policylabs.dev/trivy/v1`
@@ -2393,10 +2673,10 @@ outputs.vulnCount == 0
 **Outputs:**
 - `vulnCount`: `has(predicate.data.Results) ? size(predicate.data.Results.map(r, has(r.Vulner...`
 
-**On pass:** Attested trivy report has no vulnerabilities
+**On pass:** The attested trivy report has no vulnerabilities.
 
 **On fail:** Attested trivy report has {{ .Outputs.vulnCount }} vulnerabilities
-**Guidance:** Remediate or suppress the vulnerabilities reported by trivy before this policy can pass
+**Guidance:** Update the packages trivy reports as vulnerable, or give trivy a VEX document or an ignore file for those that do not apply, and attest the report again.
 
 
 ## No Exploitable Vulnerabilities
@@ -2420,14 +2700,31 @@ Checked with the `openvex/no-exploitable-vulns-osv` policy, which fails on findi
 flowchart TD
     G["📂 OSPS-VM-05"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ openvex-no-exploitable-vulns"]
+    G_B0 --> G_B0_P0["🛡️ No Exploitable Vulnerabilities"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `openvex-no-exploitable-vulns`
+#### No Exploitable Vulnerabilities
 
-Ensure the project has no exploitable vulnerabilities
+Checks that the artifact has **no known vulnerabilities that affect it**, by reading its attested [OSV](https://ossf.github.io/osv-schema/) vulnerability report with the project's VEX data applied to it.
+
+The policy passes when:
+
+- the report has no findings, or
+- every finding in it is taken out by a VEX statement.
+
+It fails when a finding is left, and when there is no vulnerability report of the artifact.
+
+**How VEX is applied.** A finding is left out of the report when an [OpenVEX](https://openvex.dev) statement attested about the artifact says it does not affect it:
+
+- its `status` is `not_affected`,
+- its **product** is the artifact the policy verifies, named by its digest or its identifier, and
+- the vulnerable package is a **subcomponent** of that product, named by its package URL.
+
+A vulnerability is found in a component *of* the scanned artifact, so a statement that names the package as the product says nothing of the artifact and is not applied. Statements with another status (`affected`, `fixed`, `under_investigation`) do not take a finding out. When several statements speak of the same finding, the latest one counts.
+
+Only the findings in Go modules can be matched to a package URL today: those of other ecosystems stay in the report whatever the VEX data says.
 
 ##### Overview
 
@@ -2448,19 +2745,21 @@ Ensure the project has no exploitable vulnerabilities
 - `https://ossf.github.io/osv-schema/results@v1`
 - `https://ossf.github.io/osv-schema/results`
 - `https://openvex.dev/ns/v0.2.0`
+- `https://openvex.dev/ns`
 
 **Evaluation:**
 ```cel
-outputs.vulnerabilities == null ? true : size(outputs.vulnerabilities) == 0
+outputs.reports > 0 && size(outputs.vulnerabilities) == 0
 ```
 
 **Outputs:**
-- `vulnerabilities`: `predicates[0].data.results.map(r, has(r.packages), r.packages.map(p, p.vulner...`
+- `reports`: `size(predicates.filter(p, p.predicate_type.contains('osv-schema')))`
+- `vulnerabilities`: `predicates.filter(p, p.predicate_type.contains('osv-schema')).map(p, has(p.da...`
 
-**On pass:** No exploitable vulnerabilities found
+**On pass:** The vulnerability report has no findings that affect the artifact.
 
-**On fail:** Vulnerabilities found in code dependencies
-**Guidance:** A scan of your source code found vulnerabilities. Ensure your dependencies are up to date or issue VEX documents to supress them.
+**On fail:** The vulnerability report has findings that no VEX statement takes out, or there is no vulnerability report.
+**Guidance:** Update the dependencies that have the vulnerabilities. For those that do not affect the artifact, publish an OpenVEX statement with the status not_affected, the artifact as its product and the vulnerable package as a subcomponent.
 
 
 ## Application Security Testing Enforced
@@ -2484,14 +2783,22 @@ Checked through the attested OpenSSF Scorecard results with the `scorecard/sast`
 flowchart TD
     G["📂 OSPS-VM-06"]
     G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ SCORECARD-SAST"]
+    G_B0 --> G_B0_P0["🛡️ SAST Tooling in Use"]
 ```
 
 ### Block: `block-1` (assert: AND)
 
-#### Policy: `SCORECARD-SAST`
+#### SAST Tooling in Use
 
-Checks the SAST score in a scorecard attestation
+Checks that the project **runs a static analysis (SAST) tool on its code**, by reading the `SAST` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.
+
+Scorecard looks for a CodeQL workflow and for known tools, such as CodeQL and SonarCloud, running on the recent pull requests. It scores 10 when a tool ran on every recent change, at least 7 when CodeQL is set up in a workflow but did not run on all of them, and less when no tool is set up and only some changes were analyzed. The policy passes when the score of the check is at least the minimum.
+
+Scorecard only knows some tools: a project that uses another one can score low here.
+
+The minimum is a context value, `minSASTScore`, **7** by default. That is a tool set up. Set it to 10 to ask that it ran on every recent change.
+
+The policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.
 
 ##### Overview
 
@@ -2503,6 +2810,12 @@ Checks the SAST score in a scorecard attestation
 | **Tenets** | 1 |
 | **Enforce** | ON |
 
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `minSASTScore` | int | no | `7` |
+
 ##### Tenets
 
 ###### Tenet: `01-scorecard`
@@ -2512,15 +2825,15 @@ Checks the SAST score in a scorecard attestation
 
 **Evaluation:**
 ```cel
-outputs.sast.all(c, c.score == 10)
+size(outputs.sast) > 0 && outputs.sast.all(c, c.score >= int(context.minSASTScore))
 ```
 
 **Outputs:**
 - `sast`: `has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name =...`
 
-**On pass:** Scorecard detected a SAST tool
+**On pass:** The Scorecard SAST check scores at least the minimum.
 
-**On fail:** Scorecard did not detect a SAST tool
-**Guidance:** Configure a SAST tool like CodeQL in your repo and reattest the scorecard
+**On fail:** The Scorecard SAST check scores below the minimum, or the results do not have it.
+**Guidance:** Set up a static analysis tool that Scorecard knows, such as CodeQL with github/codeql-action, to run on every pull request. Then attest the Scorecard results again.
 
 
