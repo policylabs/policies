@@ -1,20 +1,21 @@
 {
   "id": "SI-HAS-DOCUMENTATION",
   "meta": {
-    "description": "Reads the project's attested [Security Insights](https://github.com/ossf/security-insights-spec) file. Fails when the detailed guide field is not set.",
+    "description": "Checks that the project **links to its documentation**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file links to the detailed guide of the project, in `project.documentation.detailed-guide`. The document the link points to is not read.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "has-documentation.hjson",
       "digest": {
-        "sha256": "a48cd021b42b959c1f535b7bf005e2cb75202d5eb04f6cdc63f40adbbc2944ef",
-        "sha512": "943078ae0e24aa965ed25a209c70ce01bf894fdd26b27cf1b2e42f1ac3bb8a9a9af70df9206456d45765030d6214f857a989a50f9fc595e2df77055eae99f306"
+        "sha256": "6a4788419b740fb24c3f6c852b182aff9bb233bab3a3d88395490c847e7fcd82",
+        "sha512": "b26fce4132cf1efbc39da1c8f6504f76f4c49e47f84ac706a653a9fd7f4b5c0cf8f9739d03732ade628f0b1ba6224dbc252f6308e1f6de142d2c4ff4c66c06e3"
       }
     },
     "name": "Documentation Linked"
   },
   "tenets": [
     {
+      "id": "00",
       "code": "size(predicates) > 0",
       "predicates": {
         "types": [
@@ -22,14 +23,15 @@
         ]
       },
       "error": {
-        "message": "No Security Insights attestation found",
-        "guidance": "Capture your security insights flile in an attestations at build point"
+        "message": "No attested Security Insights file was found.",
+        "guidance": "Add a Security Insights file to the repository and publish it in an attestation."
       },
       "assessment": {
-        "message": "Security Insights attestation found"
+        "message": "Found an attested Security Insights file."
       }
     },
     {
+      "id": "01",
       "code": "outputs[\"docs\"] != \"\"",
       "predicates": {
         "types": [
@@ -38,15 +40,15 @@
       },
       "outputs": {
         "docs": {
-          "code": "\"documentation\" in predicates[0].data.project ? (\"detailed-guide\" in predicates[0].data.project.documentation ? predicates[0].data.project.documentation[\"detailed-guide\"] : \"\" ) : \"\" "
+          "code": "has(predicates[0].data.project) && \"documentation\" in predicates[0].data.project ? (\"detailed-guide\" in predicates[0].data.project.documentation ? predicates[0].data.project.documentation[\"detailed-guide\"] : \"\" ) : \"\" "
         }
       },
       "error": {
-        "message": "No documentation link found in SI",
-        "guidance": "Add a security insights file to your repository and define a documentation link"
+        "message": "The Security Insights file does not link to the project's detailed guide.",
+        "guidance": "Link to the documentation of the project from the Security Insights file, under project.documentation.detailed-guide."
       },
       "assessment": {
-        "message": "Documentation link found in SECURITY_INSIGHTS.yaml"
+        "message": "The Security Insights file links to the project's detailed guide."
       }
     }
   ]

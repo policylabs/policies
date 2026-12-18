@@ -1,14 +1,14 @@
 {
   "id": "SI-SIGNATURE-VERIFY",
   "meta": {
-    "description": "Reads the project's attested [Security Insights](https://github.com/ossf/security-insights-spec) file. Fails when it does not link to instructions for verifying the project's signatures.",
+    "description": "Checks that the project **tells its users how to verify its signatures**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file links to the instructions to verify the signatures of the project's releases, in `project.documentation.signature-verification`. The document the link points to is not read.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "signature-verify.hjson",
       "digest": {
-        "sha256": "546d3eeb64667cdf076c93618a4d4c3222ee5c1b35a578b5b2c71c154e531fb3",
-        "sha512": "a1b4baa2eb6c2fc8a4ba7d813bff907b2eb047a811c4ec6cadb6260acde8439573585d8343d800554e64934a757192b2a03a251192f06c8ce090c6d5276b2ea0"
+        "sha256": "e5210a505b7560771fec8dcc996de418c1e713e48bff8f0c03e52626c758924b",
+        "sha512": "3dec4abb7fee76989ea09f8f9e1c354cda388389f94a07ba11312f70b29928ef60c5c2ac815ee2d517e4d408ed1c2bd7ca8fe8246fb7b8af878780d7d9ec617e"
       }
     },
     "name": "Signature Verification Instructions"
@@ -28,11 +28,11 @@
         }
       },
       "error": {
-        "message": "No verification instructions found in SI",
-        "guidance": "Point to instructions to verify your signatures in SECURITY_INSIGHTS.aml"
+        "message": "The Security Insights file does not link to instructions to verify signatures.",
+        "guidance": "Write down how to verify the signatures of the project's releases and link to the document from the Security Insights file, under project.documentation.signature-verification."
       },
       "assessment": {
-        "message": "Signature verification instructions found in SECURITY_INSIGHTS.yml"
+        "message": "The Security Insights file links to the instructions to verify signatures."
       }
     }
   ]

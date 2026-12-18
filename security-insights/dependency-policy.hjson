@@ -2,7 +2,7 @@
     id: "SI-DEPENDENCY-POLICY"
     meta: {
         name: "Dependency Policy Linked"
-        description: "Reads the project's attested [Security Insights](https://github.com/ossf/security-insights-spec) file. Fails when it does not link to the project's dependency management policy."
+        description: "Checks that the project **publishes how it manages its dependencies**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file links to the dependency management policy of the repository, in `repository.documentation.dependency-management-policy`. The document the link points to is not read."
     }
     tenets: [
         {
@@ -19,11 +19,11 @@
                 }
             }
             assessment: {
-                message: "Found a link to the projects dependency policy in SECURITY_INSIGHTS.yml"
+                message: "The Security Insights file links to the dependency management policy."
             }
             error: {
-                message: "Could not detect a dependency policy in the Security Insights file."
-                guidance: "Add a changelog entry to your SI file under repository.documentation.dependency-management-policy."
+                message: "The Security Insights file does not link to a dependency management policy."
+                guidance: "Write down how the project chooses, updates and checks its dependencies, and link to the document from the Security Insights file, under repository.documentation.dependency-management-policy."
             }
         }
     ]

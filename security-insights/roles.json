@@ -1,14 +1,14 @@
 {
   "id": "SI-ROLES",
   "meta": {
-    "description": "Reads the project's attested [Security Insights](https://github.com/ossf/security-insights-spec) file. Fails when the project does not list its administrators.",
+    "description": "Checks that the project **names its administrators**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file lists at least one administrator of the project, in `project.administrators`. Who they are is not read.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "roles.hjson",
       "digest": {
-        "sha256": "408d136f787a910643e3e808e2a52b33abd914b32fe0b9abdb3dfc5359e434a6",
-        "sha512": "03b152a6900bbb640c2eb46fcfbaa701c6c53107e22539a1a33443565eecfb587d6c178acf195300296aaa97947cf292b02a31e0891260d32f53aedf9d96858e"
+        "sha256": "86a171ef3baf810c689cc149f2af0d2f82386792b1603fc5353778be98ac91ff",
+        "sha512": "567c7663ce4cc5c4b1ef2582f423673a527f3cfd8e8d50b1f5d05c29794c035229c736f04ff38261ea05e0d198c252d020348c3d35b1ee9f5cbd88cd6326bbd2"
       }
     },
     "name": "Administrators Listed"
@@ -16,7 +16,7 @@
   "tenets": [
     {
       "id": "01-si",
-      "code": "outputs.admins.found ",
+      "code": "outputs.admins.found && size(outputs.admins.admins) > 0",
       "predicates": {
         "types": [
           "https://github.com/ossf/security-insights-spec"
@@ -28,11 +28,11 @@
         }
       },
       "error": {
-        "message": "Security Insights has no project administrators",
-        "guidance": "List the project admins in your SI yaml under repository.administrators"
+        "message": "The Security Insights file lists no administrators of the project.",
+        "guidance": "List the people who administer the project in the Security Insights file, under project.administrators."
       },
       "assessment": {
-        "message": "Administrators listed in Securty Insights"
+        "message": "The Security Insights file lists the administrators of the project."
       }
     }
   ]

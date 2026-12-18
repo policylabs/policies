@@ -1,6 +1,10 @@
 # Signature Verification Instructions
 
-Reads the project's attested [Security Insights](https://github.com/ossf/security-insights-spec) file. Fails when it does not link to instructions for verifying the project's signatures.
+Checks that the project **tells its users how to verify its signatures**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.
+
+The policy passes when the file links to the instructions to verify the signatures of the project's releases, in `project.documentation.signature-verification`. The document the link points to is not read.
+
+The field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.
 
 ## Overview
 
@@ -39,8 +43,8 @@ outputs['verify'] != ''
 **Outputs:**
 - `verify`: `has(predicates[0].data.project) ? (has(predicates[0].data.project.documentati...`
 
-**On pass:** Signature verification instructions found in SECURITY_INSIGHTS.yml
+**On pass:** The Security Insights file links to the instructions to verify signatures.
 
-**On fail:** No verification instructions found in SI
-**Guidance:** Point to instructions to verify your signatures in SECURITY_INSIGHTS.aml
+**On fail:** The Security Insights file does not link to instructions to verify signatures.
+**Guidance:** Write down how to verify the signatures of the project's releases and link to the document from the Security Insights file, under project.documentation.signature-verification.
 
