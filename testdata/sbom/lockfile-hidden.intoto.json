@@ -1,0 +1,114 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "pkg:github/example/widget@0123456789abcdef0123456789abcdef01234567",
+      "digest": {
+        "gitCommit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    }
+  ],
+  "predicateType": "https://spdx.dev/Document",
+  "predicate": {
+    "spdxVersion": "SPDX-2.3",
+    "dataLicense": "CC0-1.0",
+    "SPDXID": "SPDXRef-DOCUMENT",
+    "name": "widget",
+    "documentNamespace": "https://example.com/spdx/widget-0123",
+    "creationInfo": {
+      "created": "2026-01-02T15:04:05Z",
+      "creators": [
+        "Tool: example-1.0"
+      ]
+    },
+    "packages": [
+      {
+        "name": "example/widget",
+        "SPDXID": "SPDXRef-repository",
+        "versionInfo": "0123456789abcdef0123456789abcdef01234567",
+        "downloadLocation": "git+https://github.com/example/widget@0123456789abcdef0123456789abcdef01234567",
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "Apache-2.0",
+        "copyrightText": "NOASSERTION"
+      }
+    ],
+    "files": [
+      {
+        "fileName": "LICENSE",
+        "SPDXID": "SPDXRef-file-0",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "0398ccd0f49298b10a3d76a47800d2ebecd49859"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "README.md",
+        "SPDXID": "SPDXRef-file-1",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "infra/main.tf",
+        "SPDXID": "SPDXRef-file-2",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "ba2f88694cf1c139a6c5fa457e8e81b73ad183ec"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "infra/.terraform.lock.hcl",
+        "SPDXID": "SPDXRef-file-3",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "ebb5ec49eec73264ac985c5b52ff581a6ba8a22a"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      }
+    ],
+    "relationships": [
+      {
+        "spdxElementId": "SPDXRef-DOCUMENT",
+        "relationshipType": "DESCRIBES",
+        "relatedSpdxElement": "SPDXRef-repository"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-0"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-1"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-2"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-3"
+      }
+    ]
+  }
+}

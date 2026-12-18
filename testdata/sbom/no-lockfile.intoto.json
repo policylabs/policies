@@ -117,6 +117,42 @@
         ],
         "licenseConcluded": "NOASSERTION",
         "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "Cargo.toml",
+        "SPDXID": "SPDXRef-file-7",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "1b290eb385892bfd4870c08a785598e98c8691b7"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "docs/cargo.lock",
+        "SPDXID": "SPDXRef-file-8",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "00f18cc738d2b6049f7da3daa50769e1b8b8cfde"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
+      },
+      {
+        "fileName": "docs/Cargo.lock.txt",
+        "SPDXID": "SPDXRef-file-9",
+        "checksums": [
+          {
+            "algorithm": "SHA1",
+            "checksumValue": "671e7e661c01a2857e73c852e79fd44e02262c40"
+          }
+        ],
+        "licenseConcluded": "NOASSERTION",
+        "copyrightText": "NOASSERTION"
       }
     ],
     "relationships": [
@@ -159,6 +195,21 @@
         "spdxElementId": "SPDXRef-repository",
         "relationshipType": "CONTAINS",
         "relatedSpdxElement": "SPDXRef-file-6"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-7"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-8"
+      },
+      {
+        "spdxElementId": "SPDXRef-repository",
+        "relationshipType": "CONTAINS",
+        "relatedSpdxElement": "SPDXRef-file-9"
       }
     ]
   }

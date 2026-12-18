@@ -1,14 +1,14 @@
 {
   "id": "sbom-contains-lockfile",
   "meta": {
-    "description": "Looks through the files listed in the project's SBOM for a language dependency lockfile, such as those of Go, Python, npm or Ruby tooling, in any directory of the project, and fails when none is found.",
+    "description": "Checks that the project keeps a **dependency lockfile** under version control, by looking for one among the files listed in its SBOM.\n\nA lockfile is what the dependency tooling of a language writes to fix the versions a build takes. A file counts when its name is one of:\n\n- **Go**: `go.mod`, `go.sum`\n- **Python**: `requirements.txt`, `poetry.lock`, `Pipfile.lock`, `uv.lock`, `pdm.lock`, `pylock.toml`\n- **JavaScript**: `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`, `pnpm-lock.yaml`, `bun.lock`, `bun.lockb`, `deno.lock`\n- **Ruby**: `Gemfile.lock`, `gems.locked`\n- **Rust**: `Cargo.lock`\n- **PHP**: `composer.lock`\n- **Java and Kotlin**: `gradle.lockfile`\n- **.NET**: `packages.lock.json`\n- **Swift and Objective-C**: `Package.resolved`, `Podfile.lock`\n- **Dart**: `pubspec.lock`\n- **Elixir**: `mix.lock`\n- **Haskell**: `cabal.project.freeze`, `stack.yaml.lock`\n- **Nix**: `flake.lock`\n- **Bazel**: `MODULE.bazel.lock`\n- **C and C++**: `conan.lock`\n- **Terraform and OpenTofu**: `.terraform.lock.hcl`\n- **Helm**: `Chart.lock`\n\nThe file can be in any directory of the project: it is matched by its name, whatever the path before it, and upper and lower case are told apart.\n\nThe policy fails when the SBOM lists none of them, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "sbom-contains-lockfile.hjson",
       "digest": {
-        "sha256": "f510e24731d8700cafe74b6f846817fcdf8f068fc6a7c8bd618ce8dc98f8dddc",
-        "sha512": "85c5b8809fd774c2966eeba86032fc2c5480a6760a9eba70b56ff5c1040fee80142d3a727e20fb28dfac1075889703d0b863faa9c8808a88996385c009bcaa02"
+        "sha256": "f48b03cb09a0586afacdf951bcde7cf7b591a7abaad531a5b7185faf9f51e7f1",
+        "sha512": "35fa8865829133471774ed7a5ef560bbc05b314d107f5b8b212db00658862ca357b209a019b42db9a26b1084aa42db06a7f9158e613a33d15055fcca1038bba0"
       }
     },
     "name": "Dependency Lockfile in SBOM"
@@ -26,12 +26,12 @@
       },
       "outputs": {
         "files": {
-          "code": "sboms[0].get_node_list().get_nodes().filter(n, ['requirements.txt', 'poetry.lock', 'go.mod', 'go.sum', 'package-lock.json', 'Gemfile.lock'].exists(f, n.name == f || n.name.endsWith('/' + f)))"
+          "code": "sboms[0].get_node_list().get_nodes().filter(n, ['go.mod', 'go.sum', 'requirements.txt', 'poetry.lock', 'Pipfile.lock', 'uv.lock', 'pdm.lock', 'pylock.toml', 'package-lock.json', 'npm-shrinkwrap.json', 'yarn.lock', 'pnpm-lock.yaml', 'bun.lock', 'bun.lockb', 'deno.lock', 'Gemfile.lock', 'gems.locked', 'Cargo.lock', 'composer.lock', 'gradle.lockfile', 'packages.lock.json', 'Package.resolved', 'Podfile.lock', 'pubspec.lock', 'mix.lock', 'cabal.project.freeze', 'stack.yaml.lock', 'flake.lock', 'MODULE.bazel.lock', 'conan.lock', '.terraform.lock.hcl', 'Chart.lock'].exists(f, n.name == f || n.name.endsWith('/' + f)))"
         }
       },
       "error": {
         "message": "Could not detect a package lock file",
-        "guidance": "Ensure your project uses Go, Python, npm or RubyGems tooling to handle its dependencies, and that the file it writes (go.mod, go.sum, requirements.txt, poetry.lock, package-lock.json or Gemfile.lock) is in the repository"
+        "guidance": "Handle the project's dependencies with the tooling of its language and commit the lockfile it writes, for example go.sum, package-lock.json, poetry.lock, Cargo.lock or Gemfile.lock (the policy's description lists every name it recognizes). If the lockfile is in the repository, check that the SBOM lists the project's files."
       },
       "assessment": {
         "message": "Found a package lock file"

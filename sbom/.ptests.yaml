@@ -7,9 +7,13 @@
 #                           it is of, and none at the top
 #   lockfile-npm          - an npm package in a directory, with its
 #                           package-lock.json
+#   lockfile-rust         - a Rust crate with its Cargo.lock
+#   lockfile-hidden       - a Terraform module in a directory, with its
+#                           .terraform.lock.hcl
 #   no-lockfile           - no lockfile: files whose names only contain
-#                           the name of one, and an npm manifest with a
-#                           package.lock, which npm does not write
+#                           the name of one or differ from it in case,
+#                           and manifests (package.json, Cargo.toml)
+#                           with no lockfile beside them
 tests:
   - name: lockfile-passes-with-one-at-the-top
     policy: sbom-contains-lockfile.hjson
@@ -33,6 +37,22 @@ tests:
     subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
     attestations:
       - ../testdata/sbom/lockfile-npm.intoto.json
+
+  # The lockfiles of other ecosystems are known too.
+  - name: lockfile-passes-with-cargo-lock
+    policy: sbom-contains-lockfile.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/lockfile-rust.intoto.json
+
+  # A lockfile whose name starts with a dot is found in a directory.
+  - name: lockfile-passes-with-terraform-lock-in-a-directory
+    policy: sbom-contains-lockfile.hjson
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../testdata/sbom/lockfile-hidden.intoto.json
 
   # A name that only contains that of a lockfile is not one, and neither
   # is a manifest alone.
