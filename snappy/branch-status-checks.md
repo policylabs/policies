@@ -1,6 +1,10 @@
 # Status Checks Required
 
-Reads the attested branch protection rules of the repository and fails when pull requests are not required to pass status checks before merging.
+Checks that **changes to the branch have to pass status checks before they merge**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.
+
+The policy passes when the branch has the **Require status checks to pass** rule (`required_status_checks`). Which checks the rule requires is not read.
+
+Only **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails.
 
 ## Overview
 
@@ -38,8 +42,8 @@ flowchart TD
 has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.type == "required_status_checks") : false
 ```
 
-**On pass:** Status checks enforced
+**On pass:** Changes to the branch have to pass status checks.
 
-**On fail:** Add a branch rule to ensure status checks must pass
-**Guidance:** Enable "Require status checks to pass" in the repository branch rulesets
+**On fail:** The branch does not require status checks to pass.
+**Guidance:** Create a ruleset that targets the branch, enable "Require status checks to pass" in it and add the checks a change has to pass. The older branch protection rules are not read.
 

@@ -1,14 +1,14 @@
 {
   "id": "SNAPPY-BRANCH-STATUS-CHECKS",
   "meta": {
-    "description": "Reads the attested branch protection rules of the repository and fails when pull requests are not required to pass status checks before merging.",
+    "description": "Checks that **changes to the branch have to pass status checks before they merge**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.\n\nThe policy passes when the branch has the **Require status checks to pass** rule (`required_status_checks`). Which checks the rule requires is not read.\n\nOnly **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "branch-status-checks.hjson",
       "digest": {
-        "sha256": "d5794e2940ef1ff6765a950d62aafc109c56ebcaf85a1305094f147b3844cd9d",
-        "sha512": "67f605e099042a8f80815290b4c625f2e66cfe5dd0f53e7ef6d09821edb6f0302b556a881fcba90609a337731a8829e48bbddce99610390f97b4773be21144fe"
+        "sha256": "ba1d924f448d8d0322da4f0d58653c3b25a17d208b7c62bf015f0bfd1b1715f3",
+        "sha512": "2f152d5bc04da23b892511e81ecf6fe95efe2681237cd8201526f84dc045c4f1085756ddf565c186f479ada5893fc285f2a402d77d8120c8c4514634b638af1f"
       }
     },
     "name": "Status Checks Required"
@@ -24,11 +24,11 @@
         ]
       },
       "error": {
-        "message": "Add a branch rule to ensure status checks must pass",
-        "guidance": "Enable \"Require status checks to pass\" in the repository branch rulesets"
+        "message": "The branch does not require status checks to pass.",
+        "guidance": "Create a ruleset that targets the branch, enable \"Require status checks to pass\" in it and add the checks a change has to pass. The older branch protection rules are not read."
       },
       "assessment": {
-        "message": "Status checks enforced"
+        "message": "Changes to the branch have to pass status checks."
       }
     }
   ]

@@ -1,0 +1,124 @@
+# Tests for the policies that read snappy snapshots of GitHub settings.
+#
+# Fixtures (in ../testdata/snappy), snapshots about one subject:
+#   branch-rules-protected     - the rules of a branch: deletion, force
+#                                pushes, pull requests and status checks
+#   branch-rules-legacy-type   - the same under the predicate type the
+#                                specs had before they moved to github/
+#   branch-rules-deletion-only - the deletion rule alone
+#   branch-rules-none          - a branch with no rules
+#   repo-public                - a public repository with issues on
+#   repo-private-no-issues     - a private repository with issues off
+#   org                        - an organization
+tests:
+  # Force pushes blocked and deletion restricted.
+  - name: branch-protection-passes-with-both-rules
+    policy: branch-branch-protection.hjson
+    expect: PASS
+    subject: "sha256:0a3f6f0c4f6f1d3a5b7c9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b"
+    attestations:
+      - ../testdata/snappy/branch-rules-protected.intoto.json
+
+  # Snapshots taken before the specs moved under github/.
+  - name: branch-protection-passes-with-the-older-predicate-type
+    policy: branch-branch-protection.hjson
+    expect: PASS
+    subject: "sha256:0a3f6f0c4f6f1d3a5b7c9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b"
+    attestations:
+      - ../testdata/snappy/branch-rules-legacy-type.intoto.json
+
+  # One of the two rules is not enough.
+  - name: branch-protection-fails-without-the-force-push-rule
+    policy: branch-branch-protection.hjson
+    expect: FAIL
+    subject: "sha256:0a3f6f0c4f6f1d3a5b7c9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b"
+    attestations:
+      - ../testdata/snappy/branch-rules-deletion-only.intoto.json
+
+  # A branch with no rules, as one protected with the older branch protection alone.
+  - name: branch-protection-fails-with-no-rules
+    policy: branch-branch-protection.hjson
+    expect: FAIL
+    subject: "sha256:0a3f6f0c4f6f1d3a5b7c9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b"
+    attestations:
+      - ../testdata/snappy/branch-rules-none.intoto.json
+
+  # A snapshot of something else is not one of the rules.
+  - name: branch-protection-fails-with-no-snapshot-of-the-rules
+    policy: branch-branch-protection.hjson
+    expect: FAIL
+    subject: "sha256:0a3f6f0c4f6f1d3a5b7c9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b"
+    attestations:
+      - ../testdata/snappy/repo-public.intoto.json
+
+  # The branch requires status checks.
+  - name: status-checks-pass-with-the-rule
+    policy: branch-status-checks.hjson
+    expect: PASS
+    subject: "sha256:0a3f6f0c4f6f1d3a5b7c9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b"
+    attestations:
+      - ../testdata/snappy/branch-rules-protected.intoto.json
+
+  # Other rules do not make up for it.
+  - name: status-checks-fail-without-the-rule
+    policy: branch-status-checks.hjson
+    expect: FAIL
+    subject: "sha256:0a3f6f0c4f6f1d3a5b7c9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b"
+    attestations:
+      - ../testdata/snappy/branch-rules-deletion-only.intoto.json
+
+  # A snapshot of the organization is all it looks for.
+  - name: org-exists-passes-with-a-snapshot
+    policy: org-exists.hjson
+    expect: PASS
+    subject: "sha256:0a3f6f0c4f6f1d3a5b7c9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b"
+    attestations:
+      - ../testdata/snappy/org.intoto.json
+
+  # A snapshot of the repository is not one of the organization.
+  - name: org-exists-fails-without-one
+    policy: org-exists.hjson
+    expect: FAIL
+    subject: "sha256:0a3f6f0c4f6f1d3a5b7c9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b"
+    attestations:
+      - ../testdata/snappy/repo-public.intoto.json
+
+  # Issues are on.
+  - name: repo-issues-pass-when-enabled
+    policy: repo-issues.hjson
+    expect: PASS
+    subject: "sha256:0a3f6f0c4f6f1d3a5b7c9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b"
+    attestations:
+      - ../testdata/snappy/repo-public.intoto.json
+
+  # Issues are off.
+  - name: repo-issues-fail-when-disabled
+    policy: repo-issues.hjson
+    expect: FAIL
+    subject: "sha256:0a3f6f0c4f6f1d3a5b7c9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b"
+    attestations:
+      - ../testdata/snappy/repo-private-no-issues.intoto.json
+
+  # No snapshot of the repository.
+  - name: repo-issues-fail-with-no-snapshot
+    policy: repo-issues.hjson
+    expect: FAIL
+    subject: "sha256:0a3f6f0c4f6f1d3a5b7c9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b"
+    attestations:
+      - ../testdata/snappy/org.intoto.json
+
+  # Public, with a git URL.
+  - name: repo-public-git-passes-for-a-public-repository
+    policy: repo-public-git.hjson
+    expect: PASS
+    subject: "sha256:0a3f6f0c4f6f1d3a5b7c9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b"
+    attestations:
+      - ../testdata/snappy/repo-public.intoto.json
+
+  # Private.
+  - name: repo-public-git-fails-for-a-private-repository
+    policy: repo-public-git.hjson
+    expect: FAIL
+    subject: "sha256:0a3f6f0c4f6f1d3a5b7c9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b"
+    attestations:
+      - ../testdata/snappy/repo-private-no-issues.intoto.json

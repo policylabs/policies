@@ -1,6 +1,13 @@
 # Public Git Repository
 
-Reads the attested repository data and checks that the repository is public and that its code is stored in git.
+Checks that the **code of the project is in a public git repository**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.
+
+The policy passes when:
+
+- the visibility of the repository is `public`, and
+- the repository has a git URL to read it from.
+
+It fails when the repository is private or internal.
 
 ## Overview
 
@@ -43,10 +50,10 @@ outputs["public"]
 **Outputs:**
 - `public`: `has(predicates[0].data.values.visibility) ? predicates[0].data.values.visibil...`
 
-**On pass:** Code repository is public
+**On pass:** The repository is public.
 
-**On fail:** Repository is private
-**Guidance:** Enable public visibility in the repository settings
+**On fail:** The repository is not public.
+**Guidance:** Change the visibility of the repository to public in its settings.
 
 ### Tenet: `02`
 
@@ -62,8 +69,8 @@ outputs["git"] != ''
 **Outputs:**
 - `git`: `has(predicates[0].data.values.git_url) ? predicates[0].data.values.git_url : '' `
 
-**On pass:** Code stored in git repository
+**On pass:** The code is in a git repository.
 
-**On fail:** No git repository found
-**Guidance:** Ensure the project's code is available in git or other VCS
+**On fail:** The snapshot of the repository has no git URL.
+**Guidance:** Keep the code of the project in a git repository. If it is, take the snapshot again with a snappy spec that keeps git_url.
 

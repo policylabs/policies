@@ -1,20 +1,21 @@
 {
   "id": "SNAPPY-REPO-HAS-ISSUES",
   "meta": {
-    "description": "Reads the attested repository data and fails when the issues feature is not enabled.",
+    "description": "Checks that the **repository takes issues**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.\n\nThe policy passes when the issues feature of the repository is enabled (`has_issues`), and fails when it is off or when there is no snapshot of the repository.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "repo-issues.hjson",
       "digest": {
-        "sha256": "adba8570653beb412bde0b1edf37d9c8070380932e18b61021c77065aaa4c3c3",
-        "sha512": "994b26ed1499fbdb1bc2689318818e137c982a51594c4d6532cc02690746e9fbb55f6865c342e4adcd59dde2abe399816c52ea526de9a18df7ac4d8e44c802f6"
+        "sha256": "069179908e8d126761ef85240ed4ca0d1d3eb167d51702f3f85d89a1a69cd99c",
+        "sha512": "c34321ff5def9f2fda831d0b2d91b4842f6d591a114fba8dfadfae1ac7763066a38d700e4b001c5c1e970d9a6f0fcbc5191b4baabe21da94471133cfc3ade379"
       }
     },
     "name": "Issues Enabled"
   },
   "tenets": [
     {
+      "id": "00",
       "code": "size(predicates) > 0",
       "predicates": {
         "types": [
@@ -22,8 +23,12 @@
           "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
         ]
       },
+      "error": {
+        "message": "No attested snapshot of the repository was found.",
+        "guidance": "Take a snapshot of the repository with snappy (the github/repo spec) and publish it in an attestation."
+      },
       "assessment": {
-        "message": "Found attested repository data"
+        "message": "Found an attested snapshot of the repository."
       }
     },
     {
@@ -41,11 +46,11 @@
         }
       },
       "error": {
-        "message": "Issues are not enabled in the repo",
-        "guidance": "Turn on the issues setting in the repository"
+        "message": "Issues are not enabled in the repository.",
+        "guidance": "Turn on Issues in the settings of the repository, under Features."
       },
       "assessment": {
-        "message": "Issues feature is enabled in the repository"
+        "message": "Issues are enabled in the repository."
       }
     }
   ]

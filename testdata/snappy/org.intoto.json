@@ -1,0 +1,28 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "github.com/example/widget",
+      "digest": {
+        "sha256": "0a3f6f0c4f6f1d3a5b7c9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b"
+      }
+    }
+  ],
+  "predicateType": "http://github.com/carabiner-dev/snappy/specs/github/org.yaml",
+  "predicate": {
+    "id": "github.com/example",
+    "type": "http://github.com/carabiner-dev/snappy/specs/github/org.yaml",
+    "metadata": {
+      "date": "2026-01-02T15:04:05Z",
+      "endpoint": "orgs/example",
+      "method": "GET"
+    },
+    "values": {
+      "id": 2,
+      "login": "example",
+      "name": "Example",
+      "is_verified": false,
+      "two_factor_requirement_enabled": true
+    }
+  }
+}

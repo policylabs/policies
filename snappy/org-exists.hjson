@@ -2,7 +2,7 @@
     id: "SNAPPY-ORG-EXISTS"
     meta: {
         name: "Organization Data Available"
-        description: "Checks that attested data about the GitHub organization hosting the project is available."
+        description: "Checks that **attested data about the GitHub organization of the project is available**: a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the organization's settings.\n\nThe policy only looks for the attestation and reads nothing in it. It is the first link of the policies that go from a repository to its organization, and those that read the settings of the organization build on it."
     }
     tenets: [
         {
@@ -13,9 +13,13 @@
                     "http://github.com/carabiner-dev/snappy/specs/org.yaml"
                 ]
             }
-            code: "true"
+            code: "size(predicates) > 0"
             assessment: {
-                message: "Attested GitHub organization data found"
+                message: "Found an attested snapshot of the GitHub organization."
+            }
+            error: {
+                message: "No attested snapshot of the GitHub organization was found."
+                guidance: "Take a snapshot of the organization with snappy (the github/org spec) and publish it in an attestation."
             }
         }
     ]

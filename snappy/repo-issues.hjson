@@ -2,10 +2,11 @@
     id: "SNAPPY-REPO-HAS-ISSUES"
     meta: {
         name: "Issues Enabled"
-        description: "Reads the attested repository data and fails when the issues feature is not enabled."
+        description: "Checks that the **repository takes issues**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.\n\nThe policy passes when the issues feature of the repository is enabled (`has_issues`), and fails when it is off or when there is no snapshot of the repository."
     }
     tenets: [
         {
+            id: "00"
             code: "size(predicates) > 0"
             predicates: {
                 types: [
@@ -14,7 +15,11 @@
                 ]
             }
             assessment: {
-                message: "Found attested repository data"
+                message: "Found an attested snapshot of the repository."
+            }
+            error: {
+                message: "No attested snapshot of the repository was found."
+                guidance: "Take a snapshot of the repository with snappy (the github/repo spec) and publish it in an attestation."
             }
         }
         {
@@ -32,11 +37,11 @@
                 }
             }
             assessment: {
-                message: "Issues feature is enabled in the repository"
+                message: "Issues are enabled in the repository."
             }
             error: {
-                message: "Issues are not enabled in the repo"
-                guidance: "Turn on the issues setting in the repository"
+                message: "Issues are not enabled in the repository."
+                guidance: "Turn on Issues in the settings of the repository, under Features."
             }
         }
     ]

@@ -2,11 +2,12 @@
     id: "SNAPPY-BRANCH-PROTECTION"
     meta: {
         name: "Branch Protection Enabled"
-        description: "Reads the attested branch protection rules of the repository and fails when force pushes are allowed on the default branch."
+        description: "Checks that the **branch is protected from force pushes and from deletion**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.\n\nThe policy passes when the branch has both rules:\n\n- **Block force pushes** (`non_fast_forward`)\n- **Restrict deletions** (`deletion`)\n\nand fails when one is missing or when there is no snapshot of the rules of the branch.\n\nOnly **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails."
         assert_mode: "AND"
     }
     tenets: [
         {
+            id: "00"
             code: "size(predicates) > 0"
             predicates: {
                 types: [
@@ -15,7 +16,11 @@
                 ]
             }
             assessment: {
-                message: "Found attested branch protection metadata"
+                message: "Found an attested snapshot of the rules of the branch."
+            }
+            error: {
+                message: "No attested snapshot of the rules of the branch was found."
+                guidance: "Take a snapshot of the branch rules with snappy (the github/branch-rules spec) and publish it in an attestation."
             }
         }
         {
@@ -28,11 +33,11 @@
                 ]
             }
             assessment: {
-                message: "Force pushing is disabled on default branch"
+                message: "Force pushes to the branch are blocked."
             }
             error: {
-                message: "Force pushes can be sent to main branch"
-                guidance: "Create a branch ruleset protecting your default branch and enable \"Block force pushes\""
+                message: "Force pushes to the branch are not blocked."
+                guidance: "Create a ruleset that targets the branch and enable \"Block force pushes\" in it. The older branch protection rules are not read."
             }
         }
         {
@@ -45,11 +50,11 @@
                 ]
             }
             assessment: {
-                message: "Branch deletion is disabled on default branch"
+                message: "The branch is protected from deletion."
             }
             error: {
-                message: "Branch delete protection is not enabled"
-                guidance: "Create a branch ruleset protecting your default branch and enable \"Restrict deletions\""
+                message: "The branch is not protected from deletion."
+                guidance: "Create a ruleset that targets the branch and enable \"Restrict deletions\" in it. The older branch protection rules are not read."
             }
         }
     ]
