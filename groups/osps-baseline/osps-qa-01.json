@@ -1,7 +1,7 @@
 {
   "id": "OSPS-QA-01",
   "meta": {
-    "description": "The project's source code and change history MUST be publicly readable and have a static URL.\n\nChecked through the attested repository data with the `snappy/repo-public-git` policy.",
+    "description": "The project's source code and change history MUST be publicly readable and have a static URL.\n\nChecked through the attested repository data with the `snappy/repo-public-git` policy.\n\nThe evidence is about the repository, not the commit. The group gets from the commit to it in one of two ways, and either is enough: the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool), or the one named in its SPDX SBOM, as the reference to the repository of the package the SBOM describes.",
     "controls": [
       {
         "id": "01",
@@ -13,14 +13,17 @@
     "origin": {
       "name": "osps-qa-01.hjson",
       "digest": {
-        "sha256": "f0c66e2b2378ac70b98a83c9c8e26b49ad64647b1e52133682c021d206d5ff6a",
-        "sha512": "4dd554ef532027a580534eb0eaaed2ea2ded276628bde8e6bff2449603d1937b9f2cbaf62dcc0b1a6bedb9ebae9811295ac582732cd9846a9e84f2a928a4d82a"
+        "sha256": "5cb9b991a21a6a0df6da38385cf4482e5a68ba657808987dfefe546a58a4f0c7",
+        "sha512": "be704adde132314b549ba5a31d383305a994543289293a4344404d68e6653c375af52d093d57547ad2241f0837a86ec04af3bdbaf10bb2aa850f15cbc5241290"
       }
     },
     "name": "Source Code Publicly Readable"
   },
   "blocks": [
     {
+      "meta": {
+        "assertMode": "OR"
+      },
       "policies": [
         {
           "id": "SNAPPY-REPO-PUBLIC-GIT",
@@ -39,6 +42,88 @@
             },
             "name": "Public Git Repository"
           },
+          "chain": [
+            {
+              "predicate": {
+                "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+                "selector": "github.repoDescriptorFromURI(predicate.data.repoUri)",
+                "runtime": "cel@v1"
+              }
+            }
+          ],
+          "tenets": [
+            {
+              "id": "01",
+              "code": "outputs[\"public\"]",
+              "predicates": {
+                "types": [
+                  "http://github.com/carabiner-dev/snappy/specs/github/repo.yaml",
+                  "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                ]
+              },
+              "outputs": {
+                "public": {
+                  "code": "has(predicates[0].data.values.visibility) ? predicates[0].data.values.visibility == \"public\" : false"
+                }
+              },
+              "error": {
+                "message": "The repository is not public.",
+                "guidance": "Change the visibility of the repository to public in its settings."
+              },
+              "assessment": {
+                "message": "The repository is public."
+              }
+            },
+            {
+              "id": "02",
+              "code": "outputs[\"git\"] != ''",
+              "predicates": {
+                "types": [
+                  "http://github.com/carabiner-dev/snappy/specs/github/repo.yaml",
+                  "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                ]
+              },
+              "outputs": {
+                "git": {
+                  "code": "has(predicates[0].data.values.git_url) ? predicates[0].data.values.git_url : '' "
+                }
+              },
+              "error": {
+                "message": "The snapshot of the repository has no git URL.",
+                "guidance": "Keep the code of the project in a git repository. If it is, take the snapshot again with a snappy spec that keeps git_url."
+              },
+              "assessment": {
+                "message": "The code is in a git repository."
+              }
+            }
+          ]
+        },
+        {
+          "id": "SNAPPY-REPO-PUBLIC-GIT-SBOM",
+          "meta": {
+            "description": "Checks that the **code of the project is in a public git repository**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.\n\nThe policy passes when:\n\n- the visibility of the repository is `public`, and\n- the repository has a git URL to read it from.\n\nIt fails when the repository is private or internal.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "SNAPPY-REPO-PUBLIC-GIT",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-public-git.json",
+              "digest": {
+                "sha256": "695b3f32a545c7e69b45fb4f097a6479d2d2b522ca8a04ebd5544e05cb23b67b",
+                "sha512": "2282d5ccfca3c6cef032583ff60b64ffd19a9502782b4cb41714d3fef4f6bbfa6169998fb70d6eb9c5f77f021adc83e0ac6fd1604d760caf99fc46785b0b9313"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-public-git.json"
+            },
+            "name": "Public Git Repository"
+          },
+          "chain": [
+            {
+              "predicate": {
+                "type": "https://spdx.dev/Document",
+                "selector": "github.repoDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator)",
+                "runtime": "cel@v1"
+              }
+            }
+          ],
           "tenets": [
             {
               "id": "01",

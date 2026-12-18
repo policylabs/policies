@@ -1,0 +1,58 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "github.com/example-org/widget@main",
+      "digest": {
+        "sha256": "5fdb6c98db5e510b37c9f60b7b265ed252bbfa53e4e751e01eba4437e893d17b"
+      }
+    }
+  ],
+  "predicateType": "http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml",
+  "predicate": {
+    "id": "github.com/example/widget@main",
+    "type": "http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml",
+    "metadata": {
+      "date": "2026-01-02T15:04:05Z",
+      "endpoint": "repos/example/widget/rules/branches/main",
+      "method": "GET"
+    },
+    "values": [
+      {
+        "type": "deletion",
+        "ruleset_source_type": "Repository",
+        "ruleset_source": "example/widget",
+        "ruleset_id": 1001
+      },
+      {
+        "type": "non_fast_forward",
+        "ruleset_source_type": "Repository",
+        "ruleset_source": "example/widget",
+        "ruleset_id": 1001
+      },
+      {
+        "type": "pull_request",
+        "ruleset_source_type": "Repository",
+        "ruleset_source": "example/widget",
+        "ruleset_id": 1001,
+        "parameters": {
+          "required_approving_review_count": 1
+        }
+      },
+      {
+        "type": "required_status_checks",
+        "ruleset_source_type": "Repository",
+        "ruleset_source": "example/widget",
+        "ruleset_id": 1001,
+        "parameters": {
+          "strict_required_status_checks_policy": false,
+          "required_status_checks": [
+            {
+              "context": "test"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

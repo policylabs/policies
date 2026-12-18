@@ -1,0 +1,22 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "github.com/example-org/widget@main",
+      "digest": {
+        "sha256": "5fdb6c98db5e510b37c9f60b7b265ed252bbfa53e4e751e01eba4437e893d17b"
+      }
+    }
+  ],
+  "predicateType": "http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml",
+  "predicate": {
+    "id": "github.com/example/widget@main",
+    "type": "http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml",
+    "metadata": {
+      "date": "2026-01-02T15:04:05Z",
+      "endpoint": "repos/example/widget/rules/branches/main",
+      "method": "GET"
+    },
+    "values": []
+  }
+}

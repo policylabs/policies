@@ -26,3 +26,131 @@ tests:
     subject: "sha256:90592ae89ed6f72963e72a44ff3670d2a0cb47897c4c6a4fbe8e43b795e568bf"
     attestations:
       - ../../testdata/trivy/many.intoto.json
+
+  # The groups that read GitHub settings have evidence about the
+  # organization, the repository or the branch, not about the commit they
+  # are verified on. They get from the commit to it through the repository
+  # named in its SLSA source provenance or in its SBOM: either is enough.
+  #
+  # Fixtures (in ../../testdata/chain), about a commit of example-org/widget:
+  #   sbom               - its SPDX SBOM: the package it describes refers to
+  #                        the repository, and so does a dependency to its own
+  #   source-provenance  - its SLSA source provenance
+  #   repo-*, org,       - the snapshots of ../../testdata/snappy, about the
+  #   branch-rules-*       repository, the organization and the main branch
+  - name: qa-01-passes-chaining-through-the-sbom
+    policy: osps-qa-01.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom.intoto.json
+      - ../../testdata/chain/repo-public.intoto.json
+
+  - name: qa-01-passes-chaining-through-the-source-provenance
+    policy: osps-qa-01.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/source-provenance.intoto.json
+      - ../../testdata/chain/repo-public.intoto.json
+
+  - name: qa-01-passes-with-both
+    policy: osps-qa-01.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom.intoto.json
+      - ../../testdata/chain/source-provenance.intoto.json
+      - ../../testdata/chain/repo-public.intoto.json
+
+  # Getting to the repository is not passing: its settings still decide.
+  - name: qa-01-fails-for-a-private-repository
+    policy: osps-qa-01.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom.intoto.json
+      - ../../testdata/chain/source-provenance.intoto.json
+      - ../../testdata/chain/repo-private-no-issues.intoto.json
+
+  # Nothing says which repository the commit is of.
+  - name: qa-01-fails-with-nothing-to-chain-through
+    policy: osps-qa-01.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/repo-public.intoto.json
+
+  - name: gv-02-passes-chaining-through-the-sbom
+    policy: osps-gv-02.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom.intoto.json
+      - ../../testdata/chain/repo-public.intoto.json
+
+  - name: gv-02-fails-with-issues-off
+    policy: osps-gv-02.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom.intoto.json
+      - ../../testdata/chain/repo-private-no-issues.intoto.json
+
+  # The organization of the repository the SBOM names.
+  - name: ac-02-passes-chaining-through-the-sbom
+    policy: osps-ac-02.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom.intoto.json
+      - ../../testdata/chain/org.intoto.json
+
+  - name: ac-02-passes-chaining-through-the-source-provenance
+    policy: osps-ac-02.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/source-provenance.intoto.json
+      - ../../testdata/chain/org.intoto.json
+
+  # Its main branch.
+  - name: ac-03-passes-chaining-through-the-sbom
+    policy: osps-ac-03.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom.intoto.json
+      - ../../testdata/chain/branch-rules-protected.intoto.json
+
+  - name: ac-03-passes-chaining-through-the-source-provenance
+    policy: osps-ac-03.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/source-provenance.intoto.json
+      - ../../testdata/chain/branch-rules-protected.intoto.json
+
+  - name: ac-03-fails-for-a-branch-with-no-rules
+    policy: osps-ac-03.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom.intoto.json
+      - ../../testdata/chain/branch-rules-none.intoto.json
+
+  - name: qa-03-passes-chaining-through-the-sbom
+    policy: osps-qa-03.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom.intoto.json
+      - ../../testdata/chain/branch-rules-protected.intoto.json
+
+  - name: qa-03-fails-for-a-branch-with-no-rules
+    policy: osps-qa-03.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/source-provenance.intoto.json
+      - ../../testdata/chain/branch-rules-none.intoto.json
