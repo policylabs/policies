@@ -21,11 +21,13 @@ flowchart TD
     G0 --> G0_B0["⚡ Block 1"]
     G0_B0 --> G0_B0_P0["🛡️ Hosted on GitHub"]
     S --> G1["📂 OSPS-AC-02"]
-    G1 --> G1_B0["⚡ Block 1"]
+    G1 --> G1_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G1_B0 --> G1_B0_P0["🛡️ Organization Data Available"]
+    G1_B0 --> G1_B0_P1["🛡️ Organization Data Available"]
     S --> G2["📂 OSPS-AC-03"]
-    G2 --> G2_B0["⚡ Block 1"]
+    G2 --> G2_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G2_B0 --> G2_B0_P0["🛡️ Branch Protection Enabled"]
+    G2_B0 --> G2_B0_P1["🛡️ Branch Protection Enabled"]
     S --> G3["📂 OSPS-AC-04"]
     G3 --> G3_B0["⚡ Block 1"]
     G3_B0 --> G3_B0_P0["🛡️ Least Privilege Tokens"]
@@ -66,8 +68,9 @@ flowchart TD
     G15 --> G15_B0["⚡ Block 1"]
     G15_B0 --> G15_B0_P0["🛡️ Administrators Listed"]
     S --> G16["📂 OSPS-GV-02"]
-    G16 --> G16_B0["⚡ Block 1"]
+    G16 --> G16_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G16_B0 --> G16_B0_P0["🛡️ Issues Enabled"]
+    G16_B0 --> G16_B0_P1["🛡️ Issues Enabled"]
     S --> G17["📂 OSPS-GV-03"]
     G17 --> G17_B0["⚡ Block 1"]
     G17_B0 --> G17_B0_P0["🛡️ Contributing Guide in SBOM"]
@@ -81,14 +84,16 @@ flowchart TD
     G20 --> G20_B0["⚡ Block 1"]
     G20_B0 --> G20_B0_P0["🛡️ License File in SBOM"]
     S --> G21["📂 OSPS-QA-01"]
-    G21 --> G21_B0["⚡ Block 1"]
+    G21 --> G21_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G21_B0 --> G21_B0_P0["🛡️ Public Git Repository"]
+    G21_B0 --> G21_B0_P1["🛡️ Public Git Repository"]
     S --> G22["📂 OSPS-QA-02"]
     G22 --> G22_B0["⚡ Block 1"]
     G22_B0 --> G22_B0_P0["🛡️ SBOM Available"]
     S --> G23["📂 OSPS-QA-03"]
-    G23 --> G23_B0["⚡ Block 1"]
+    G23 --> G23_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G23_B0 --> G23_B0_P0["🛡️ Status Checks Required"]
+    G23_B0 --> G23_B0_P1["🛡️ Status Checks Required"]
     S --> G24["📂 OSPS-QA-04"]
     G24 --> G24_B0["⚡ Block 1"]
     G24_B0 --> G24_B0_P0["🛡️ Subprojects Declared"]
@@ -204,6 +209,8 @@ The project's version control system MUST restrict collaborator permissions to t
 
 Checked through the attested GitHub organization data with the `snappy/org-exists` policy.
 
+The evidence is about the organization, not the commit. The group gets from the commit to it in one of two ways, and either is enough: the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool), or the one named in its SPDX SBOM, as the reference to the repository of the package the SBOM describes.
+
 ### Overview
 
 | Property | Value |
@@ -218,11 +225,12 @@ Checked through the attested GitHub organization data with the `snappy/org-exist
 ```mermaid
 flowchart TD
     G["📂 OSPS-AC-02"]
-    G --> G_B0["⚡ Block 1"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G_B0 --> G_B0_P0["🛡️ Organization Data Available"]
+    G_B0 --> G_B0_P1["🛡️ Organization Data Available"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
 
 #### Organization Data Available
 
@@ -258,12 +266,48 @@ size(predicates) > 0
 **On fail:** No attested snapshot of the GitHub organization was found.
 **Guidance:** Take a snapshot of the organization with snappy (the github/org spec) and publish it in an attestation.
 
+#### Organization Data Available
+
+Checks that **attested data about the GitHub organization of the project is available**: a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the organization's settings.
+
+The policy only looks for the attestation and reads nothing in it. It is the first link of the policies that go from a repository to its organization, and those that read the settings of the organization build on it.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `SNAPPY-ORG-EXISTS-SBOM` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Tenets
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `http://github.com/carabiner-dev/snappy/specs/github/org.yaml`
+- `http://github.com/carabiner-dev/snappy/specs/org.yaml`
+
+**Evaluation:**
+```cel
+size(predicates) > 0
+```
+
+**On pass:** Found an attested snapshot of the GitHub organization.
+
+**On fail:** No attested snapshot of the GitHub organization was found.
+**Guidance:** Take a snapshot of the organization with snappy (the github/org spec) and publish it in an attestation.
+
 
 ## Protect the Primary Branch
 
 The project's version control system MUST prevent unintentional modification of the primary branch.
 
 Checked through the attested branch protection rules with the `snappy/branch-branch-protection` policy, which requires force pushes to be blocked and deletion to be restricted on the branch.
+
+The evidence is about the `main` branch, not the commit. The group gets from the commit to it in one of two ways, and either is enough: the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool), or the one named in its SPDX SBOM, as the reference to the repository of the package the SBOM describes.
 
 ### Overview
 
@@ -279,11 +323,12 @@ Checked through the attested branch protection rules with the `snappy/branch-bra
 ```mermaid
 flowchart TD
     G["📂 OSPS-AC-03"]
-    G --> G_B0["⚡ Block 1"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G_B0 --> G_B0_P0["🛡️ Branch Protection Enabled"]
+    G_B0 --> G_B0_P1["🛡️ Branch Protection Enabled"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
 
 #### Branch Protection Enabled
 
@@ -304,6 +349,79 @@ Only **rulesets** are read: the snapshot is of the rules GitHub applies to the b
 |----------|-------|
 | **Type** | Policy |
 | **ID** | `SNAPPY-BRANCH-PROTECTION` |
+| **Assert mode** | AND |
+| **Tenets** | 3 |
+| **Enforce** | ON |
+
+##### Tenets
+
+###### Tenet: `00`
+
+**Attestation types:**
+- `http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml`
+- `http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml`
+
+**Evaluation:**
+```cel
+size(predicates) > 0
+```
+
+**On pass:** Found an attested snapshot of the rules of the branch.
+
+**On fail:** No attested snapshot of the rules of the branch was found.
+**Guidance:** Take a snapshot of the branch rules with snappy (the github/branch-rules spec) and publish it in an attestation.
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml`
+- `http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml`
+
+**Evaluation:**
+```cel
+has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.type == "non_fast_forward") : false
+```
+
+**On pass:** Force pushes to the branch are blocked.
+
+**On fail:** Force pushes to the branch are not blocked.
+**Guidance:** Create a ruleset that targets the branch and enable "Block force pushes" in it. The older branch protection rules are not read.
+
+###### Tenet: `02`
+
+**Attestation types:**
+- `http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml`
+- `http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml`
+
+**Evaluation:**
+```cel
+has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.type == "deletion") : false
+```
+
+**On pass:** The branch is protected from deletion.
+
+**On fail:** The branch is not protected from deletion.
+**Guidance:** Create a ruleset that targets the branch and enable "Restrict deletions" in it. The older branch protection rules are not read.
+
+#### Branch Protection Enabled
+
+Checks that the **branch is protected from force pushes and from deletion**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.
+
+The policy passes when the branch has both rules:
+
+- **Block force pushes** (`non_fast_forward`)
+- **Restrict deletions** (`deletion`)
+
+and fails when one is missing or when there is no snapshot of the rules of the branch.
+
+Only **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `SNAPPY-BRANCH-PROTECTION-SBOM` |
 | **Assert mode** | AND |
 | **Tenets** | 3 |
 | **Enforce** | ON |
@@ -1289,6 +1407,8 @@ The project MUST have one or more mechanisms for public discussions about propos
 
 Checked through the attested repository data with the `snappy/repo-issues` policy, which requires issues to be enabled.
 
+The evidence is about the repository, not the commit. The group gets from the commit to it in one of two ways, and either is enough: the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool), or the one named in its SPDX SBOM, as the reference to the repository of the package the SBOM describes.
+
 ### Overview
 
 | Property | Value |
@@ -1303,11 +1423,12 @@ Checked through the attested repository data with the `snappy/repo-issues` polic
 ```mermaid
 flowchart TD
     G["📂 OSPS-GV-02"]
-    G --> G_B0["⚡ Block 1"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G_B0 --> G_B0_P0["🛡️ Issues Enabled"]
+    G_B0 --> G_B0_P1["🛡️ Issues Enabled"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
 
 #### Issues Enabled
 
@@ -1321,6 +1442,59 @@ The policy passes when the issues feature of the repository is enabled (`has_iss
 |----------|-------|
 | **Type** | Policy |
 | **ID** | `SNAPPY-REPO-HAS-ISSUES` |
+| **Assert mode** | AND |
+| **Tenets** | 2 |
+| **Enforce** | ON |
+
+##### Tenets
+
+###### Tenet: `00`
+
+**Attestation types:**
+- `http://github.com/carabiner-dev/snappy/specs/github/repo.yaml`
+- `http://github.com/carabiner-dev/snappy/specs/repo.yaml`
+
+**Evaluation:**
+```cel
+size(predicates) > 0
+```
+
+**On pass:** Found an attested snapshot of the repository.
+
+**On fail:** No attested snapshot of the repository was found.
+**Guidance:** Take a snapshot of the repository with snappy (the github/repo spec) and publish it in an attestation.
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `http://github.com/carabiner-dev/snappy/specs/github/repo.yaml`
+- `http://github.com/carabiner-dev/snappy/specs/repo.yaml`
+
+**Evaluation:**
+```cel
+outputs["issues"]
+```
+
+**Outputs:**
+- `issues`: `has(predicates[0].data.values.has_issues) ? predicates[0].data.values.has_iss...`
+
+**On pass:** Issues are enabled in the repository.
+
+**On fail:** Issues are not enabled in the repository.
+**Guidance:** Turn on Issues in the settings of the repository, under Features.
+
+#### Issues Enabled
+
+Checks that the **repository takes issues**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.
+
+The policy passes when the issues feature of the repository is enabled (`has_issues`), and fails when it is off or when there is no snapshot of the repository.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `SNAPPY-REPO-HAS-ISSUES-SBOM` |
 | **Assert mode** | AND |
 | **Tenets** | 2 |
 | **Enforce** | ON |
@@ -1646,6 +1820,8 @@ The project's source code and change history MUST be publicly readable and have 
 
 Checked through the attested repository data with the `snappy/repo-public-git` policy.
 
+The evidence is about the repository, not the commit. The group gets from the commit to it in one of two ways, and either is enough: the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool), or the one named in its SPDX SBOM, as the reference to the repository of the package the SBOM describes.
+
 ### Overview
 
 | Property | Value |
@@ -1660,11 +1836,12 @@ Checked through the attested repository data with the `snappy/repo-public-git` p
 ```mermaid
 flowchart TD
     G["📂 OSPS-QA-01"]
-    G --> G_B0["⚡ Block 1"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G_B0 --> G_B0_P0["🛡️ Public Git Repository"]
+    G_B0 --> G_B0_P1["🛡️ Public Git Repository"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
 
 #### Public Git Repository
 
@@ -1683,6 +1860,67 @@ It fails when the repository is private or internal.
 |----------|-------|
 | **Type** | Policy |
 | **ID** | `SNAPPY-REPO-PUBLIC-GIT` |
+| **Assert mode** | AND |
+| **Tenets** | 2 |
+| **Enforce** | ON |
+
+##### Tenets
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `http://github.com/carabiner-dev/snappy/specs/github/repo.yaml`
+- `http://github.com/carabiner-dev/snappy/specs/repo.yaml`
+
+**Evaluation:**
+```cel
+outputs["public"]
+```
+
+**Outputs:**
+- `public`: `has(predicates[0].data.values.visibility) ? predicates[0].data.values.visibil...`
+
+**On pass:** The repository is public.
+
+**On fail:** The repository is not public.
+**Guidance:** Change the visibility of the repository to public in its settings.
+
+###### Tenet: `02`
+
+**Attestation types:**
+- `http://github.com/carabiner-dev/snappy/specs/github/repo.yaml`
+- `http://github.com/carabiner-dev/snappy/specs/repo.yaml`
+
+**Evaluation:**
+```cel
+outputs["git"] != ''
+```
+
+**Outputs:**
+- `git`: `has(predicates[0].data.values.git_url) ? predicates[0].data.values.git_url : '' `
+
+**On pass:** The code is in a git repository.
+
+**On fail:** The snapshot of the repository has no git URL.
+**Guidance:** Keep the code of the project in a git repository. If it is, take the snapshot again with a snappy spec that keeps git_url.
+
+#### Public Git Repository
+
+Checks that the **code of the project is in a public git repository**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.
+
+The policy passes when:
+
+- the visibility of the repository is `public`, and
+- the repository has a git URL to read it from.
+
+It fails when the repository is private or internal.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `SNAPPY-REPO-PUBLIC-GIT-SBOM` |
 | **Assert mode** | AND |
 | **Tenets** | 2 |
 | **Enforce** | ON |
@@ -1815,6 +2053,8 @@ Automated status checks for commits MUST pass or be manually bypassed prior to m
 
 Checked through the attested branch protection rules with the `snappy/branch-status-checks` policy.
 
+The evidence is about the `main` branch, not the commit. The group gets from the commit to it in one of two ways, and either is enough: the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool), or the one named in its SPDX SBOM, as the reference to the repository of the package the SBOM describes.
+
 ### Overview
 
 | Property | Value |
@@ -1829,11 +2069,12 @@ Checked through the attested branch protection rules with the `snappy/branch-sta
 ```mermaid
 flowchart TD
     G["📂 OSPS-QA-03"]
-    G --> G_B0["⚡ Block 1"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G_B0 --> G_B0_P0["🛡️ Status Checks Required"]
+    G_B0 --> G_B0_P1["🛡️ Status Checks Required"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
 
 #### Status Checks Required
 
@@ -1849,6 +2090,42 @@ Only **rulesets** are read: the snapshot is of the rules GitHub applies to the b
 |----------|-------|
 | **Type** | Policy |
 | **ID** | `SNAPPY-BRANCH-STATUS-CHECKS` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Tenets
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml`
+- `http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml`
+
+**Evaluation:**
+```cel
+has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.type == "required_status_checks") : false
+```
+
+**On pass:** Changes to the branch have to pass status checks.
+
+**On fail:** The branch does not require status checks to pass.
+**Guidance:** Create a ruleset that targets the branch, enable "Require status checks to pass" in it and add the checks a change has to pass. The older branch protection rules are not read.
+
+#### Status Checks Required
+
+Checks that **changes to the branch have to pass status checks before they merge**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.
+
+The policy passes when the branch has the **Require status checks to pass** rule (`required_status_checks`). Which checks the rule requires is not read.
+
+Only **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `SNAPPY-BRANCH-STATUS-CHECKS-SBOM` |
 | **Assert mode** | AND |
 | **Tenets** | 1 |
 | **Enforce** | ON |
