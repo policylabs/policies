@@ -14,6 +14,9 @@ This guide covers what a pull request needs to pass review and CI.
 4. Commit the source and every generated file together, signed off
    (`git commit -s`).
 
+A policy has to work with every supported version of AMPEL, not only the
+latest. See [AMPEL versions](#ampel-versions) before using a new feature.
+
 ## What you need
 
 - [Go](https://go.dev/dl/), at the version in [`go.mod`](go.mod) or newer.
@@ -100,6 +103,62 @@ A source that cannot compile yet, because what it references is not merged,
 can be listed in `EXCLUDE` in the [`Makefile`](Makefile) so it is neither
 compiled nor documented. Take it off the list as soon as it compiles.
 
+## AMPEL versions
+
+People run these policies with the AMPEL they have installed, and a policy
+that uses something their version lacks does not fail a check: it does not
+load, and takes down the set or group it is part of. So what is admitted
+here works with every version of AMPEL that is supported.
+
+**To be admitted, a policy, set or group must work with three versions of
+AMPEL:**
+
+| Version | What it is |
+| --- | --- |
+| **HEAD** | The AMPEL this repository builds against, pinned in [`go.mod`](go.mod). |
+| **current** | The latest release. |
+| **EOL** | The release before it, which is supported until the next one is out. |
+
+"Works" means that it loads and that its tests give the same result on the
+three. The tests run on all of them, in CI and with `go test ./...`.
+
+This covers everything a policy can use: fields of the policy language,
+functions and variables of the runtime, plugins, transformers and collectors.
+Something AMPEL adds can be used here once the release it came out in is the
+EOL one, which is at the release after it. A feature that ships in v1.6 is
+admitted when v1.7 is released: from then the supported versions are v1.7
+and v1.6, and both have it.
+
+- Changes to policies already here follow the same rule: a fix cannot take
+  a policy away from a version it worked with.
+- A set or group is held to it through what it references. It cannot
+  reference a policy under `preview/`.
+- Do not work around the rule by skipping the tests of the older versions.
+
+### Policies that need a newer AMPEL: `preview/`
+
+Policies that use what the supported versions do not all have yet go under
+`preview/`, laid out as the repository is: `preview/slsa/`,
+`preview/sets/`, `preview/groups/`. It is where a new feature gets policies
+and tests before it can be relied on.
+
+A policy under `preview/`:
+
+- States the oldest AMPEL that evaluates it in `meta.min_ampel_version`, as
+  `v1.6`. AMPEL from v1.6 on refuses it with a message saying which version
+  it needs. Older versions do not know the field and fail to read the policy.
+- Has tests like any other, each with the same version in `ampel-version`
+  so that it is skipped where it cannot run. It must work on HEAD.
+- Is compiled and documented like the rest.
+- Comes with no promise: it can change or go away, and a reference to it
+  should expect to be updated.
+
+When the version it needs has become the EOL one, the policy moves to its
+directory in the main tree with its `id` unchanged, and its tests lose their
+`ampel-version`. `min_ampel_version` stays: it is true, and it gives anyone
+still on an older AMPEL an error they can act on. References pinned to a
+commit keep working after the move, as they name the file as it was then.
+
 ## Testing
 
 Policies are tested by evaluating them against attestation fixtures. Each
@@ -127,9 +186,10 @@ go test ./...
 - A fix comes with a test that fails without it.
 - A test that names a `.json` policy runs the twin, so regenerate the twins
   before testing.
-- A test that needs a feature of a recent AMPEL release states the first
-  version it works with in `ampel-version`. The tests run against more than
-  one version of the engine and the case is skipped on older ones.
+- The tests run on the three [versions of AMPEL](#ampel-versions) a policy
+  must work with, and a case has to give the same result on all of them.
+- Only a test of a policy under `preview/` states the first version it
+  works with in `ampel-version`, which skips the case on older ones.
 
 ## What CI checks
 
