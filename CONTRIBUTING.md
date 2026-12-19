@@ -135,6 +135,11 @@ and v1.6, and both have it.
   reference a policy under `preview/`.
 - Do not work around the rule by skipping the tests of the older versions.
 
+The rule holds from the day it was written. A few policies were admitted
+before it with tests that skip the older versions, and they stay where they
+are: nothing is moved out of the main tree. They are listed in
+[`criteria_test.go`](criteria_test.go), and the list only gets shorter.
+
 ### Policies that need a newer AMPEL: `preview/`
 
 Policies that use what the supported versions do not all have yet go under
@@ -144,8 +149,8 @@ and tests before it can be relied on.
 
 A policy under `preview/`:
 
-- States the oldest AMPEL that evaluates it in `meta.min_ampel_version`, as
-  `v1.6`. AMPEL from v1.6 on refuses it with a message saying which version
+- MUST state the oldest AMPEL that evaluates it in `meta.min_ampel_version`,
+  as `v1.6`. AMPEL from v1.6 on refuses it with a message saying which version
   it needs. Older versions do not know the field and fail to read the policy.
 - Has tests like any other, each with the same version in `ampel-version`
   so that it is skipped where it cannot run. It must work on HEAD.
@@ -195,7 +200,12 @@ go test ./...
 
 Every pull request runs two jobs:
 
-- **test** runs `go test ./...`.
+- **test** runs `go test ./...`: the tests of the policies, on the three
+  [versions of AMPEL](#ampel-versions), and the checks of the rules on those
+  versions. The checks fail when a test of the main tree skips a version,
+  when something outside `preview/` references what is in it, and when
+  something under `preview/` does not state its `min_ampel_version` or has a
+  test without an `ampel-version`.
 - **Generated files are up to date** rebuilds every twin and document and
   fails when the result differs from what the pull request commits, or when a
   source does not compile. The failure message lists the files and the command

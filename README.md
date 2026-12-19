@@ -48,6 +48,12 @@ practices. Here are some early examples:
 - [CISA 2026 SBOM Minimum Elements](groups/cisa-sbom-2026/): CISA's 2026 Minimum Elements for Software Bill of Materials
 - [SLSA Build Levels](sets/slsa/): Policy sets for SLSA build levels 1 to 3
 
+## Policies For Newer Versions of AMPEL
+
+Everything above works with every supported version of AMPEL. Policies that
+use what only a newer version has are kept apart under [preview/](preview/)
+until all the supported versions can evaluate them.
+
 ## Contributing
 
 This is a community project and as such, we are happy to get contributions, issues, new policies,
