@@ -140,12 +140,21 @@ before it with tests that skip the older versions, and they stay where they
 are: nothing is moved out of the main tree. They are listed in
 [`criteria_test.go`](criteria_test.go), and the list only gets shorter.
 
-### Policies that need a newer AMPEL: `preview/`
+### The main tree two releases from now: `preview/`
 
-Policies that use what the supported versions do not all have yet go under
-`preview/`, laid out as the repository is: `preview/slsa/`,
-`preview/sets/`, `preview/groups/`. It is where a new feature gets policies
-and tests before it can be relied on.
+`preview/` is the main tree as it is to be two AMPEL releases from now. What
+AMPEL has at HEAD comes out in the next release and is on every supported
+version at the one after it. Policies written for it today go under
+`preview/`, and roll forward into the main tree when that day comes.
+
+It is laid out as the repository is, and a file in it stands for the file at
+the same path in the main tree: `preview/slsa/` for `slsa/`, `preview/sets/`
+for `sets/`, `preview/groups/` for `groups/`. It holds two kinds of things:
+
+- **New policies**, which will be added to the main tree.
+- **The next version of a policy that is in the main tree**, at the same path
+  and with the same `id`: the one that uses the new feature. It will replace
+  the one in the main tree, which stays as it is until then.
 
 A policy under `preview/`:
 
@@ -158,11 +167,14 @@ A policy under `preview/`:
 - Comes with no promise: it can change or go away, and a reference to it
   should expect to be updated.
 
-When the version it needs has become the EOL one, the policy moves to its
-directory in the main tree with its `id` unchanged, and its tests lose their
-`ampel-version`. `min_ampel_version` stays: it is true, and it gives anyone
-still on an older AMPEL an error they can act on. References pinned to a
-commit keep working after the move, as they name the file as it was then.
+**Rolling forward.** When a release of AMPEL makes the version a preview
+policy needs the EOL one, the policy takes its place in the main tree: it is
+added there, or replaces the one at its path. It arrives as it is, with its
+`id` and its `min_ampel_version`: the requirement it was written with is in
+the main tree from then on, and gives anyone still on an older AMPEL an error
+they can act on. Only its tests change, losing their `ampel-version` as they
+now run on every supported version. References pinned to a commit keep
+working, as they name the file as it was then.
 
 ## Testing
 
