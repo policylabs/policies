@@ -1,0 +1,54 @@
+{
+  "blocks": [
+    {
+      "policies": [
+        {
+          "source": {
+            "location": {
+              "uri": "$/security-insights/vulnerability-reporting.json"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "alternatives": [
+        {
+          "predicate": {
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://spdx.dev/Document"
+          }
+        }
+      ],
+      "predicate": {
+        "runtime": "cel@v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) \u0026\u0026 has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() \u003e 0 ? [commits[0]] : [])",
+        "type": "https://slsa.dev/provenance/v1"
+      }
+    }
+  ],
+  "id": "OSPS-DO-02",
+  "meta": {
+    "controls": [
+      {
+        "class": "DO",
+        "framework": "OSPS",
+        "id": "02"
+      }
+    ],
+    "description": "The project documentation MUST include a guide for reporting defects.\n\nChecked through the project's Security Insights data with the `security-insights/vulnerability-reporting` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Defect Reporting Mechanism",
+    "origin": {
+      "digest": {
+        "sha256": "853d15e0a61d0cd7fe31933b0cb4ef0081c28796dcdf7e9dc9cb6cc6b483f050",
+        "sha512": "296402a9058350632da74c73ff0e670ab1462b255a9de93efa9aef73a21bf7ca9e13918d3c9b14f8af99cd59e23114f59d22ecbfed98ea7eb85ac227c937a5e6"
+      },
+      "name": "OSPS-DO-02"
+    }
+  }
+}

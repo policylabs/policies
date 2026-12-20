@@ -1,0 +1,268 @@
+{
+    "id": "OSPS-ARTIFACT",
+    "meta": {
+        "name": "OpenSSF Security Baseline for an Artifact",
+        "description": "Evaluates **an artifact** against the [Open Source Project Security Baseline](https://baseline.openssf.org), one policy group per control, each mapped to its OSPS control identifier. It is the Baseline set for a binary, an image or a release file, named by its digest, where the [OSPS Baseline set](../../../sets/baseline/) is verified on a commit.\n\nMost of what the Baseline asks is attested about the source. Those groups get from the artifact to the commit it was built from, through its [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance) or, when it has none, its SPDX SBOM, and check the commit: see the [groups for an artifact](../../groups/osps-baseline-artifact/).\n\nThe controls whose evidence is about the artifact itself are checked on it with the groups of the commit set, as they are: its SBOM (BR-02, LE-02, QA-02), its build provenance (BR-06) and its vulnerability reports (VM-04, VM-05).",
+        "min_ampel_version": "v1.6",
+        "frameworks": [
+            {
+                "id": "OSPS",
+                "name": "OSPS Security Baseline"
+            }
+        ]
+    },
+    "groups": [
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-ac-01.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-ac-02.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-ac-03.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-ac-04.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-br-01.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/groups/osps-baseline/osps-br-02.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-br-04.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-br-05.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/groups/osps-baseline/osps-br-06.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-do-01.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-do-02.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-do-03.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-do-04.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-do-05.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-do-06.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-gv-01.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-gv-02.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-gv-03.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/groups/osps-baseline/osps-gv-04.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/groups/osps-baseline/osps-le-02.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-le-03.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-qa-01.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/groups/osps-baseline/osps-qa-02.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-qa-03.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-qa-04.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-qa-05.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-qa-06.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-qa-07.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/groups/osps-baseline/osps-sa-01.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/groups/osps-baseline/osps-sa-02.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-sa-03.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-vm-01.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-vm-02.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/groups/osps-baseline/osps-vm-04.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/groups/osps-baseline/osps-vm-05.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
+                    "uri": "$/preview/groups/osps-baseline-artifact/osps-vm-06.hjson"
+                }
+            }
+        }
+    ]
+}

@@ -1,43 +1,43 @@
 {
-  "id": "release-evaluated-commit-passed",
-  "meta": {
-    "description": "Passes when the commit the release policies were evaluated on, the\npull request's head, carries an AMPEL results attestation whose\nverdict is PASS, signed by the releaser.\n\nThe subject is the tagged commit; the evaluation results live on\nthe head. The policy reaches the head through git wherever git can\ngive it: for a merge commit the evaluated head is the merge's\nsecond parent, read from the tagged commit's own attestation\n(`https://carabiner.dev/git/commit/v0`). A squash or a rebase\nrewrites history and leaves no link, so for those the chain reads\nthe tag's `Evaluated-Commit` trailer, the one place the trailer\nis load-bearing. `Merge-Strategy` says which path applies. The\ntenet then reads the results attestation\n(`https://carabiner.dev/ampel/resultset/v0`) the releaser stored\nfor the head and requires a PASS verdict signed by the releaser\nnamed in the `releaser` and `releaser_issuer` context values.\nThe head may no longer be on any branch, so the collectors must\nreach it: the git collector fetches it on demand, the dynamic note\ncollector serves its note by sha.\n\n## The releaser, as it is written\n\nThe signer is matched with `signedBy` (AMPEL v1.6), as a signer\nin an allowlist is: the scheme of the identity is matched\nwhatever its case. A Carabiner service account can be given as\n`serviceAccount:carabiner-source@ORG.auth.carabiner.dev` though\nthe certificate holds `serviceaccount:...`. The policy this one\nis to replace compares the two as text.",
-    "assertMode": "AND",
-    "enforce": "ON",
-    "origin": {
-      "name": "release-evaluated-commit-passed.hjson",
-      "digest": {
-        "sha256": "821933281c2c0bccb983054d016202f5bacda68c4dd9edadd3037bc6cea05b69",
-        "sha512": "1f11b47237236dffbe74dd7a96b7f95bd4c227f85ec26450c1491fe5d00c1d43b3265063f198b0cddf82e84ee1833a8a66dfc771c57ea12db84b296aff2bb811"
-      }
-    },
-    "name": "Release Policies Passed on the Evaluated Commit",
-    "minAmpelVersion": "v1.6"
-  },
-  "context": {
-    "releaser": {
-      "required": true,
-      "default": ""
-    },
-    "releaser_issuer": {
-      "required": true,
-      "default": ""
-    }
-  },
   "chain": [
     {
       "predicate": {
-        "type": "https://carabiner.dev/git/tag/v0",
-        "selector": "predicate.data.trailers[\"Merge-Strategy\"][0] == \"merge\"\n    ? \"sha1:\" + subject.digest.sha1\n    : \"sha1:\" + predicate.data.trailers[\"Evaluated-Commit\"][0]"
+        "selector": "predicate.data.trailers[\"Merge-Strategy\"][0] == \"merge\"\n    ? \"sha1:\" + subject.digest.sha1\n    : \"sha1:\" + predicate.data.trailers[\"Evaluated-Commit\"][0]",
+        "type": "https://carabiner.dev/git/tag/v0"
       }
     },
     {
       "predicate": {
-        "type": "https://carabiner.dev/git/commit/v0",
-        "selector": "chain[0].predicate.data.trailers[\"Merge-Strategy\"][0] == \"merge\"\n    ? \"sha1:\" + predicate.data.parents[1]\n    : \"sha1:\" + subject.digest.sha1"
+        "selector": "chain[0].predicate.data.trailers[\"Merge-Strategy\"][0] == \"merge\"\n    ? \"sha1:\" + predicate.data.parents[1]\n    : \"sha1:\" + subject.digest.sha1",
+        "type": "https://carabiner.dev/git/commit/v0"
       }
     }
   ],
+  "context": {
+    "releaser": {
+      "default": "",
+      "required": true
+    },
+    "releaser_issuer": {
+      "default": "",
+      "required": true
+    }
+  },
+  "id": "release-evaluated-commit-passed",
+  "meta": {
+    "assertMode": "AND",
+    "description": "Passes when the commit the release policies were evaluated on, the\npull request's head, carries an AMPEL results attestation whose\nverdict is PASS, signed by the releaser.\n\nThe subject is the tagged commit; the evaluation results live on\nthe head. The policy reaches the head through git wherever git can\ngive it: for a merge commit the evaluated head is the merge's\nsecond parent, read from the tagged commit's own attestation\n(`https://carabiner.dev/git/commit/v0`). A squash or a rebase\nrewrites history and leaves no link, so for those the chain reads\nthe tag's `Evaluated-Commit` trailer, the one place the trailer\nis load-bearing. `Merge-Strategy` says which path applies. The\ntenet then reads the results attestation\n(`https://carabiner.dev/ampel/resultset/v0`) the releaser stored\nfor the head and requires a PASS verdict signed by the releaser\nnamed in the `releaser` and `releaser_issuer` context values.\nThe head may no longer be on any branch, so the collectors must\nreach it: the git collector fetches it on demand, the dynamic note\ncollector serves its note by sha.\n\n## The releaser, as it is written\n\nThe signer is matched with `signedBy` (AMPEL v1.6), as a signer\nin an allowlist is: the scheme of the identity is matched\nwhatever its case. A Carabiner service account can be given as\n`serviceAccount:carabiner-source@ORG.auth.carabiner.dev` though\nthe certificate holds `serviceaccount:...`. The policy this one\nis to replace compares the two as text.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Release Policies Passed on the Evaluated Commit",
+    "origin": {
+      "digest": {
+        "sha256": "821933281c2c0bccb983054d016202f5bacda68c4dd9edadd3037bc6cea05b69",
+        "sha512": "1f11b47237236dffbe74dd7a96b7f95bd4c227f85ec26450c1491fe5d00c1d43b3265063f198b0cddf82e84ee1833a8a66dfc771c57ea12db84b296aff2bb811"
+      },
+      "name": "release-evaluated-commit-passed"
+    }
+  },
   "predicates": {
     "types": [
       "https://carabiner.dev/ampel/resultset/v0"
@@ -45,15 +45,15 @@
   },
   "tenets": [
     {
-      "id": "results-pass",
-      "code": "predicates.exists(p, p.data.status == \"PASS\" && size(p.data.results) > 0 &&\n    p.verification.signedBy(\n        \"sigstore::\" + context.releaser_issuer + \"::\" + context.releaser))",
-      "error": {
-        "message": "No passing results attestation from the releaser for the evaluated commit",
-        "guidance": "The commit the release policies were evaluated on must carry a results attestation with at least one result and a PASS verdict, signed by the releaser given as the releaser and releaser_issuer context values."
-      },
       "assessment": {
         "message": "The release policies passed on the evaluated commit, as the releaser recorded"
-      }
+      },
+      "code": "predicates.exists(p, p.data.status == \"PASS\" \u0026\u0026 size(p.data.results) \u003e 0 \u0026\u0026\n    p.verification.signedBy(\n        \"sigstore::\" + context.releaser_issuer + \"::\" + context.releaser))",
+      "error": {
+        "guidance": "The commit the release policies were evaluated on must carry a results attestation with at least one result and a PASS verdict, signed by the releaser given as the releaser and releaser_issuer context values.",
+        "message": "No passing results attestation from the releaser for the evaluated commit"
+      },
+      "id": "results-pass"
     }
   ]
 }

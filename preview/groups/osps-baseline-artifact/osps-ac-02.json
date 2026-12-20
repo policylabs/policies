@@ -1,0 +1,72 @@
+{
+  "blocks": [
+    {
+      "policies": [
+        {
+          "chain": [
+            {
+              "alternatives": [
+                {
+                  "predicate": {
+                    "runtime": "cel@v1",
+                    "selector": "github.orgDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator)",
+                    "type": "https://spdx.dev/Document"
+                  }
+                }
+              ],
+              "predicate": {
+                "runtime": "cel@v1",
+                "selector": "github.orgDescriptorFromURI(predicate.data.repoUri)",
+                "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1"
+              }
+            }
+          ],
+          "source": {
+            "location": {
+              "uri": "$/snappy/org-exists.json"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "alternatives": [
+        {
+          "predicate": {
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://spdx.dev/Document"
+          }
+        }
+      ],
+      "predicate": {
+        "runtime": "cel@v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) \u0026\u0026 has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() \u003e 0 ? [commits[0]] : [])",
+        "type": "https://slsa.dev/provenance/v1"
+      }
+    }
+  ],
+  "id": "OSPS-AC-02",
+  "meta": {
+    "controls": [
+      {
+        "class": "AC",
+        "framework": "OSPS",
+        "id": "02"
+      }
+    ],
+    "description": "The project's version control system MUST restrict collaborator permissions to the lowest available privileges by default.\n\nChecked through the attested GitHub organization data with the `snappy/org-exists` policy.\n\nThe evidence is about the organization, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Restrict Collaborator Permissions",
+    "origin": {
+      "digest": {
+        "sha256": "d849620da2a4ba38fe1bf36286c7e657d792f789d0ef29b63a6efeffac2cd4db",
+        "sha512": "828bd3c9e2f415aeb22992f289b61ec44774393b6ca46f51d485fe6d69851b5d775331bd712494ed977e6313966d803eb85f49f28c0b8c1edcd53aa7156ec4d8"
+      },
+      "name": "OSPS-AC-02"
+    }
+  }
+}

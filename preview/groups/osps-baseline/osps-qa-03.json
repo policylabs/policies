@@ -1,84 +1,54 @@
 {
-  "id": "OSPS-QA-03",
-  "meta": {
-    "description": "Automated status checks for commits MUST pass or be manually bypassed prior to merging into the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-status-checks` policy.\n\nThe evidence is about the `main` branch, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.",
-    "controls": [
-      {
-        "id": "03",
-        "framework": "OSPS",
-        "class": "QA"
-      }
-    ],
-    "enforce": "ON",
-    "origin": {
-      "name": "osps-qa-03.hjson",
-      "digest": {
-        "sha256": "329422ff8a6dd4876f5a2ffb055d6a65ac1e295ca81c46703c4bd45397afd17c",
-        "sha512": "6e3a0e7d26a902503ae4307a4492800239073cab529b60c378792cce074e41d4d3e8b59a917df4ead4c515374c9096d74a5a55cd3b9356a0ba3a78bae719ed65"
-      }
-    },
-    "name": "Status Checks Before Merging",
-    "minAmpelVersion": "v1.6"
-  },
   "blocks": [
     {
       "policies": [
         {
-          "id": "SNAPPY-BRANCH-STATUS-CHECKS",
-          "meta": {
-            "description": "Checks that **changes to the branch have to pass status checks before they merge**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.\n\nThe policy passes when the branch has the **Require status checks to pass** rule (`required_status_checks`). Which checks the rule requires is not read.\n\nOnly **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails.",
-            "assertMode": "AND",
-            "enforce": "ON",
-            "origin": {
-              "name": "SNAPPY-BRANCH-STATUS-CHECKS",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-status-checks.json",
-              "digest": {
-                "sha256": "d13f399424870b9dec136da8c65c551f2ab8f5741b3ef587d2f3cf206e4960cf",
-                "sha512": "9d7289781d86537fad4e7558315c13014aa3a31922f55b29343ba3234de821c9269e98ee12e8b3b1642228d6da5f5e60f391605654398299e9d853c7d3d3466a"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-status-checks.json"
-            },
-            "name": "Status Checks Required"
-          },
           "chain": [
             {
-              "predicate": {
-                "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1",
-                "selector": "github.branchDescriptorFromURI(predicate.data.repoUri, 'main')",
-                "runtime": "cel@v1"
-              },
               "alternatives": [
                 {
                   "predicate": {
-                    "type": "https://spdx.dev/Document",
+                    "runtime": "cel@v1",
                     "selector": "github.branchDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator, 'main')",
-                    "runtime": "cel@v1"
+                    "type": "https://spdx.dev/Document"
                   }
                 }
-              ]
-            }
-          ],
-          "tenets": [
-            {
-              "id": "01",
-              "code": "has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.type == \"required_status_checks\") : false",
-              "predicates": {
-                "types": [
-                  "http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml",
-                  "http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml"
-                ]
-              },
-              "error": {
-                "message": "The branch does not require status checks to pass.",
-                "guidance": "Create a ruleset that targets the branch, enable \"Require status checks to pass\" in it and add the checks a change has to pass. The older branch protection rules are not read."
-              },
-              "assessment": {
-                "message": "Changes to the branch have to pass status checks."
+              ],
+              "predicate": {
+                "runtime": "cel@v1",
+                "selector": "github.branchDescriptorFromURI(predicate.data.repoUri, 'main')",
+                "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1"
               }
             }
-          ]
+          ],
+          "source": {
+            "location": {
+              "uri": "$/snappy/branch-status-checks.json"
+            }
+          }
         }
       ]
     }
-  ]
+  ],
+  "id": "OSPS-QA-03",
+  "meta": {
+    "controls": [
+      {
+        "class": "QA",
+        "framework": "OSPS",
+        "id": "03"
+      }
+    ],
+    "description": "Automated status checks for commits MUST pass or be manually bypassed prior to merging into the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-status-checks` policy.\n\nThe evidence is about the `main` branch, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Status Checks Before Merging",
+    "origin": {
+      "digest": {
+        "sha256": "f182865b2ec281f11efa63eb3238be674de7aaf7e1e1b842c9e6d836e27d1e5c",
+        "sha512": "2cfcc3b05e29cb508bca350a31e092ea7157485b7d928063ffd50e39f152e73e796e207c0a7d093d7ebca11102cf8f0ccdaad484a46c803dc6bf0ac266f791c9"
+      },
+      "name": "OSPS-QA-03"
+    }
+  }
 }

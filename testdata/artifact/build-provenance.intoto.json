@@ -1,0 +1,42 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "widget_linux_amd64",
+      "digest": {
+        "sha256": "9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+      }
+    }
+  ],
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "predicate": {
+    "buildDefinition": {
+      "buildType": "https://actions.github.io/buildtypes/workflow/v1",
+      "externalParameters": {
+        "workflow": {
+          "ref": "refs/tags/v1.0.0",
+          "repository": "https://github.com/example-org/widget",
+          "path": ".github/workflows/release.yaml"
+        }
+      },
+      "resolvedDependencies": [
+        {
+          "uri": "git+https://github.com/example-org/widget@refs/tags/v1.0.0",
+          "digest": {
+            "gitCommit": "5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+          }
+        }
+      ]
+    },
+    "runDetails": {
+      "builder": {
+        "id": "https://github.com/example-org/widget/.github/workflows/release.yaml@refs/tags/v1.0.0"
+      },
+      "metadata": {
+        "invocationId": "https://github.com/example-org/widget/actions/runs/1/attempts/1",
+        "startedOn": "2026-01-15T10:05:00Z",
+        "finishedOn": "2026-01-15T10:09:00Z"
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "blocks": [
+    {
+      "policies": [
+        {
+          "chain": [
+            {
+              "alternatives": [
+                {
+                  "predicate": {
+                    "runtime": "cel@v1",
+                    "selector": "github.repoDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator)",
+                    "type": "https://spdx.dev/Document"
+                  }
+                }
+              ],
+              "predicate": {
+                "runtime": "cel@v1",
+                "selector": "github.repoDescriptorFromURI(predicate.data.repoUri)",
+                "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1"
+              }
+            }
+          ],
+          "source": {
+            "location": {
+              "uri": "$/snappy/repo-public-git.json"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "alternatives": [
+        {
+          "predicate": {
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://spdx.dev/Document"
+          }
+        }
+      ],
+      "predicate": {
+        "runtime": "cel@v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) \u0026\u0026 has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() \u003e 0 ? [commits[0]] : [])",
+        "type": "https://slsa.dev/provenance/v1"
+      }
+    }
+  ],
+  "id": "OSPS-QA-01",
+  "meta": {
+    "controls": [
+      {
+        "class": "QA",
+        "framework": "OSPS",
+        "id": "01"
+      }
+    ],
+    "description": "The project's source code and change history MUST be publicly readable and have a static URL.\n\nChecked through the attested repository data with the `snappy/repo-public-git` policy.\n\nThe evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Source Code Publicly Readable",
+    "origin": {
+      "digest": {
+        "sha256": "6c2cb03515de79a037679b5567d491f8b16813d39ac0a09e32befe04cfd15b40",
+        "sha512": "2e8e91b8be380b257b1990ed93baaf534a88d9eb5181ee091a532e6c385a0f74405415b2f093412f7cdb2a49d6e9aa3ce6a7085b6b543011b8df46f4d6b0ac61"
+      },
+      "name": "OSPS-QA-01"
+    }
+  }
+}

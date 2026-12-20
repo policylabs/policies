@@ -56,7 +56,11 @@ path, same `id`, using what the newer AMPEL adds.
    cannot run it. The tests must pass on the AMPEL the repository builds
    against.
 4. Nothing outside this directory references what is in it.
+5. What it references of this repository, it references from the tree, as
+   `$/slsa/has-attestation.json`, and not at a commit. Its JSON twin keeps
+   the references: the policies are not assembled into it, as they are in
+   the twins of the main tree.
 
-CI checks the four. See [AMPEL versions](../CONTRIBUTING.md#ampel-versions)
+CI checks them. See [AMPEL versions](../CONTRIBUTING.md#ampel-versions)
 in the contributing guide for the whole policy and for when a preview policy
 is promoted.
