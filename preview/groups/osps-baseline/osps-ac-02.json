@@ -1,0 +1,84 @@
+{
+  "id": "OSPS-AC-02",
+  "meta": {
+    "description": "The project's version control system MUST restrict collaborator permissions to the lowest available privileges by default.\n\nChecked through the attested GitHub organization data with the `snappy/org-exists` policy.\n\nThe evidence is about the organization, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.",
+    "controls": [
+      {
+        "id": "02",
+        "framework": "OSPS",
+        "class": "AC"
+      }
+    ],
+    "enforce": "ON",
+    "origin": {
+      "name": "osps-ac-02.hjson",
+      "digest": {
+        "sha256": "69c5009a0baa50e207039ad9c0c455b07a552dce2c5741980aa28328d70019e1",
+        "sha512": "8c1631d6f560ef36378e1f86bfed472f30e0989c878a74ec4d8a1474615211dbd26ccb600e7f6d48d72824db7fba6bacef6c0c80f61b324c95a82f3770f65606"
+      }
+    },
+    "name": "Restrict Collaborator Permissions",
+    "minAmpelVersion": "v1.6"
+  },
+  "blocks": [
+    {
+      "policies": [
+        {
+          "id": "SNAPPY-ORG-EXISTS",
+          "meta": {
+            "description": "Checks that **attested data about the GitHub organization of the project is available**: a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the organization's settings.\n\nThe policy only looks for the attestation and reads nothing in it. It is the first link of the policies that go from a repository to its organization, and those that read the settings of the organization build on it.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "SNAPPY-ORG-EXISTS",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/org-exists.json",
+              "digest": {
+                "sha256": "4a5273059f82707f1f258dc938a3d93e574e08371222b449c58b0cc81bc5dc34",
+                "sha512": "ec31b4b9d7944798802b78b2fd23546c4d4d19da6dab2a4ff9f75f0ce8ec94ee2b15650f87f6eeed5cb3d92b32b3b5177669bc570f3bbc4519eead975d33d81a"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/org-exists.json"
+            },
+            "name": "Organization Data Available"
+          },
+          "chain": [
+            {
+              "predicate": {
+                "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+                "selector": "github.orgDescriptorFromURI(predicate.data.repoUri)",
+                "runtime": "cel@v1"
+              },
+              "alternatives": [
+                {
+                  "predicate": {
+                    "type": "https://spdx.dev/Document",
+                    "selector": "github.orgDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator)",
+                    "runtime": "cel@v1"
+                  }
+                }
+              ]
+            }
+          ],
+          "tenets": [
+            {
+              "id": "01",
+              "code": "size(predicates) > 0",
+              "predicates": {
+                "types": [
+                  "http://github.com/carabiner-dev/snappy/specs/github/org.yaml",
+                  "http://github.com/carabiner-dev/snappy/specs/org.yaml"
+                ]
+              },
+              "error": {
+                "message": "No attested snapshot of the GitHub organization was found.",
+                "guidance": "Take a snapshot of the organization with snappy (the github/org spec) and publish it in an attestation."
+              },
+              "assessment": {
+                "message": "Found an attested snapshot of the GitHub organization."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
