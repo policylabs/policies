@@ -1,0 +1,46 @@
+{
+    "id": "OSPS-QA-01",
+    "meta": {
+        "name": "Source Code Publicly Readable",
+        "description": "The project's source code and change history MUST be publicly readable and have a static URL.\n\nChecked through the attested repository data with the `snappy/repo-public-git` policy.\n\nThe evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.",
+        "min_ampel_version": "v1.6",
+        "controls": [
+            {
+                "framework": "OSPS",
+                "class": "QA",
+                "id": "01"
+            }
+        ]
+    },
+    "blocks": [
+        {
+            "policies": [
+                {
+                    "source": {
+                        "location": {
+                            "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-public-git.json"
+                        }
+                    },
+                    "chain": [
+                        {
+                            "predicate": {
+                                "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+                                "runtime": "cel@v1",
+                                "selector": "github.repoDescriptorFromURI(predicate.data.repoUri)"
+                            },
+                            "alternatives": [
+                                {
+                                    "predicate": {
+                                        "type": "https://spdx.dev/Document",
+                                        "runtime": "cel@v1",
+                                        "selector": "github.repoDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator)"
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

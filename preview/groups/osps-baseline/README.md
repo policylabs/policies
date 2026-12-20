@@ -1,0 +1,13 @@
+# preview/groups/osps-baseline
+
+## Policy groups
+
+<!-- policyctl:index:groups:begin -->
+| ID | Name | Version | Blocks | Policies | Predicate types |
+|----|------|---------|--------|----------|-----------------|
+| [`OSPS-AC-02`](osps-ac-02.md) | Restrict Collaborator Permissions |  | 1 | 1 | `http://github.com/carabiner-dev/snappy/specs/github/org.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/org.yaml` |
+| [`OSPS-AC-03`](osps-ac-03.md) | Protect the Primary Branch |  | 1 | 1 | `http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml` |
+| [`OSPS-GV-02`](osps-gv-02.md) | Public Discussion Mechanisms |  | 1 | 1 | `http://github.com/carabiner-dev/snappy/specs/github/repo.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/repo.yaml` |
+| [`OSPS-QA-01`](osps-qa-01.md) | Source Code Publicly Readable |  | 1 | 1 | `http://github.com/carabiner-dev/snappy/specs/github/repo.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/repo.yaml` |
+| [`OSPS-QA-03`](osps-qa-03.md) | Status Checks Before Merging |  | 1 | 1 | `http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml` |
+<!-- policyctl:index:groups:end -->

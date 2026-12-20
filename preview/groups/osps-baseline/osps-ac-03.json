@@ -1,0 +1,118 @@
+{
+  "id": "OSPS-AC-03",
+  "meta": {
+    "description": "The project's version control system MUST prevent unintentional modification of the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-branch-protection` policy, which requires force pushes to be blocked and deletion to be restricted on the branch.\n\nThe evidence is about the `main` branch, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.",
+    "controls": [
+      {
+        "id": "03",
+        "framework": "OSPS",
+        "class": "AC"
+      }
+    ],
+    "enforce": "ON",
+    "origin": {
+      "name": "osps-ac-03.hjson",
+      "digest": {
+        "sha256": "4933eaa1f0de5eb17a25eb9328a0ed12f3100dbdedbbe6b839a4ef17abca3f2f",
+        "sha512": "0c0a212fcfea94bc3de597a19bda72b739bc36fab840706d415f85495ce103ad1401661d397bf29dc682c723d0590fc1cc25a8e8eb1067939e2d93e2a83a1272"
+      }
+    },
+    "name": "Protect the Primary Branch",
+    "minAmpelVersion": "v1.6"
+  },
+  "blocks": [
+    {
+      "policies": [
+        {
+          "id": "SNAPPY-BRANCH-PROTECTION",
+          "meta": {
+            "description": "Checks that the **branch is protected from force pushes and from deletion**, by reading the rules GitHub applies to it, attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot of the branch rules.\n\nThe policy passes when the branch has both rules:\n\n- **Block force pushes** (`non_fast_forward`)\n- **Restrict deletions** (`deletion`)\n\nand fails when one is missing or when there is no snapshot of the rules of the branch.\n\nOnly **rulesets** are read: the snapshot is of the rules GitHub applies to the branch from the rulesets of the repository and of its organization. A branch protected with the older branch protection rules alone has none, and fails.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "SNAPPY-BRANCH-PROTECTION",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-branch-protection.json",
+              "digest": {
+                "sha256": "f7181de256628315d4933c4413422e92413933b17716d682d16b8ff0865a2ead",
+                "sha512": "074b5f14a4c637ba54aec8686840acb93109ccd8a2c344ddb75ede0b3a8360b143bd88514bfa390b94ee0fa96a62d9f5d4c84bb8c662033574dc94d78c9385b4"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-branch-protection.json"
+            },
+            "name": "Branch Protection Enabled"
+          },
+          "chain": [
+            {
+              "predicate": {
+                "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+                "selector": "github.branchDescriptorFromURI(predicate.data.repoUri, 'main')",
+                "runtime": "cel@v1"
+              },
+              "alternatives": [
+                {
+                  "predicate": {
+                    "type": "https://spdx.dev/Document",
+                    "selector": "github.branchDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator, 'main')",
+                    "runtime": "cel@v1"
+                  }
+                }
+              ]
+            }
+          ],
+          "tenets": [
+            {
+              "id": "00",
+              "code": "size(predicates) > 0",
+              "predicates": {
+                "types": [
+                  "http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml",
+                  "http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml"
+                ]
+              },
+              "error": {
+                "message": "No attested snapshot of the rules of the branch was found.",
+                "guidance": "Take a snapshot of the branch rules with snappy (the github/branch-rules spec) and publish it in an attestation."
+              },
+              "assessment": {
+                "message": "Found an attested snapshot of the rules of the branch."
+              }
+            },
+            {
+              "id": "01",
+              "code": "has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.type == \"non_fast_forward\") : false",
+              "predicates": {
+                "types": [
+                  "http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml",
+                  "http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml"
+                ]
+              },
+              "error": {
+                "message": "Force pushes to the branch are not blocked.",
+                "guidance": "Create a ruleset that targets the branch and enable \"Block force pushes\" in it. The older branch protection rules are not read."
+              },
+              "assessment": {
+                "message": "Force pushes to the branch are blocked."
+              }
+            },
+            {
+              "id": "02",
+              "code": "has(predicates[0].data.values) ? predicates[0].data.values.exists(rule, rule.type == \"deletion\") : false",
+              "predicates": {
+                "types": [
+                  "http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml",
+                  "http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml"
+                ]
+              },
+              "error": {
+                "message": "The branch is not protected from deletion.",
+                "guidance": "Create a ruleset that targets the branch and enable \"Restrict deletions\" in it. The older branch protection rules are not read."
+              },
+              "assessment": {
+                "message": "The branch is protected from deletion."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
