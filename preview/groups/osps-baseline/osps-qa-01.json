@@ -1,110 +1,54 @@
 {
-  "id": "OSPS-QA-01",
-  "meta": {
-    "description": "The project's source code and change history MUST be publicly readable and have a static URL.\n\nChecked through the attested repository data with the `snappy/repo-public-git` policy.\n\nThe evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.",
-    "controls": [
-      {
-        "id": "01",
-        "framework": "OSPS",
-        "class": "QA"
-      }
-    ],
-    "enforce": "ON",
-    "origin": {
-      "name": "osps-qa-01.hjson",
-      "digest": {
-        "sha256": "b8fe4d8056c5015425693201f46927feedf3c67c6f27274a9a8a3440cc9894b8",
-        "sha512": "b0531ec26450be1a77afe2578d416bd379c6d7e7e15ced4b0b73f78105e44d91f5a5d28669c3ed8126a93d7455437a4384226f5d28e8467c98ed86e117391c42"
-      }
-    },
-    "name": "Source Code Publicly Readable",
-    "minAmpelVersion": "v1.6"
-  },
   "blocks": [
     {
       "policies": [
         {
-          "id": "SNAPPY-REPO-PUBLIC-GIT",
-          "meta": {
-            "description": "Checks that the **code of the project is in a public git repository**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.\n\nThe policy passes when:\n\n- the visibility of the repository is `public`, and\n- the repository has a git URL to read it from.\n\nIt fails when the repository is private or internal.",
-            "assertMode": "AND",
-            "enforce": "ON",
-            "origin": {
-              "name": "SNAPPY-REPO-PUBLIC-GIT",
-              "uri": "$/snappy/repo-public-git.json",
-              "digest": {
-                "sha256": "695b3f32a545c7e69b45fb4f097a6479d2d2b522ca8a04ebd5544e05cb23b67b",
-                "sha512": "2282d5ccfca3c6cef032583ff60b64ffd19a9502782b4cb41714d3fef4f6bbfa6169998fb70d6eb9c5f77f021adc83e0ac6fd1604d760caf99fc46785b0b9313"
-              }
-            },
-            "name": "Public Git Repository"
-          },
           "chain": [
             {
-              "predicate": {
-                "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1",
-                "selector": "github.repoDescriptorFromURI(predicate.data.repoUri)",
-                "runtime": "cel@v1"
-              },
               "alternatives": [
                 {
                   "predicate": {
-                    "type": "https://spdx.dev/Document",
+                    "runtime": "cel@v1",
                     "selector": "github.repoDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator)",
-                    "runtime": "cel@v1"
+                    "type": "https://spdx.dev/Document"
                   }
                 }
-              ]
+              ],
+              "predicate": {
+                "runtime": "cel@v1",
+                "selector": "github.repoDescriptorFromURI(predicate.data.repoUri)",
+                "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1"
+              }
             }
           ],
-          "tenets": [
-            {
-              "id": "01",
-              "code": "outputs[\"public\"]",
-              "predicates": {
-                "types": [
-                  "http://github.com/carabiner-dev/snappy/specs/github/repo.yaml",
-                  "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
-                ]
-              },
-              "outputs": {
-                "public": {
-                  "code": "has(predicates[0].data.values.visibility) ? predicates[0].data.values.visibility == \"public\" : false"
-                }
-              },
-              "error": {
-                "message": "The repository is not public.",
-                "guidance": "Change the visibility of the repository to public in its settings."
-              },
-              "assessment": {
-                "message": "The repository is public."
-              }
-            },
-            {
-              "id": "02",
-              "code": "outputs[\"git\"] != ''",
-              "predicates": {
-                "types": [
-                  "http://github.com/carabiner-dev/snappy/specs/github/repo.yaml",
-                  "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
-                ]
-              },
-              "outputs": {
-                "git": {
-                  "code": "has(predicates[0].data.values.git_url) ? predicates[0].data.values.git_url : '' "
-                }
-              },
-              "error": {
-                "message": "The snapshot of the repository has no git URL.",
-                "guidance": "Keep the code of the project in a git repository. If it is, take the snapshot again with a snappy spec that keeps git_url."
-              },
-              "assessment": {
-                "message": "The code is in a git repository."
-              }
+          "source": {
+            "location": {
+              "uri": "$/snappy/repo-public-git.json"
             }
-          ]
+          }
         }
       ]
     }
-  ]
+  ],
+  "id": "OSPS-QA-01",
+  "meta": {
+    "controls": [
+      {
+        "class": "QA",
+        "framework": "OSPS",
+        "id": "01"
+      }
+    ],
+    "description": "The project's source code and change history MUST be publicly readable and have a static URL.\n\nChecked through the attested repository data with the `snappy/repo-public-git` policy.\n\nThe evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Source Code Publicly Readable",
+    "origin": {
+      "digest": {
+        "sha256": "b8fe4d8056c5015425693201f46927feedf3c67c6f27274a9a8a3440cc9894b8",
+        "sha512": "b0531ec26450be1a77afe2578d416bd379c6d7e7e15ced4b0b73f78105e44d91f5a5d28669c3ed8126a93d7455437a4384226f5d28e8467c98ed86e117391c42"
+      },
+      "name": "OSPS-QA-01"
+    }
+  }
 }

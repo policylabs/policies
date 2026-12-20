@@ -163,7 +163,11 @@ A policy under `preview/`:
   it needs. Older versions do not know the field and fail to read the policy.
 - Has tests like any other, each with the same version in `ampel-version`
   so that it is skipped where it cannot run. It must work on HEAD.
-- Is compiled and documented like the rest.
+- Is documented like the rest, but its twin is not compiled: it is the
+  source as JSON, with its references as they are written.
+- References the policies of this repository from the tree, as
+  `$/slsa/has-attestation.json`, and not at a commit. What it references
+  does not have to be merged first.
 - Comes with no promise: it can change or go away, and a reference to it
   should expect to be updated.
 
@@ -216,8 +220,9 @@ Every pull request runs two jobs:
   [versions of AMPEL](#ampel-versions), and the checks of the rules on those
   versions. The checks fail when a test of the main tree skips a version,
   when something outside `preview/` references what is in it, and when
-  something under `preview/` does not state its `min_ampel_version` or has a
-  test without an `ampel-version`.
+  something under `preview/` does not state its `min_ampel_version`, has a
+  test without an `ampel-version` or references a file that is not in the
+  tree.
 - **Generated files are up to date** rebuilds every twin and document and
   fails when the result differs from what the pull request commits, or when a
   source does not compile. The failure message lists the files and the command

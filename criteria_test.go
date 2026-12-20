@@ -65,6 +65,10 @@ var minAmpelVersion = regexp.MustCompile(`^v(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)(\.
 // repository the material is in.
 var previewReference = regexp.MustCompile(`(#|\$/)` + previewDir + `/`)
 
+// selfReference matches a reference to a file of the tree, written from
+// its root, and captures the path of the file.
+var selfReference = regexp.MustCompile(`"\$/([^"]+)"`)
+
 func TestAdmissionCriteria(t *testing.T) {
 	for _, violation := range admissionViolations(t, os.DirFS(".")) {
 		t.Error(violation)
@@ -106,6 +110,7 @@ func admissionViolations(t *testing.T, tree fs.FS) []string {
 			}
 			if inPreview {
 				violations = append(violations, previewMaterialViolations(name, data)...)
+				violations = append(violations, selfReferenceViolations(tree, name, data)...)
 			} else if previewReference.Match(data) {
 				violations = append(violations, fmt.Sprintf(
 					"%s: references a policy under %s/, which only what is under it can do", name, previewDir,
@@ -147,6 +152,20 @@ func previewMaterialViolations(name string, data []byte) []string {
 		return []string{fmt.Sprintf("%s: meta.min_ampel_version %q is not a version such as v1.6", name, version)}
 	}
 	return nil
+}
+
+// selfReferenceViolations checks that what a file under preview/ references
+// in the tree is there. Its twin keeps the references as they are written,
+// so nothing fails when it is built if one of them names no file.
+func selfReferenceViolations(tree fs.FS, name string, data []byte) []string {
+	var violations []string
+	for _, match := range selfReference.FindAllSubmatch(data, -1) {
+		target := path.Clean(string(match[1]))
+		if _, err := fs.Stat(tree, target); err != nil {
+			violations = append(violations, fmt.Sprintf("%s: references $/%s, which is not in the tree", name, match[1]))
+		}
+	}
+	return violations
 }
 
 // testViolations checks the cases of a tests file. Those under preview/
@@ -232,6 +251,14 @@ func TestAdmissionViolations(t *testing.T) {
 			name: "preview-with-what-is-not-a-version",
 			tree: fstest.MapFS{"preview/slsa/p.hjson": file(`{meta: {min_ampel_version: "1.6"}}`)},
 			want: []string{`"1.6" is not a version`},
+		},
+		{
+			name: "preview-references-what-is-not-in-the-tree",
+			tree: fstest.MapFS{
+				"slsa/p.hjson":           file(unstated),
+				"preview/groups/g.hjson": file(`{meta: {min_ampel_version: "v1.6"}, blocks: [{policies: [{source: {location: {uri: "$/slsa/p.hjson"}}}, {source: {location: {uri: "$/slsa/gone.json"}}}]}]}`),
+			},
+			want: []string{"preview/groups/g.hjson: references $/slsa/gone.json, which is not in the tree"},
 		},
 		{
 			name: "preview-test-without-a-floor",

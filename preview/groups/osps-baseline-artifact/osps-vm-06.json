@@ -1,94 +1,54 @@
 {
-  "id": "OSPS-VM-06",
-  "meta": {
-    "description": "The project MUST publish and enforce an application security testing policy, with a threshold for the remediation of SAST findings.\n\nChecked through the attested OpenSSF Scorecard results with the `scorecard/sast` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
-    "controls": [
-      {
-        "id": "VM-06",
-        "framework": "OSPS",
-        "class": "VM"
-      }
-    ],
-    "enforce": "ON",
-    "origin": {
-      "name": "osps-vm-06.hjson",
-      "digest": {
-        "sha256": "cd269001a4675c8d05398afe1336fca70294b64317d3321e7d5c0b1e2990c8f3",
-        "sha512": "b1f86cbaa0147f682983baaa4b6666d0694607a56db3ede6ee84091a66ea71f5e2a350c3f39034b56ef5fa57fd1dd71f472882eb01894cb0f61a338d35d5a8b9"
-      }
-    },
-    "name": "Application Security Testing Enforced",
-    "minAmpelVersion": "v1.6"
-  },
   "blocks": [
     {
       "policies": [
         {
-          "id": "SCORECARD-SAST",
-          "meta": {
-            "description": "Checks that the project **runs a static analysis (SAST) tool on its code**, by reading the `SAST` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard looks for a CodeQL workflow and for known tools, such as CodeQL and SonarCloud, running on the recent pull requests. It scores 10 when a tool ran on every recent change, at least 7 when CodeQL is set up in a workflow but did not run on all of them, and less when no tool is set up and only some changes were analyzed. The policy passes when the score of the check is at least the minimum.\n\nScorecard only knows some tools: a project that uses another one can score low here.\n\nThe minimum is a context value, `minSASTScore`, **7** by default. That is a tool set up. Set it to 10 to ask that it ran on every recent change.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.",
-            "assertMode": "AND",
-            "enforce": "ON",
-            "origin": {
-              "name": "SCORECARD-SAST",
-              "uri": "$/scorecard/sast.json",
-              "digest": {
-                "sha256": "ba66a17ed0e08893d836f81c2ab3dff5979f85ff3b27b2a2161b320eb783b82d",
-                "sha512": "4a17b8e433495379b2025a08e61c10688751dd2a9f82ac60f0a90f1815458d2e69af90592765955a4dc4ae7483f243a9af5e86212a1bcf47fc097265c7302bec"
-              }
-            },
-            "name": "SAST Tooling in Use"
-          },
-          "context": {
-            "minSASTScore": {
-              "type": "int",
-              "default": 7,
-              "description": "The lowest score of Scorecard's SAST check that passes, from 0 to 10. 10 is a tool run on every recent change, 7 or more is CodeQL set up in a workflow."
+          "source": {
+            "location": {
+              "uri": "$/scorecard/sast.json"
             }
-          },
-          "tenets": [
-            {
-              "id": "01-scorecard",
-              "code": "size(outputs.sast) > 0 && outputs.sast.all(c, c.score >= int(context.minSASTScore))",
-              "predicates": {
-                "types": [
-                  "https://scorecard.dev/result/v0.1"
-                ]
-              },
-              "outputs": {
-                "sast": {
-                  "code": "has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name == 'SAST' && has(c.score)) : [] "
-                }
-              },
-              "error": {
-                "message": "The Scorecard SAST check scores below the minimum, or the results do not have it.",
-                "guidance": "Set up a static analysis tool that Scorecard knows, such as CodeQL with github/codeql-action, to run on every pull request. Then attest the Scorecard results again."
-              },
-              "assessment": {
-                "message": "The Scorecard SAST check scores at least the minimum."
-              }
-            }
-          ]
+          }
         }
       ]
     }
   ],
   "chain": [
     {
-      "predicate": {
-        "type": "https://slsa.dev/provenance/v1",
-        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
-        "runtime": "cel@v1"
-      },
       "alternatives": [
         {
           "predicate": {
-            "type": "https://spdx.dev/Document",
-            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
-            "runtime": "cel@v1"
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://spdx.dev/Document"
           }
         }
-      ]
+      ],
+      "predicate": {
+        "runtime": "cel@v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) \u0026\u0026 has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() \u003e 0 ? [commits[0]] : [])",
+        "type": "https://slsa.dev/provenance/v1"
+      }
     }
-  ]
+  ],
+  "id": "OSPS-VM-06",
+  "meta": {
+    "controls": [
+      {
+        "class": "VM",
+        "framework": "OSPS",
+        "id": "VM-06"
+      }
+    ],
+    "description": "The project MUST publish and enforce an application security testing policy, with a threshold for the remediation of SAST findings.\n\nChecked through the attested OpenSSF Scorecard results with the `scorecard/sast` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Application Security Testing Enforced",
+    "origin": {
+      "digest": {
+        "sha256": "cd269001a4675c8d05398afe1336fca70294b64317d3321e7d5c0b1e2990c8f3",
+        "sha512": "b1f86cbaa0147f682983baaa4b6666d0694607a56db3ede6ee84091a66ea71f5e2a350c3f39034b56ef5fa57fd1dd71f472882eb01894cb0f61a338d35d5a8b9"
+      },
+      "name": "OSPS-VM-06"
+    }
+  }
 }

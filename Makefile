@@ -34,6 +34,14 @@ json: $(JSON_TWINS) ## Compile the JSON twin of every HJSON policy source
 %.json: %.hjson
 	$(POLICYCTL) compile $< > $@ || { rm -f $@; exit 1; }
 
+# The twins under preview/ are not compiled: they are their source as JSON,
+# with its references as they are written. What is there references the
+# tree it is in, and a twin with the policies assembled into it would have
+# to be rebuilt whenever one of them changes. This rule is the more
+# specific of the two, so it is the one make picks for them.
+preview/%.json: preview/%.hjson
+	$(POLICYCTL) parse $< > $@ || { rm -f $@; exit 1; }
+
 .PHONY: docs
 docs: $(POLICY_DOCS) $(POLICY_INDEXES) ## Generate the documentation of every policy material and the per directory indexes
 

@@ -1,94 +1,54 @@
 {
-  "id": "OSPS-QA-07",
-  "meta": {
-    "description": "The version control system MUST require at least one non-author approval of changes before merging into the primary branch.\n\nChecked through the attested OpenSSF Scorecard results with the `scorecard/code-review` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
-    "controls": [
-      {
-        "id": "07",
-        "framework": "OSPS",
-        "class": "QA"
-      }
-    ],
-    "enforce": "ON",
-    "origin": {
-      "name": "osps-qa-07.hjson",
-      "digest": {
-        "sha256": "cb67f60fad45e240dfa614751bcf4dd28eed92ba06f2577e5c7604fe35ffab24",
-        "sha512": "2875e67aa2b70877845d1bfb46c8a639858fcd8bb5e6aafbe1704260fd3f9984146c66930e4d7f7c7c2ebd28e6bec88dd55599f791d3b67c65b23409c436bb19"
-      }
-    },
-    "name": "Merge Approvals Required",
-    "minAmpelVersion": "v1.6"
-  },
   "blocks": [
     {
       "policies": [
         {
-          "id": "SCORECARD-CODE-REVIEW",
-          "meta": {
-            "description": "Checks that **changes to the project are reviewed by someone else before they merge**, by reading the `Code-Review` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard looks at the last 30 or so changes and scores the check in steps:\n\n| Score | The recent changes |\n|---|---|\n| 10 | all reviewed |\n| 7 | changes by bots merged without review |\n| 3 | one change by a person merged without review |\n| 0 | several changes by people merged without review |\n\nThe policy passes when the score of the check is at least the minimum. It reads what was done, not what the repository requires: a rule that asks for reviews does not pass a project whose recent changes skipped it.\n\nThe minimum is a context value, `minCodeReviewScore`, **7** by default. That is every change by a person reviewed. Set it to 10 to ask the same of the changes by bots.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.",
-            "assertMode": "AND",
-            "enforce": "ON",
-            "origin": {
-              "name": "SCORECARD-CODE-REVIEW",
-              "uri": "$/scorecard/code-review.json",
-              "digest": {
-                "sha256": "f1bd70cbaefbdd0602661f027d755150b0c52b0afcdc1caa770e2ab33a5794f7",
-                "sha512": "bbf02e523c6ffb4b368f5855fdbc109bf6e25642a1a4497c5fff3b2a12d631b7b76a9b86aad890cefcf48af18d39bdec5e649f15556d03c0a7338faa7f81b403"
-              }
-            },
-            "name": "Code Review Required"
-          },
-          "context": {
-            "minCodeReviewScore": {
-              "type": "int",
-              "default": 7,
-              "description": "The lowest score of Scorecard's Code-Review check that passes, from 0 to 10. 10 is every recent change reviewed, 7 is unreviewed changes by bots only, 3 and 0 are unreviewed changes by people."
+          "source": {
+            "location": {
+              "uri": "$/scorecard/code-review.json"
             }
-          },
-          "tenets": [
-            {
-              "id": "01-scorecard",
-              "code": "size(outputs.codereview) > 0 && outputs.codereview.all(c, c.score >= int(context.minCodeReviewScore))",
-              "predicates": {
-                "types": [
-                  "https://scorecard.dev/result/v0.1"
-                ]
-              },
-              "outputs": {
-                "codereview": {
-                  "code": "has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name == 'Code-Review' && has(c.score)) : [] "
-                }
-              },
-              "error": {
-                "message": "The Scorecard Code-Review check scores below the minimum, or the results do not have it.",
-                "guidance": "Have every pull request approved by someone other than its author before it merges, and require it with a branch rule. The score looks at the last 30 or so changes, so it recovers as reviewed changes merge. Then attest the Scorecard results again."
-              },
-              "assessment": {
-                "message": "The Scorecard Code-Review check scores at least the minimum."
-              }
-            }
-          ]
+          }
         }
       ]
     }
   ],
   "chain": [
     {
-      "predicate": {
-        "type": "https://slsa.dev/provenance/v1",
-        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
-        "runtime": "cel@v1"
-      },
       "alternatives": [
         {
           "predicate": {
-            "type": "https://spdx.dev/Document",
-            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
-            "runtime": "cel@v1"
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://spdx.dev/Document"
           }
         }
-      ]
+      ],
+      "predicate": {
+        "runtime": "cel@v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) \u0026\u0026 has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() \u003e 0 ? [commits[0]] : [])",
+        "type": "https://slsa.dev/provenance/v1"
+      }
     }
-  ]
+  ],
+  "id": "OSPS-QA-07",
+  "meta": {
+    "controls": [
+      {
+        "class": "QA",
+        "framework": "OSPS",
+        "id": "07"
+      }
+    ],
+    "description": "The version control system MUST require at least one non-author approval of changes before merging into the primary branch.\n\nChecked through the attested OpenSSF Scorecard results with the `scorecard/code-review` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Merge Approvals Required",
+    "origin": {
+      "digest": {
+        "sha256": "cb67f60fad45e240dfa614751bcf4dd28eed92ba06f2577e5c7604fe35ffab24",
+        "sha512": "2875e67aa2b70877845d1bfb46c8a639858fcd8bb5e6aafbe1704260fd3f9984146c66930e4d7f7c7c2ebd28e6bec88dd55599f791d3b67c65b23409c436bb19"
+      },
+      "name": "OSPS-QA-07"
+    }
+  }
 }

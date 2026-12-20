@@ -1,87 +1,54 @@
 {
-  "id": "OSPS-VM-02",
-  "meta": {
-    "description": "The project MUST publish contacts and process for reporting vulnerabilities.\n\nChecked through the project's Security Insights data with the `security-insights/vulnerability-reporting-contact` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
-    "controls": [
-      {
-        "id": "02",
-        "framework": "OSPS",
-        "class": "VM"
-      }
-    ],
-    "enforce": "ON",
-    "origin": {
-      "name": "osps-vm-02.hjson",
-      "digest": {
-        "sha256": "beca861ec75f969d256deba60a4f134bb00f084b538440b910fafda3c68d8497",
-        "sha512": "ef73b9940cec736deeeaf98189b79d72cf53ef9689848562a450c5e3f9c86d6ae8cb9360f82bb03cf6d14cfab0106f713ab979912476ea2e4a1ddf491a9b3c2b"
-      }
-    },
-    "name": "Vulnerability Reporting Contacts",
-    "minAmpelVersion": "v1.6"
-  },
   "blocks": [
     {
       "policies": [
         {
-          "id": "SI-VULN-REP-CONTACT",
-          "meta": {
-            "description": "Checks that the project **names who to report a vulnerability to**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file has a contact for vulnerability reports, in `project.vulnerability-reporting.contact`. Whether the project accepts reports is checked by `SI-VULN-REPORTING`.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
-            "assertMode": "AND",
-            "enforce": "ON",
-            "origin": {
-              "name": "SI-VULN-REP-CONTACT",
-              "uri": "$/security-insights/vulnerability-reporting-contact.json",
-              "digest": {
-                "sha256": "333bc0bf603b0f56626fb87ac4749cd8069f8be17cccc8f7ccf9ade32ba548c1",
-                "sha512": "cdb6b326da458dccc733b22295efe5c03b2ee5de2769c2053d89295f7169b16322ea033c54d77ce7e7acd2f24a204e64083ecef043594cfdc979959b1cce9a9a"
-              }
-            },
-            "name": "Vulnerability Reporting Contact"
-          },
-          "tenets": [
-            {
-              "id": "01-si",
-              "code": "outputs.contact != null ",
-              "predicates": {
-                "types": [
-                  "https://github.com/ossf/security-insights-spec"
-                ]
-              },
-              "outputs": {
-                "contact": {
-                  "code": "has(predicates[0].data.project) ? ('vulnerability-reporting' in predicates[0].data.project ? ('contact' in predicates[0].data.project['vulnerability-reporting'] ? predicates[0].data.project['vulnerability-reporting']['contact'] : null) : null) : null"
-                }
-              },
-              "error": {
-                "message": "The Security Insights file has no contact for vulnerability reports.",
-                "guidance": "Name who receives vulnerability reports in the Security Insights file, under project.vulnerability-reporting.contact."
-              },
-              "assessment": {
-                "message": "The Security Insights file has a contact for vulnerability reports."
-              }
+          "source": {
+            "location": {
+              "uri": "$/security-insights/vulnerability-reporting-contact.json"
             }
-          ]
+          }
         }
       ]
     }
   ],
   "chain": [
     {
-      "predicate": {
-        "type": "https://slsa.dev/provenance/v1",
-        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
-        "runtime": "cel@v1"
-      },
       "alternatives": [
         {
           "predicate": {
-            "type": "https://spdx.dev/Document",
-            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
-            "runtime": "cel@v1"
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://spdx.dev/Document"
           }
         }
-      ]
+      ],
+      "predicate": {
+        "runtime": "cel@v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) \u0026\u0026 has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() \u003e 0 ? [commits[0]] : [])",
+        "type": "https://slsa.dev/provenance/v1"
+      }
     }
-  ]
+  ],
+  "id": "OSPS-VM-02",
+  "meta": {
+    "controls": [
+      {
+        "class": "VM",
+        "framework": "OSPS",
+        "id": "02"
+      }
+    ],
+    "description": "The project MUST publish contacts and process for reporting vulnerabilities.\n\nChecked through the project's Security Insights data with the `security-insights/vulnerability-reporting-contact` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Vulnerability Reporting Contacts",
+    "origin": {
+      "digest": {
+        "sha256": "beca861ec75f969d256deba60a4f134bb00f084b538440b910fafda3c68d8497",
+        "sha512": "ef73b9940cec736deeeaf98189b79d72cf53ef9689848562a450c5e3f9c86d6ae8cb9360f82bb03cf6d14cfab0106f713ab979912476ea2e4a1ddf491a9b3c2b"
+      },
+      "name": "OSPS-VM-02"
+    }
+  }
 }
