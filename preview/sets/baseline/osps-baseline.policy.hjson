@@ -2,7 +2,7 @@
     "id": "OSPS",
     "meta": {
         "name": "OpenSSF Security Baseline",
-        "description": "Evaluates a project against the [Open Source Project Security Baseline](https://baseline.openssf.org), one policy group per control, each mapped to its OSPS control identifier. The groups read attestations about the repository, its releases and its SBOM.\n\nThis is the next version of the [OSPS Baseline set](../../../sets/baseline/). It reads its groups from the tree, and the groups that check GitHub settings (AC-02, AC-03, GV-02, QA-01, QA-03) are their [next versions](../../groups/osps-baseline/): they get from the commit to the repository through its source provenance or, when it has none, its SBOM, with one policy where the set of the main tree has two.\n\nTo evaluate an artifact and not a commit, see the [set for an artifact](osps-baseline-artifact.policy.md).",
+        "description": "Evaluates a project against the [Open Source Project Security Baseline](https://baseline.openssf.org), one policy group per control, each mapped to its OSPS control identifier. The groups read attestations about the repository, its releases and its SBOM.\n\nThis is the next version of the [OSPS Baseline set](../../../sets/baseline/). It reads its groups from the tree, and the groups that check GitHub settings (AC-02, AC-03, GV-02, QA-01, QA-03) are their [next versions](../../groups/osps-baseline/): they get from the commit to the repository through its source provenance or, when it has none, its SBOM, with one policy where the set of the main tree has two. AC-01 is its next version too: it takes the SBOM as well as the source provenance to establish that the repository is on GitHub.\n\nTo evaluate an artifact and not a commit, see the [set for an artifact](osps-baseline-artifact.policy.md).",
         "min_ampel_version": "v1.6",
         "frameworks": [
             {
@@ -15,7 +15,7 @@
         {
             "source": {
                 "location": {
-                    "uri": "$/groups/osps-baseline/osps-ac-01.hjson"
+                    "uri": "$/preview/groups/osps-baseline/osps-ac-01.hjson"
                 }
             }
         },

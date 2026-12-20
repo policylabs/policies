@@ -329,3 +329,36 @@ tests:
     subject: "gitCommit:ffffffffffffffffffffffffffffffffffffffff"
     attestations:
       - ../testdata/sbom/versions-set.intoto.json
+
+  # sbom-source-on-github: the package the SBOM describes refers to its
+  # repository. Fixtures in ../testdata/chain, about a commit of
+  # example-org/widget.
+  - name: source-on-github-passes-with-a-repository-on-github
+    policy: sbom-source-on-github.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/chain/sbom.intoto.json
+
+  # The repository is on another host. A dependency of the project is on
+  # GitHub: its reference is not read.
+  - name: source-on-github-fails-for-another-host
+    policy: sbom-source-on-github.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/chain/sbom-other-host.intoto.json
+
+  - name: source-on-github-fails-when-the-sbom-names-no-repository
+    policy: sbom-source-on-github.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/chain/sbom-no-repository.intoto.json
+
+  - name: source-on-github-fails-without-an-sbom
+    policy: sbom-source-on-github.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/chain/source-provenance.intoto.json

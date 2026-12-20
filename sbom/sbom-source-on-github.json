@@ -1,0 +1,34 @@
+{
+  "id": "sbom-source-on-github",
+  "meta": {
+    "description": "Checks that **the code the SBOM describes is on GitHub**, by reading the reference to its repository in an SPDX SBOM.\n\nThe policy looks at the package the SBOM describes and passes when it has an external reference to a git repository on `github.com`, written as `git+https://github.com/owner/repo`, with or without the revision after an `@`. It is what [unpack](https://github.com/carabiner-dev/unpack) writes when it extracts the SBOM of a repository.\n\nIt answers the same question as `slsa-source/ghorg` does from the SLSA source provenance, for a commit that has an SBOM and no source provenance.\n\nIt fails when the repository is on another host, when the SBOM names no repository and when there is no SPDX SBOM of the commit. The references of the dependencies are not read.",
+    "assertMode": "AND",
+    "enforce": "ON",
+    "origin": {
+      "name": "sbom-source-on-github.hjson",
+      "digest": {
+        "sha256": "68e0b834348a31cdd3c33243891794b38fd9133aaab77dfb815a7c6879ea134d",
+        "sha512": "4e47769eccf0adb3e9ac921eaebcf9fa3e87613edb163c7a071bb6dde3597440180c45f704ef4d2197841a97bdfaab7e1266ff357910442dc217e075ccb99c06"
+      }
+    },
+    "name": "Source on GitHub"
+  },
+  "tenets": [
+    {
+      "id": "01",
+      "code": "predicates.exists(p, has(p.data.packages) && has(p.data.relationships) && p.data.packages.filter(k, k.SPDXID in p.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).exists(k, has(k.externalRefs) && k.externalRefs.exists(e, e.referenceLocator.matches('^git\\\\+https://github\\\\.com/[^/@]+/[^/@]+'))))",
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document"
+        ]
+      },
+      "error": {
+        "message": "The SBOM does not name a repository on GitHub as the source of what it describes.",
+        "guidance": "Generate the SPDX SBOM of the repository with a reference to it, as unpack does, and publish it in an attestation whose subject is the commit. The policies that rely on GitHub need the repository to be on github.com."
+      },
+      "assessment": {
+        "message": "The SBOM names a repository on GitHub as the source of what it describes."
+      }
+    }
+  ]
+}

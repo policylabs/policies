@@ -1,0 +1,46 @@
+{
+  "blocks": [
+    {
+      "meta": {
+        "assertMode": "OR"
+      },
+      "policies": [
+        {
+          "source": {
+            "location": {
+              "uri": "$/slsa-source/ghorg.json"
+            }
+          }
+        },
+        {
+          "source": {
+            "location": {
+              "uri": "$/sbom/sbom-source-on-github.json"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "id": "OSPS-AC-01",
+  "meta": {
+    "controls": [
+      {
+        "class": "AC",
+        "framework": "OSPS",
+        "id": "01"
+      }
+    ],
+    "description": "The project's version control system MUST require multi-factor authentication for collaborators modifying the project repository settings or accessing sensitive data.\n\nGitHub requires two-factor authentication of those who contribute code, so the control is met by a repository that is on GitHub. The group establishes that it is in one of two ways, and either is enough:\n\n- the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool) is of a repository on GitHub, with the `slsa-source/ghorg` policy, or\n- its SPDX SBOM names a repository on GitHub as the source of what it describes, with the `sbom/sbom-source-on-github` policy.\n\nThis is the next version of the group: the one in the main tree reads the source provenance only.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Use MFA for Sensitive Actions",
+    "origin": {
+      "digest": {
+        "sha256": "40a58beabdfe82a0cca3d14fd4309e535cdd18201aeabc14e9b9d1afd6970127",
+        "sha512": "320c5a4e5a6e3ad16f7dac171bf3b82feb9f444c0666f818eb9c6fdce2c5e9b81bc880a04d2ae09c39c28df5952d46f5f2543fb476a383ace06740b77be61c4f"
+      },
+      "name": "OSPS-AC-01"
+    }
+  }
+}

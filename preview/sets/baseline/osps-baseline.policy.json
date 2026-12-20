@@ -3,7 +3,7 @@
     {
       "source": {
         "location": {
-          "uri": "$/groups/osps-baseline/osps-ac-01.hjson"
+          "uri": "$/preview/groups/osps-baseline/osps-ac-01.hjson"
         }
       }
     },
@@ -258,7 +258,7 @@
   ],
   "id": "OSPS",
   "meta": {
-    "description": "Evaluates a project against the [Open Source Project Security Baseline](https://baseline.openssf.org), one policy group per control, each mapped to its OSPS control identifier. The groups read attestations about the repository, its releases and its SBOM.\n\nThis is the next version of the [OSPS Baseline set](../../../sets/baseline/). It reads its groups from the tree, and the groups that check GitHub settings (AC-02, AC-03, GV-02, QA-01, QA-03) are their [next versions](../../groups/osps-baseline/): they get from the commit to the repository through its source provenance or, when it has none, its SBOM, with one policy where the set of the main tree has two.\n\nTo evaluate an artifact and not a commit, see the [set for an artifact](osps-baseline-artifact.policy.md).",
+    "description": "Evaluates a project against the [Open Source Project Security Baseline](https://baseline.openssf.org), one policy group per control, each mapped to its OSPS control identifier. The groups read attestations about the repository, its releases and its SBOM.\n\nThis is the next version of the [OSPS Baseline set](../../../sets/baseline/). It reads its groups from the tree, and the groups that check GitHub settings (AC-02, AC-03, GV-02, QA-01, QA-03) are their [next versions](../../groups/osps-baseline/): they get from the commit to the repository through its source provenance or, when it has none, its SBOM, with one policy where the set of the main tree has two. AC-01 is its next version too: it takes the SBOM as well as the source provenance to establish that the repository is on GitHub.\n\nTo evaluate an artifact and not a commit, see the [set for an artifact](osps-baseline-artifact.policy.md).",
     "enforce": "ON",
     "frameworks": [
       {
@@ -270,8 +270,8 @@
     "name": "OpenSSF Security Baseline",
     "origin": {
       "digest": {
-        "sha256": "bd36b5bacaf6fbbd8191a1527ca9457e15033e76de1cd7800059c8d5fce6cc65",
-        "sha512": "c449f721328479a9b1fabc8ace501fdcf22d2aa62131a37e7c3fc199495b8bb4ca5c6340d43118e5fc4b855d70438012ec6686b5073338eab5f34ee516b6d54d"
+        "sha256": "db4689cc410df892d22a1c859b787515531db4b2e7ad4275be23fbe938381b41",
+        "sha512": "ca3435abcbde4c587fa5bf564eefe89abcc82380b191cb42a6442ef13c492a74bb14a7b69c4cf3e1b85547ad97d6b1a5efcf668e90f1aa8a5d1ddcc0ed40b195"
       },
       "name": "OSPS"
     }
