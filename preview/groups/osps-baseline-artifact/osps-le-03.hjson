@@ -36,7 +36,7 @@
                 {
                     "source": {
                         "location": {
-                            "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-license-file.json"
+                            "uri": "$/sbom/sbom-contains-license-file.json"
                         }
                     }
                 }

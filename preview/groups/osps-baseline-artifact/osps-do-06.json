@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-do-06.hjson",
       "digest": {
-        "sha256": "b8369ccc416edbac4960e3fabc498a6c758bf03f2e37f8a51e68f58b7628d803",
-        "sha512": "99c3c5bc47d26e9f5bf3ac91abf1dcfc4d1e04c0692845d37279fcc07aa6841782c834a36acb92bb2ad51f9585660751e1c93bc8b3cde51ad371ee69a30c8c10"
+        "sha256": "91d0e4f65545ae3ab45d6db4ec1b35c1c1d44adbf14297a3d090d3d6bfcd1ffb",
+        "sha512": "935344ee4229c55dbe782687ed67d230fed0e00b3f8e6632000986524343210c38ea2dbcf77e2fc11c8bda54c047a7abbbd68b651c83d4fb47730badb8a113c8"
       }
     },
     "name": "Dependency Management Policy",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SI-DEPENDENCY-POLICY",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/dependency-policy.json",
+              "uri": "$/security-insights/dependency-policy.json",
               "digest": {
                 "sha256": "302680f3a1ee8c8680fe03b53b30c442ef0365fb0d548c5c070983886e0c9f6a",
                 "sha512": "e94fcb1d70406a05d3c9a71183767a5fca1010a4992738d9b5eb59e7a42794b673b4ba0abf5d47c1b333ba3b260ff7d5661d7c4e464665d60a09d9b05dba8d86"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/dependency-policy.json"
+              }
             },
             "name": "Dependency Policy Linked"
           },

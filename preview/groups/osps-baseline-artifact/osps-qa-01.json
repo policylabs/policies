@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-qa-01.hjson",
       "digest": {
-        "sha256": "2f173e2e58671014e3d3a8b93355dd84d65764b9d7bba505095aa6b40c61fad5",
-        "sha512": "9cbece38b90727845f6185bc5db174d2feb2244e2da7bc0e61b5d88d0262fc2410db29e76af0ffc063e7675b2bdd510c2de11112ffa027ed0f991b8019bb73ea"
+        "sha256": "6c2cb03515de79a037679b5567d491f8b16813d39ac0a09e32befe04cfd15b40",
+        "sha512": "2e8e91b8be380b257b1990ed93baaf534a88d9eb5181ee091a532e6c385a0f74405415b2f093412f7cdb2a49d6e9aa3ce6a7085b6b543011b8df46f4d6b0ac61"
       }
     },
     "name": "Source Code Publicly Readable",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SNAPPY-REPO-PUBLIC-GIT",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-public-git.json",
+              "uri": "$/snappy/repo-public-git.json",
               "digest": {
                 "sha256": "695b3f32a545c7e69b45fb4f097a6479d2d2b522ca8a04ebd5544e05cb23b67b",
                 "sha512": "2282d5ccfca3c6cef032583ff60b64ffd19a9502782b4cb41714d3fef4f6bbfa6169998fb70d6eb9c5f77f021adc83e0ac6fd1604d760caf99fc46785b0b9313"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-public-git.json"
+              }
             },
             "name": "Public Git Repository"
           },

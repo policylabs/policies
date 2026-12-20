@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-gv-02.hjson",
       "digest": {
-        "sha256": "1ff2fe697a12669664a62fe57be8826cb6ea1cb72644845e05c01623182b741f",
-        "sha512": "10eab4cef71556c6c0333309bef0fc5e25376a0196ace08910ac79ce7036fc3ba7a9d877fdb04eba70bd6029377b24efeeed5d34623d845b2775062295bac391"
+        "sha256": "050102974176ee4b35bc95e17b18ba129ee7e58ad265a922bce47ceff9f19be3",
+        "sha512": "0cf544f4879cca398b1eb695ec6c4d7726cf284312c314b426abd22159ab0d984c6db76d2eaf50bd43c1fbbffb3694bacbe81eb889112c4b9a072bcaad3958f4"
       }
     },
     "name": "Public Discussion Mechanisms",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SNAPPY-REPO-HAS-ISSUES",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-issues.json",
+              "uri": "$/snappy/repo-issues.json",
               "digest": {
                 "sha256": "77aa129eb79a9a1921cd7d03dcda0dadcbd0831c123f22ff2f7f28e07e2378d6",
                 "sha512": "cfcb0e3ad04242d773de2ebb796aa9528e03ea0a62789380208d674df0bac32df3b0a70811f6036d80cc19b85103487e4ab203b67372d3aa5d23795ad84c89a8"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-issues.json"
+              }
             },
             "name": "Issues Enabled"
           },

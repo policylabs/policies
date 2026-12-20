@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-ac-02.hjson",
       "digest": {
-        "sha256": "cb93316f94140e11069d0fc1b60ca16f56c5121446cb8f09f128c259ab6f78b9",
-        "sha512": "3f49f7a5a504d21f0647be4e767b0dcb2573e7d85adea2eb2f39697f5202d7069aa4b38d05b87dcb4af7d6604b9564deac8f7b23706a4c613fac439300418d9b"
+        "sha256": "d849620da2a4ba38fe1bf36286c7e657d792f789d0ef29b63a6efeffac2cd4db",
+        "sha512": "828bd3c9e2f415aeb22992f289b61ec44774393b6ca46f51d485fe6d69851b5d775331bd712494ed977e6313966d803eb85f49f28c0b8c1edcd53aa7156ec4d8"
       }
     },
     "name": "Restrict Collaborator Permissions",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SNAPPY-ORG-EXISTS",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/org-exists.json",
+              "uri": "$/snappy/org-exists.json",
               "digest": {
                 "sha256": "4a5273059f82707f1f258dc938a3d93e574e08371222b449c58b0cc81bc5dc34",
                 "sha512": "ec31b4b9d7944798802b78b2fd23546c4d4d19da6dab2a4ff9f75f0ce8ec94ee2b15650f87f6eeed5cb3d92b32b3b5177669bc570f3bbc4519eead975d33d81a"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/org-exists.json"
+              }
             },
             "name": "Organization Data Available"
           },

@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-br-04.hjson",
       "digest": {
-        "sha256": "dce30588fc955d1c86e20b36e9d6a64cc8e2e0e913fe76864517f47dd0c6e645",
-        "sha512": "89cc2d893de0fd8b75266c552458cbc844d710873aa23c43c41b6caed74038ea4433887b91537591551ef01f75785d41ef4414f212be0d303b77e607418ecb78"
+        "sha256": "e7b668e9188acbf977be29bf8cd1ae7271163ab9793341efe57e8a579e2e4758",
+        "sha512": "2f8ff486ab3b504ed66bb7b05b5fcb4495dcc5eab65b94fd45cdb1f770050c8e044ec2867070cf781170e549864d31bf2b96dd61e563eea923e6983a3a95e4b4"
       }
     },
     "name": "Change Log With Release",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "sbom-contains-changelog",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-changelog.json",
+              "uri": "$/sbom/sbom-contains-changelog.json",
               "digest": {
                 "sha256": "8b70d69f0ca2e9ddbe845b294435b218d97038756d8ab498eb6e6c08e49b19e5",
                 "sha512": "df4a69019e61bcf94e8cbd3d4dea23e33ca3c6c20d989a58f5b0f5d039fef064f57c1e28cfab97b5c6a762b596967b8104ea0aa4856853d2a8da2e800a34ba92"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-changelog.json"
+              }
             },
             "name": "Changelog in SBOM"
           },

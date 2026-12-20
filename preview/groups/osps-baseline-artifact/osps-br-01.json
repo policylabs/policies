@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-br-01.hjson",
       "digest": {
-        "sha256": "47e1a07e7958e7ff4cc0913302931b5620f120f09a63aeff9a6334e354315018",
-        "sha512": "1c3af4a85c1de4a47e48f672dcde4daa4b0406ef5022c40e620bc4188517201d939fcf5c53e67e3ac8c961feadc0e081fb7d1a13da65b6a00de24c8e36d0adac"
+        "sha256": "af3298edfd5195214ed3e7dc77908a11b955757a19cc6df627a23c4349c9cce2",
+        "sha512": "096b9daab6135e5ef1d6386af568fbdb53509621d5fd3d6dc02ae0a32d8e7145d2f7db39256486f8dfe178fb497014e045f2fc83474439644b4f74fc82b78171"
       }
     },
     "name": "No Untrusted Input in Build Pipelines",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SCORECARD-DANGEROURS-WF",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/dangerous-workflow.json",
+              "uri": "$/scorecard/dangerous-workflow.json",
               "digest": {
                 "sha256": "f9cea591212bf720a6a7c6927922cd1a414081ce421bf26dea9ef65761e4aaf7",
                 "sha512": "495225a29b20aca8f999eb164ca61fafdef24c01f31c833d23ae9258d067495e8340ff5aee7012ce8fff1af11383d19d991666256fa5f54dfdbaa29ebc0ecb8e"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/dangerous-workflow.json"
+              }
             },
             "name": "No Dangerous Workflows"
           },

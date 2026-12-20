@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-sa-03.hjson",
       "digest": {
-        "sha256": "d8bddaf1d3c6aea34ee339296ead2dd6705f0e619cf174849fcaf04b39ef5580",
-        "sha512": "23a3265061d0259af3d7b66619e9e754cc1020b8bbe9c570bf79811cb81dd829ab988cabff7b2e2b9836829a286be4732b18efad6c72dfd7ad0119acb6c6a8c5"
+        "sha256": "df0018a1c9f6409c2545b0310e7bade96f6b3d076fb77f84c119392d4366ece1",
+        "sha512": "54b76f5e6782c7a50d5f03cdc8181f8fa788bcda14c74b193d80b33b75cce498ccd487cd690a033b2451cb75d08f54118c2995e0852137494dd3859b86a350a8"
       }
     },
     "name": "Security Assessment Maintained",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SI-ASSESSMENTS",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/assessments.json",
+              "uri": "$/security-insights/assessments.json",
               "digest": {
                 "sha256": "1192491bc81361707f92f326e6c02a836fa1a0a76efb28a70f83f1beac32bb87",
                 "sha512": "d94b431f2a5f96d56997fe313b86f00fdf63482c07b9148234d827b226215ec7e8cea1195b34a4885abe1e7c1e4d84b514a23624b3339be8532f225b91f79caf"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/assessments.json"
+              }
             },
             "name": "Security Assessments Listed"
           },

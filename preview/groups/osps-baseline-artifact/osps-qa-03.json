@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-qa-03.hjson",
       "digest": {
-        "sha256": "60868b2555587f2bf3c6027b604e0c29f5f55eac367af3937412e923ab74f0b0",
-        "sha512": "674ad71f3d9b254cce12f133c0506fc473baeb43f9a44a9b54e88d7dc84e128b7abb65395173d4942ee2d098cda6cab433fd219dbbf9599e0cbfcf9b89b43fe1"
+        "sha256": "6070e302a2897656b1ec704dc2b2ba00cc494cdca89f6cc1ec9c1584944a5b15",
+        "sha512": "9302e98fb4a80aaf7e9d026203ffd75e35eb7a43a314b689160dd20d90a2541976dede639a418712797f3fe3c15548d5f995b7ec264b3dc2f03c8b959db75f4b"
       }
     },
     "name": "Status Checks Before Merging",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SNAPPY-BRANCH-STATUS-CHECKS",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-status-checks.json",
+              "uri": "$/snappy/branch-status-checks.json",
               "digest": {
                 "sha256": "d13f399424870b9dec136da8c65c551f2ab8f5741b3ef587d2f3cf206e4960cf",
                 "sha512": "9d7289781d86537fad4e7558315c13014aa3a31922f55b29343ba3234de821c9269e98ee12e8b3b1642228d6da5f5e60f391605654398299e9d853c7d3d3466a"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-status-checks.json"
+              }
             },
             "name": "Status Checks Required"
           },

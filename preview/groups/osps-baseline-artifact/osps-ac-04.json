@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-ac-04.hjson",
       "digest": {
-        "sha256": "163fbb47dff73218269559f7b1053c8d02a529586656f30dd0008af34dae7c87",
-        "sha512": "f347601e4c1aa76eb6eebb5fb39ca8af85b8997ee487cc80e9ec7ec2617f130bca63d98824c89b909b678ac11d4d2f8cefd491de620ec3726d6d21ba4f470506"
+        "sha256": "a51cbfbe1844d2533751020c808d23f42cf0e14c4f7944f36363b67f46d915e6",
+        "sha512": "2321bf41ba0d37a63940d0882fb2afab11b216cda5b61e14eeec4fc6cdafdcf5d6fcb3ecd090a51a57013736d390e75668c5a8535fbac87209ff13e94e981ae6"
       }
     },
     "name": "Least Privilege for CI/CD Pipelines",
@@ -31,12 +31,11 @@
             "enforce": "OFF",
             "origin": {
               "name": "SCORECARD-TOKEN-PERMISSIONS",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/token-permissions.json",
+              "uri": "$/scorecard/token-permissions.json",
               "digest": {
                 "sha256": "c5ebc1eb63a1ccd47d38c1369ebd6e9b89c2270cf9d2ffb299aa43b2fbe08cff",
                 "sha512": "89e8cdea4bcbacaf0a176a53534ba9f4be628a5782e5413f42f42149178527ffd4ddeadbfee16c3f5e6bc09130eccc6cb7da4fd1c6111c413f5e583a1f188718"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/token-permissions.json"
+              }
             },
             "name": "Least Privilege Tokens"
           },

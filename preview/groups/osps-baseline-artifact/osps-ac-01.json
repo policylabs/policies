@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-ac-01.hjson",
       "digest": {
-        "sha256": "b0618ed6ba3b6d70e73134ba832c7e8fe0a14c41d68c7ed80484e4001f69c8e7",
-        "sha512": "f46a98b6abfc728dc30de840b17a25c479d7e4711ffaac4c34bacf264732bed415c0aa66d5c2eba081384a66bf53e59dbe211fc5eeacab33b0590b647eef35b2"
+        "sha256": "cd43efe3affd5a9e280a96f4e9cc7abee6accfb7d2e31dada8e5d47885dbc614",
+        "sha512": "d096c51c741cf5c8567652a3c962b479640faca791c73458881909cd3eefdda128ddc30dbe9ca1204c98eb0b00502fd1d27df292f3222c92fdd1e997b9469a48"
       }
     },
     "name": "Use MFA for Sensitive Actions",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SLSA-SRC-GHORG",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#slsa-source/ghorg.json",
+              "uri": "$/slsa-source/ghorg.json",
               "digest": {
                 "sha256": "06fc07fa325bd7dc2e816f8681e29569d2355ac9c3fcaff301de3353c3196ebd",
                 "sha512": "c90c2d24f64f5d3bcf6fef0090422f0a533a8269fbfe6578749714d33b0111baaa7a51340de97d1369e3bcd0c38eeb97b17e358eebae4d2d12899f88ccadc9bd"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#slsa-source/ghorg.json"
+              }
             },
             "name": "Hosted on GitHub"
           },

@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-qa-06.hjson",
       "digest": {
-        "sha256": "55c9043ef3bf3d217ffb8a0669e3e32f775780e4b8053c3139ff9ab3e8211dff",
-        "sha512": "ab90c773f66961025dc4bf9c809ca070219d0742bb8a093ae4c73d247ddb0aef94e83431139498194b77554183dfeb18ef040e7f935cdce4de0e4e4de2f73de6"
+        "sha256": "11e66cee4318b78df25c0bf58cd8f460b5c741bc43c6a329d2f710221a58fd40",
+        "sha512": "06713dd258907cb841bc8ff8994e42c97874d31de9b952229af3c406b789ce8bdc10acc3ae315dc1c5719b0ceda0fd29939ae0263081a72814e38bce0ed5c0d7"
       }
     },
     "name": "Automated Tests in CI/CD",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "test-results-pass",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#test-results/tests-pass.json",
+              "uri": "$/test-results/tests-pass.json",
               "digest": {
                 "sha256": "17862e48460f31198d054abb302f04f7aaa1947816a8f9e7f729fde10f4685e2",
                 "sha512": "024898ecb1daa265b9151f0d0ca8c83aa293e85ba5f47963776b843bb79d77e1ca008281494ea98da1d8d1da83875be8bc92fadea6147cee99e7887c157f5971"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#test-results/tests-pass.json"
+              }
             },
             "name": "Tests Pass"
           },

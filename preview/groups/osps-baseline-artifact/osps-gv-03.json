@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-gv-03.hjson",
       "digest": {
-        "sha256": "428b3df43e49b08013c30a2ff4bf3174876c7e5942ae40c3a0ba2ae0fdd44c2b",
-        "sha512": "6e1e159db75680d405c62b11df3eb430a3912327974c7713e64a561014cac4b5251bf955c4dda9e9c318ca7dc21e88ea68b4ee9ad2d1591b17a21ec402d0ffe8"
+        "sha256": "755706b9ddc397a613c9c79aa53db90c102d36dd80becffb0d29b50fca406445",
+        "sha512": "9dfef6f47c4fe69b03a31cce44ffdee0a668705827691f82810ba08f60d283e7dcfe1d9cb7da4705e39a7642127685718c9890256cb038273e2d303f21cf09dc"
       }
     },
     "name": "Contribution Guide Published",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "sbom-contains-contributing-md",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-contributing-md.json",
+              "uri": "$/sbom/sbom-contains-contributing-md.json",
               "digest": {
                 "sha256": "2fd29e1d48d9815a771ef205e0351f262ab5bdf3d582b1f4f77c05294eccee16",
                 "sha512": "b666681fab64dc4cb602cb54d03cff4d186366fcc754d4a9d67058d31c97fb6fb34cfddbdfb25ff5f2c3a1d98d6ae5c7fa9bb0fe2459b02634da9baccb66ed54"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-contributing-md.json"
+              }
             },
             "name": "Contributing Guide in SBOM"
           },

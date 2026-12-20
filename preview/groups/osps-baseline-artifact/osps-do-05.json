@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-do-05.hjson",
       "digest": {
-        "sha256": "194e4e133a1e371d18dac7d403ae9e7c1a8a4018b317b877f2343335dbedadbc",
-        "sha512": "b6e8de88ea688cd6c50430c6c604b3da4324fd274349025ba1f827b258c0e463bdcca12d14794c5c6ba9c4d8473f69ad5eee51cd43a38d1548a4944ce2f559c9"
+        "sha256": "3247ae0ca16dc10cfc6516c840a21f2b540ec513a107c9eaa7d0972db899b0a6",
+        "sha512": "98f15adeb37bc9313e8b311ec2192a1f54187ccab29d354d85acdf2c62ac9aa3bfac3dca002f6f32c37d5fb9dd1be6bd68ae8bb29d9079cebf3d6ff603320700"
       }
     },
     "name": "Security Update Scope and Duration",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "OPENEOX-EXISTS",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openeox/has-openeox.json",
+              "uri": "$/openeox/has-openeox.json",
               "digest": {
                 "sha256": "7671524cdce81879c26f67c310101623ae410b637e4291a0e93314d7e73241c0",
                 "sha512": "b4bdc9352cddea65ec798a9baeeba8c66909376588f3b62f1797ca212e0c22c64fa53a7351d5dae82b573a329a5c6b2444ff6a8f0331aef29d0d23e95f552557"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openeox/has-openeox.json"
+              }
             },
             "name": "OpenEoX Data Available"
           },

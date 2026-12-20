@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-br-05.hjson",
       "digest": {
-        "sha256": "d0a7f626665a6df5a758d214bc5cbd1128c2ac126aa8f241a3447e550c8f63f6",
-        "sha512": "ebe735e0dcf815c25b1b9faf195eaf024b7434d4857c1aba1a87ec48ee70cc147d145f1c6d2d858e785059191062f7bf3eecac250e9014183d398e4dbb2359c9"
+        "sha256": "33ca16488e68798afeada08ecfdedc1117de6e0b54688064c8b376741fc1910e",
+        "sha512": "4bdbab50ded1dd731c4a92718ba3ea65894bfb50d65745af86cbd10852ca7fa4b05d14770ad03adadd4cac6e51ce03d34457ce3b9feac14ae2ca30b2fec12d0c"
       }
     },
     "name": "Standardized Dependency Tooling",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "sbom-contains-lockfile",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-lockfile.json",
+              "uri": "$/sbom/sbom-contains-lockfile.json",
               "digest": {
                 "sha256": "6b31585df834f1ad9ffe3f6c8019b05f5e36375c2e194d8920266f64b958a4ce",
                 "sha512": "6f1171c0e9faa6ece531398cd3bd16670333ee635b11a9cec39660210c4c9f35eaec1b0013bdb2ad39e6d1dae04bc58f3eb31be25a724a1a0b917156e36cd554"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-lockfile.json"
+              }
             },
             "name": "Dependency Lockfile in SBOM"
           },

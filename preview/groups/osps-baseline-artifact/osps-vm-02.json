@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-vm-02.hjson",
       "digest": {
-        "sha256": "90c573fb624df6778227ac904a8462abf6e44fde5fd7116b8ba5e199aa1ca70f",
-        "sha512": "8cfc4094d0d4d5ccadbf59bc8e0689c8621b26fdd24236c22637c8d5f958efea7e22a878be08738f21aba7f23bb53545a11e84e021eb118540eb0075b59dd64e"
+        "sha256": "beca861ec75f969d256deba60a4f134bb00f084b538440b910fafda3c68d8497",
+        "sha512": "ef73b9940cec736deeeaf98189b79d72cf53ef9689848562a450c5e3f9c86d6ae8cb9360f82bb03cf6d14cfab0106f713ab979912476ea2e4a1ddf491a9b3c2b"
       }
     },
     "name": "Vulnerability Reporting Contacts",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SI-VULN-REP-CONTACT",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/vulnerability-reporting-contact.json",
+              "uri": "$/security-insights/vulnerability-reporting-contact.json",
               "digest": {
                 "sha256": "333bc0bf603b0f56626fb87ac4749cd8069f8be17cccc8f7ccf9ade32ba548c1",
                 "sha512": "cdb6b326da458dccc733b22295efe5c03b2ee5de2769c2053d89295f7169b16322ea033c54d77ce7e7acd2f24a204e64083ecef043594cfdc979959b1cce9a9a"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/vulnerability-reporting-contact.json"
+              }
             },
             "name": "Vulnerability Reporting Contact"
           },

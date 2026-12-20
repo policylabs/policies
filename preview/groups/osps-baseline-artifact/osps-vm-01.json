@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-vm-01.hjson",
       "digest": {
-        "sha256": "a9789fc48b6e74d2191669bae558ae0d91a25e116c7ab2ea0b636eb799447a9a",
-        "sha512": "f98ec13a492cdfc3bdb8ab8ec3fa53825afe312fda92a857b13f1b931e3a0d7094bb7bebdfa5f901e3261ef77887ba3199676330cacde2e7bf476a178e4f64b2"
+        "sha256": "e6ffeddbf4c6675bf25d3b849eed2b1f871b53de716e22d6c1ae6945780841e2",
+        "sha512": "422c0afae94cc67f49d9435a414c555a0c26ccc2199f2833058e0931cce599fa4395ca6a66f33fe00c78d6bf99ec7fa2c723d837c0cf0f8bf95d1637ec11cf3a"
       }
     },
     "name": "Coordinated Vulnerability Disclosure Policy",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "sbom-contains-security-md",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-security-md.json",
+              "uri": "$/sbom/sbom-contains-security-md.json",
               "digest": {
                 "sha256": "5287e2efcc9a1da89a6bcd6dd0a0f301bc23367e71b4f2f4b27f4b56c0e8aad2",
                 "sha512": "2643d232c7adfa36a6148a005aa0c163dae8398907c4698d037b34bd998476580c798dc967eff96c9816eea2a3a6d8df21b11eeed814735d1e37cb7f2c24488e"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-security-md.json"
+              }
             },
             "name": "Security Policy in SBOM"
           },

@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-vm-06.hjson",
       "digest": {
-        "sha256": "3fd93c9d451a159b5bd181847cd4541d6576c8388096718625b3d44b03551a1f",
-        "sha512": "eaec18b249faa29b0b7dce9e3f6adcbeb623dc51ee69af5161dd14d83d3ddb039b7da165cad6fcfc5a2253456e5ba22b400336119d042d7d00c7579ae30208c5"
+        "sha256": "cd269001a4675c8d05398afe1336fca70294b64317d3321e7d5c0b1e2990c8f3",
+        "sha512": "b1f86cbaa0147f682983baaa4b6666d0694607a56db3ede6ee84091a66ea71f5e2a350c3f39034b56ef5fa57fd1dd71f472882eb01894cb0f61a338d35d5a8b9"
       }
     },
     "name": "Application Security Testing Enforced",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SCORECARD-SAST",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/sast.json",
+              "uri": "$/scorecard/sast.json",
               "digest": {
                 "sha256": "ba66a17ed0e08893d836f81c2ab3dff5979f85ff3b27b2a2161b320eb783b82d",
                 "sha512": "4a17b8e433495379b2025a08e61c10688751dd2a9f82ac60f0a90f1815458d2e69af90592765955a4dc4ae7483f243a9af5e86212a1bcf47fc097265c7302bec"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/sast.json"
+              }
             },
             "name": "SAST Tooling in Use"
           },

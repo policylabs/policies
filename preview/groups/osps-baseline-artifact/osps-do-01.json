@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-do-01.hjson",
       "digest": {
-        "sha256": "997485514718525a0e7218c376b2da6ce3445bfc62390df6058fea84a754afe1",
-        "sha512": "c9df5625c13ae0d6dd20fb11015514a13f70df821837f14d04c1f300fd7a29949d56f875e8866f9d16f4cc554f88e7a2716d8643d7b7b34cd7e1106abd6ecb51"
+        "sha256": "3186375561cb837c3701c53e0adf2cf48f1a8b91191437fa6983cbd3e9ca92d9",
+        "sha512": "84a8c65b9e3a940a4f44d3021972a3b5103165ef5e29c056e64aa70ea77dd0928a0fb546ac64ecddec562c19f0ec40e835788f6549e010a26581a9ec251f2a98"
       }
     },
     "name": "User Guides Published",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SI-HAS-DOCUMENTATION",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/has-documentation.json",
+              "uri": "$/security-insights/has-documentation.json",
               "digest": {
                 "sha256": "83baccf5e5b477ba3e8c9f10ff116aee6e640f156d4bfc653ddc0171548189bd",
                 "sha512": "3a3181ef01af4f4b20b3a3baf0112edd06e5d2d6d3a44d6d3fe18de25c98449b4c61bb954ab0e33b7f3ac45edd89a65de017c01743aa4dabf1b29994d70ba468"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/has-documentation.json"
+              }
             },
             "name": "Documentation Linked"
           },

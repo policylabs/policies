@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-qa-04.hjson",
       "digest": {
-        "sha256": "4e39eb7a3bca3db018fab80ccb6c0504b54e9da6b9ebfb01d89c985693a470bb",
-        "sha512": "22833e6dfbd44cf59484252b487b97dd9626b7599b9173ccbd4315949b7a39d0d4a296065ae1437710ba02e8a86bb2a81c2ca79c7d47a7574c82f15820ef1e48"
+        "sha256": "516b5ea430e593dfe8a60f7b7394f39748a928c06865fe1a6e1cbcbf5fbadc32",
+        "sha512": "77c3b287b32e79a5ab8308370914c6118a69ce0d9d8e8b16c5d2f5244c063cad6fc5f243deccc8dab2b97d2f9f8193f7abefbb6e494321af9b983c658cc20be3"
       }
     },
     "name": "Security Requirements on All Codebases",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SI-HAS-SUBPROJECTS",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/has-subprojects.json",
+              "uri": "$/security-insights/has-subprojects.json",
               "digest": {
                 "sha256": "14f6d7eb8e5d219e6fb532eaf557bbb0102ac8041fea4fe3bb6de004f532d302",
                 "sha512": "5597db2218de464e36a44865386e7177e901e7afa65ecbb1982ece6e1cee8b9cf88fbafe9e9fcc28f84a26abc2a748dbb6f751f100371ecd7099a90c66982bef"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/has-subprojects.json"
+              }
             },
             "name": "Subprojects Declared"
           },

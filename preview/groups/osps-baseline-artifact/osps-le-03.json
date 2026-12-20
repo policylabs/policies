@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-le-03.hjson",
       "digest": {
-        "sha256": "22fa9e0d5a8b7457c16ae96195e2ee522229354dcd36973ba95cdf3f3a5262e7",
-        "sha512": "813e3e34ead1951b65fd379dfd4087d78ba20a9bf88a63f8d4ed1b4316d7d2f3c4aaa70f328146e7d1b7c49f5dfe8e97231a709328a3512152ae15eff1bfcb16"
+        "sha256": "807a0f1a71467c2e169fb86d181a51ef38d4ac3077bd8271ecc8e7ff0002dd17",
+        "sha512": "c35bb4efae44143145544cebf326773f22288f9abdb05db34cb2fe10d27e6e50b304889373540548361647b120376c812c8a0e974741009c0e8d6dc54036a0a4"
       }
     },
     "name": "License in a Well Known Location",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "sbom-contains-license-file",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-license-file.json",
+              "uri": "$/sbom/sbom-contains-license-file.json",
               "digest": {
                 "sha256": "e708943a85bbd867e6e38ab0068843fe1c296fe524378368a4848410854149ad",
                 "sha512": "1a379ed876a7cdeabd084350044213759153b537b68ca75af1693cf3c77f3a11535d5df69e09c977bf2d2ee58f6ec7ed0ac85c5e6ad25d7994b0091cdc64ba9a"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-license-file.json"
+              }
             },
             "name": "License File in SBOM"
           },

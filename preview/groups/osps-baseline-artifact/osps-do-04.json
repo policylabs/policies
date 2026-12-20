@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-do-04.hjson",
       "digest": {
-        "sha256": "ba3ebe5f54b041179fe45d78f9177d097b8638884dbbd44620f292f07c205999",
-        "sha512": "b66a8eb114c41eb76a6f0fcd462991bf034f7624305ecafbc0ccfe27c5e61fbad87110197b948fba55d2f34f861b7f31c33b74e297b84ca4b7b2878a7e633664"
+        "sha256": "cd2b65b2328cd4ba699fb97ba4e96d161afacc3b826b8e7e7fd9ec18a3712ad4",
+        "sha512": "6a38a4d959ce2192524e2741a06a0fbb6d8b55007d16226c6819e979c4b3f5b9cc21498917bd575f6cc708555fe660ac23394d22a8e4334c6e4ca26bf8872849"
       }
     },
     "name": "Support Scope and Duration",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "OPENEOX-EXISTS",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openeox/has-openeox.json",
+              "uri": "$/openeox/has-openeox.json",
               "digest": {
                 "sha256": "7671524cdce81879c26f67c310101623ae410b637e4291a0e93314d7e73241c0",
                 "sha512": "b4bdc9352cddea65ec798a9baeeba8c66909376588f3b62f1797ca212e0c22c64fa53a7351d5dae82b573a329a5c6b2444ff6a8f0331aef29d0d23e95f552557"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openeox/has-openeox.json"
+              }
             },
             "name": "OpenEoX Data Available"
           },

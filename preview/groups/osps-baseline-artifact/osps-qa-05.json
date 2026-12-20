@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-qa-05.hjson",
       "digest": {
-        "sha256": "e31297b44c19e772e6b77fa34a5376175760aa315fab117cb47ee199d072562b",
-        "sha512": "29cd19c3267fb8e44a6e6a435cfd3575688d369daa2dcff1d8281da29bb24642923ff8c82e27c97b9652a9af5a4e39219ee91b2f9f1d533973017afcbe98f089"
+        "sha256": "a4e4859bb83655c1d0e555c534703d09acae0b3da8206919e61f65504dcbae4c",
+        "sha512": "117cdd5c9bff9bf6c7f025adc320790708a051be3d6dd0b5c1e15dcf7b62f5702af486618e3fa806f584ec5e63e1872cd0ea1b4e064d521b75d579e7c309a6e1"
       }
     },
     "name": "No Executables in the Codebase",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SCORECARD-BINARY-ARTIFACTS",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/binary-artifacts.json",
+              "uri": "$/scorecard/binary-artifacts.json",
               "digest": {
                 "sha256": "33c68196360e57a200468a26a1b0e33923ca62b3d3dd3453d483af36bbf604ec",
                 "sha512": "3e04f1b82d8340fae5ce8bb32222a1de0d8a605dc2e7dc10fa1513490ab9a9a267fba4681e29423dae7c4f9b637af5223ba45409805495a6cdb711a5ca1022f5"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/binary-artifacts.json"
+              }
             },
             "name": "No Binary Artifacts"
           },

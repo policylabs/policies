@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-qa-07.hjson",
       "digest": {
-        "sha256": "6a596453149640a4e5613c18bc0b8cfb3bcfc8be71286c34735de113d44d0cbb",
-        "sha512": "bdaa3f28f70bd7b949e60fb4ed6a19f564ebcf50954abe76e5874107e0ba6ebfde23650147e4b2c5c8e3ef7ebd0a54ca2cc9e7504f6bc99252f4b36032603676"
+        "sha256": "cb67f60fad45e240dfa614751bcf4dd28eed92ba06f2577e5c7604fe35ffab24",
+        "sha512": "2875e67aa2b70877845d1bfb46c8a639858fcd8bb5e6aafbe1704260fd3f9984146c66930e4d7f7c7c2ebd28e6bec88dd55599f791d3b67c65b23409c436bb19"
       }
     },
     "name": "Merge Approvals Required",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SCORECARD-CODE-REVIEW",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/code-review.json",
+              "uri": "$/scorecard/code-review.json",
               "digest": {
                 "sha256": "f1bd70cbaefbdd0602661f027d755150b0c52b0afcdc1caa770e2ab33a5794f7",
                 "sha512": "bbf02e523c6ffb4b368f5855fdbc109bf6e25642a1a4497c5fff3b2a12d631b7b76a9b86aad890cefcf48af18d39bdec5e649f15556d03c0a7338faa7f81b403"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/code-review.json"
+              }
             },
             "name": "Code Review Required"
           },

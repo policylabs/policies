@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-do-03.hjson",
       "digest": {
-        "sha256": "026c556dcb53427fd7f6f55f774c09da2c29cafb63f91f09429b16cf525cf63a",
-        "sha512": "32001224af5f1203eaedad28a6d239e0aab1a891279ea69652fbaa5462ccc7a74fd77a6f51ca14c94e0b42548d6c01f862c76b85bf9a4662f314341dd8f3671f"
+        "sha256": "dd19cefb47353599fd52f1b17d3356edcbe46b58e13dbf29d8a7346cb000aa8f",
+        "sha512": "aeacf1c105a301e24c3272d692298c6cfd97a6fccf5278312241b62a7a522fca9a2ebc252e036a4fea70133c2e80fa2989cc45104c02a7f842d4e244648bcdb3"
       }
     },
     "name": "Release Verification Instructions",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SI-SIGNATURE-VERIFY",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/signature-verify.json",
+              "uri": "$/security-insights/signature-verify.json",
               "digest": {
                 "sha256": "f5caeb21d3a1098baca0d658cf8938ff4eb297f09fb1473ec4afce3ad9103edd",
                 "sha512": "065f767598f57013601781a678f755b8cd19a9f4b8fddf79f48fcd428f063b6581131a473dd9a40630a340ce3753f36815eb8d9117874fd5d863f24a48b5ae6b"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/signature-verify.json"
+              }
             },
             "name": "Signature Verification Instructions"
           },

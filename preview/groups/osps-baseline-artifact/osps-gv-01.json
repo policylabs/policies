@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-gv-01.hjson",
       "digest": {
-        "sha256": "319c4ff390989b7f94096a9e764f197f85036fc96ca354106c29851f3c6ea2e6",
-        "sha512": "fd28393bf122cd5861abb53758f23e74f855825b7161a5f093b348b46f2ad2e4d4ec7636dec98a8518467cca4a177987d1ab80ae3725c23652d33fc79dcc6a5c"
+        "sha256": "148cfa50e672150cbea548febd1821d924ab65f5442fbfc01718389506dce011",
+        "sha512": "4af17faccad7ef9057069187ca47f27cf4ee5898b7b39335851b6f57501e3f43c71beaf382b2163ccab810e2690dbb41d91278c808e70bdcfe6c0d12c2ff9ba5"
       }
     },
     "name": "Roles and Responsibilities Published",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SI-ROLES",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/roles.json",
+              "uri": "$/security-insights/roles.json",
               "digest": {
                 "sha256": "9ebac09bd4aee06718ae4ab75d4ccd3236be835f225a5f87c681952fad2ae4fd",
                 "sha512": "19838062b879ddd7ead192214424262fb554dbe07319d139ccbd9773529fb7e06fc74633d529ca1ffb4f91b27424718dbd5336349670aed51e480a2c6b91d57b"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/roles.json"
+              }
             },
             "name": "Administrators Listed"
           },

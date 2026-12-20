@@ -13,8 +13,8 @@
     "origin": {
       "name": "osps-ac-03.hjson",
       "digest": {
-        "sha256": "4933eaa1f0de5eb17a25eb9328a0ed12f3100dbdedbbe6b839a4ef17abca3f2f",
-        "sha512": "0c0a212fcfea94bc3de597a19bda72b739bc36fab840706d415f85495ce103ad1401661d397bf29dc682c723d0590fc1cc25a8e8eb1067939e2d93e2a83a1272"
+        "sha256": "ff509cf9d122d7231568341d5d619c160c158b2f1e8cd690d718d66e82755ea1",
+        "sha512": "ca9c484aa93bbc4a12aaa0b80ec7a766a3f4762d4e3f3669e408bbf590634460a04ac03fb102158084a7e8d9d38516882757859e93034bf3e7644dd86d959b17"
       }
     },
     "name": "Protect the Primary Branch",
@@ -31,12 +31,11 @@
             "enforce": "ON",
             "origin": {
               "name": "SNAPPY-BRANCH-PROTECTION",
-              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-branch-protection.json",
+              "uri": "$/snappy/branch-branch-protection.json",
               "digest": {
                 "sha256": "f7181de256628315d4933c4413422e92413933b17716d682d16b8ff0865a2ead",
                 "sha512": "074b5f14a4c637ba54aec8686840acb93109ccd8a2c344ddb75ede0b3a8360b143bd88514bfa390b94ee0fa96a62d9f5d4c84bb8c662033574dc94d78c9385b4"
-              },
-              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/branch-branch-protection.json"
+              }
             },
             "name": "Branch Protection Enabled"
           },
