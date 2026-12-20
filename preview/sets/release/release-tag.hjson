@@ -1,0 +1,69 @@
+{
+    id: "release-tag"
+    meta: {
+        name: "Release Tag"
+        description:
+            '''
+            Verifies a release tag cut on the commit a merge produced while the
+            release policies were evaluated on the pull request's head. The
+            subject is the **tagged commit**, what a builder checks out at the
+            tag, so a build at the tag can find the evaluation results and gate
+            on them. The tag's signed trailers are the link: the set checks the
+            tag is signed by the releaser, that its trailers are present and
+            well formed, that the evaluated commit carries a passing results
+            attestation signed by the releaser, and that both the tagged
+            commit and the evaluated commit carry the tree the tag names, so
+            what was released is what was evaluated. The evaluated commit is
+            derived from git where git can give it, a merge commit's second
+            parent; a squash or a rebase rewrites history, and only then is the
+            `Evaluated-Commit` trailer load-bearing.
+
+            The releaser is pinned by the `releaser` and `releaser_issuer`
+            context values, matched by the tenets against the verified
+            signers, so the run passes no `--signer`: a signer constraint
+            would wrongly apply to the git objects the chains cross, which
+            are proven by their hashes, not by who signed them.
+
+            The evidence comes from two collectors:
+            `git:https://github.com/ORG/REPO@v1.2.0` describes the tag and the
+            commits with their signatures verified (the evaluated commit
+            fetched on demand when no branch reaches it), and
+            `dnote:https://github.com/ORG/REPO` serves the evaluated commit's
+            results from its git note.
+
+            ## The releaser, as it is written
+
+            This is the next version of the set: its policies that name the
+            releaser match the signer with `signedBy` (AMPEL v1.6), as a
+            signer in an allowlist is, where the ones of the set in the main
+            tree compare its fields as text. The scheme of the identity is
+            matched whatever its case: a Carabiner service account can be
+            given as `serviceAccount:carabiner-source@ORG.auth.carabiner.dev`
+            though the certificate holds `serviceaccount:...`. The other
+            three policies are those of the main tree.
+            '''
+        min_ampel_version: v1.6
+    }
+    policies: [
+        {
+            id: "release-tag-signed"
+            source: { location: { uri: "$/preview/release/release-tag-signed.json" } }
+        }
+        {
+            id: "release-tag-trailers"
+            source: { location: { uri: "$/release/release-tag-trailers.json" } }
+        }
+        {
+            id: "release-evaluated-commit-passed"
+            source: { location: { uri: "$/preview/release/release-evaluated-commit-passed.json" } }
+        }
+        {
+            id: "release-tagged-commit-tree"
+            source: { location: { uri: "$/release/release-tagged-commit-tree.json" } }
+        }
+        {
+            id: "release-evaluated-commit-tree"
+            source: { location: { uri: "$/release/release-evaluated-commit-tree.json" } }
+        }
+    ]
+}
