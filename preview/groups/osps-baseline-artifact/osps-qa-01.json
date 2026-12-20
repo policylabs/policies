@@ -1,0 +1,129 @@
+{
+  "id": "OSPS-QA-01",
+  "meta": {
+    "description": "The project's source code and change history MUST be publicly readable and have a static URL.\n\nChecked through the attested repository data with the `snappy/repo-public-git` policy.\n\nThe evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "controls": [
+      {
+        "id": "01",
+        "framework": "OSPS",
+        "class": "QA"
+      }
+    ],
+    "enforce": "ON",
+    "origin": {
+      "name": "osps-qa-01.hjson",
+      "digest": {
+        "sha256": "2f173e2e58671014e3d3a8b93355dd84d65764b9d7bba505095aa6b40c61fad5",
+        "sha512": "9cbece38b90727845f6185bc5db174d2feb2244e2da7bc0e61b5d88d0262fc2410db29e76af0ffc063e7675b2bdd510c2de11112ffa027ed0f991b8019bb73ea"
+      }
+    },
+    "name": "Source Code Publicly Readable",
+    "minAmpelVersion": "v1.6"
+  },
+  "blocks": [
+    {
+      "policies": [
+        {
+          "id": "SNAPPY-REPO-PUBLIC-GIT",
+          "meta": {
+            "description": "Checks that the **code of the project is in a public git repository**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.\n\nThe policy passes when:\n\n- the visibility of the repository is `public`, and\n- the repository has a git URL to read it from.\n\nIt fails when the repository is private or internal.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "SNAPPY-REPO-PUBLIC-GIT",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-public-git.json",
+              "digest": {
+                "sha256": "695b3f32a545c7e69b45fb4f097a6479d2d2b522ca8a04ebd5544e05cb23b67b",
+                "sha512": "2282d5ccfca3c6cef032583ff60b64ffd19a9502782b4cb41714d3fef4f6bbfa6169998fb70d6eb9c5f77f021adc83e0ac6fd1604d760caf99fc46785b0b9313"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-public-git.json"
+            },
+            "name": "Public Git Repository"
+          },
+          "chain": [
+            {
+              "predicate": {
+                "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+                "selector": "github.repoDescriptorFromURI(predicate.data.repoUri)",
+                "runtime": "cel@v1"
+              },
+              "alternatives": [
+                {
+                  "predicate": {
+                    "type": "https://spdx.dev/Document",
+                    "selector": "github.repoDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator)",
+                    "runtime": "cel@v1"
+                  }
+                }
+              ]
+            }
+          ],
+          "tenets": [
+            {
+              "id": "01",
+              "code": "outputs[\"public\"]",
+              "predicates": {
+                "types": [
+                  "http://github.com/carabiner-dev/snappy/specs/github/repo.yaml",
+                  "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                ]
+              },
+              "outputs": {
+                "public": {
+                  "code": "has(predicates[0].data.values.visibility) ? predicates[0].data.values.visibility == \"public\" : false"
+                }
+              },
+              "error": {
+                "message": "The repository is not public.",
+                "guidance": "Change the visibility of the repository to public in its settings."
+              },
+              "assessment": {
+                "message": "The repository is public."
+              }
+            },
+            {
+              "id": "02",
+              "code": "outputs[\"git\"] != ''",
+              "predicates": {
+                "types": [
+                  "http://github.com/carabiner-dev/snappy/specs/github/repo.yaml",
+                  "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                ]
+              },
+              "outputs": {
+                "git": {
+                  "code": "has(predicates[0].data.values.git_url) ? predicates[0].data.values.git_url : '' "
+                }
+              },
+              "error": {
+                "message": "The snapshot of the repository has no git URL.",
+                "guidance": "Keep the code of the project in a git repository. If it is, take the snapshot again with a snappy spec that keeps git_url."
+              },
+              "assessment": {
+                "message": "The code is in a git repository."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "predicate": {
+        "type": "https://slsa.dev/provenance/v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
+        "runtime": "cel@v1"
+      },
+      "alternatives": [
+        {
+          "predicate": {
+            "type": "https://spdx.dev/Document",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
+            "runtime": "cel@v1"
+          }
+        }
+      ]
+    }
+  ]
+}

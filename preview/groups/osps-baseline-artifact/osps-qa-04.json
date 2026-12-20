@@ -1,0 +1,88 @@
+{
+  "id": "OSPS-QA-04",
+  "meta": {
+    "description": "Any additional subproject code repositories produced by the project and compiled into a release MUST enforce the same security requirements as the primary repository.\n\nChecked through the project's Security Insights data with the `security-insights/has-subprojects` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "controls": [
+      {
+        "id": "04",
+        "framework": "OSPS",
+        "class": "QA"
+      }
+    ],
+    "enforce": "ON",
+    "origin": {
+      "name": "osps-qa-04.hjson",
+      "digest": {
+        "sha256": "4e39eb7a3bca3db018fab80ccb6c0504b54e9da6b9ebfb01d89c985693a470bb",
+        "sha512": "22833e6dfbd44cf59484252b487b97dd9626b7599b9173ccbd4315949b7a39d0d4a296065ae1437710ba02e8a86bb2a81c2ca79c7d47a7574c82f15820ef1e48"
+      }
+    },
+    "name": "Security Requirements on All Codebases",
+    "minAmpelVersion": "v1.6"
+  },
+  "blocks": [
+    {
+      "policies": [
+        {
+          "id": "SI-HAS-SUBPROJECTS",
+          "meta": {
+            "description": "Checks that the project **lists its repositories**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file has the list of the repositories of the project, in `project.repositories`. The list itself is not read: one with no entries passes.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "SI-HAS-SUBPROJECTS",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/has-subprojects.json",
+              "digest": {
+                "sha256": "14f6d7eb8e5d219e6fb532eaf557bbb0102ac8041fea4fe3bb6de004f532d302",
+                "sha512": "5597db2218de464e36a44865386e7177e901e7afa65ecbb1982ece6e1cee8b9cf88fbafe9e9fcc28f84a26abc2a748dbb6f751f100371ecd7099a90c66982bef"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/has-subprojects.json"
+            },
+            "name": "Subprojects Declared"
+          },
+          "tenets": [
+            {
+              "id": "01-si",
+              "code": "outputs.subprojects.found",
+              "predicates": {
+                "types": [
+                  "https://github.com/ossf/security-insights-spec"
+                ]
+              },
+              "outputs": {
+                "subprojects": {
+                  "code": "has(predicates[0].data.project) ? (has(predicates[0].data.project.repositories) ? {'found': true, 'subprojects': predicates[0].data.project.repositories } : {'found': false, 'subprojects': [] } ) : {'found': false, 'subprojects': [] }"
+                }
+              },
+              "error": {
+                "message": "The Security Insights file does not list the repositories of the project.",
+                "guidance": "List the repositories of the project, this one and its subprojects, in the Security Insights file under project.repositories."
+              },
+              "assessment": {
+                "message": "The Security Insights file lists the repositories of the project."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "predicate": {
+        "type": "https://slsa.dev/provenance/v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
+        "runtime": "cel@v1"
+      },
+      "alternatives": [
+        {
+          "predicate": {
+            "type": "https://spdx.dev/Document",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
+            "runtime": "cel@v1"
+          }
+        }
+      ]
+    }
+  ]
+}

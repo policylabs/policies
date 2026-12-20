@@ -1,0 +1,65 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "widget_linux_amd64",
+      "digest": {
+        "sha256": "9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+      }
+    }
+  ],
+  "predicateType": "https://spdx.dev/Document",
+  "predicate": {
+    "spdxVersion": "SPDX-2.3",
+    "dataLicense": "CC0-1.0",
+    "SPDXID": "SPDXRef-DOCUMENT",
+    "name": "widget_linux_amd64",
+    "documentNamespace": "https://example.com/spdx/widget_linux_amd64",
+    "creationInfo": {
+      "created": "2026-01-15T10:08:00Z",
+      "creators": [
+        "Tool: unpack"
+      ]
+    },
+    "packages": [
+      {
+        "name": "widget_linux_amd64",
+        "SPDXID": "SPDXRef-Package-widget",
+        "versionInfo": "v1.0.0",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "OTHER",
+            "referenceType": "OTHER",
+            "referenceLocator": "git+https://github.com/example-org/widget@5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+          }
+        ]
+      },
+      {
+        "name": "github.com/other-org/library",
+        "SPDXID": "SPDXRef-Package-library",
+        "versionInfo": "v1.2.3",
+        "downloadLocation": "NOASSERTION",
+        "externalRefs": [
+          {
+            "referenceCategory": "OTHER",
+            "referenceType": "OTHER",
+            "referenceLocator": "git+https://github.com/other-org/library@cccccccccccccccccccccccccccccccccccccccc"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "spdxElementId": "SPDXRef-DOCUMENT",
+        "relationshipType": "DESCRIBES",
+        "relatedSpdxElement": "SPDXRef-Package-widget"
+      },
+      {
+        "spdxElementId": "SPDXRef-Package-widget",
+        "relationshipType": "DEPENDS_ON",
+        "relatedSpdxElement": "SPDXRef-Package-library"
+      }
+    ]
+  }
+}

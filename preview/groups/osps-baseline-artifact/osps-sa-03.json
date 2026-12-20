@@ -1,0 +1,88 @@
+{
+  "id": "OSPS-SA-03",
+  "meta": {
+    "description": "The project MUST assess the security posture of all software assets in the project.\n\nChecked through the project's Security Insights data with the `security-insights/assessments` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "controls": [
+      {
+        "id": "03",
+        "framework": "OSPS",
+        "class": "SA"
+      }
+    ],
+    "enforce": "ON",
+    "origin": {
+      "name": "osps-sa-03.hjson",
+      "digest": {
+        "sha256": "d8bddaf1d3c6aea34ee339296ead2dd6705f0e619cf174849fcaf04b39ef5580",
+        "sha512": "23a3265061d0259af3d7b66619e9e754cc1020b8bbe9c570bf79811cb81dd829ab988cabff7b2e2b9836829a286be4732b18efad6c72dfd7ad0119acb6c6a8c5"
+      }
+    },
+    "name": "Security Assessment Maintained",
+    "minAmpelVersion": "v1.6"
+  },
+  "blocks": [
+    {
+      "policies": [
+        {
+          "id": "SI-ASSESSMENTS",
+          "meta": {
+            "description": "Checks that the project **lists its security assessments**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file has security assessments under `repository.security.assessments`: the project's own (`self`) or those of third parties (`third-party`). What the assessments say, and how old they are, is not read.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "SI-ASSESSMENTS",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/assessments.json",
+              "digest": {
+                "sha256": "1192491bc81361707f92f326e6c02a836fa1a0a76efb28a70f83f1beac32bb87",
+                "sha512": "d94b431f2a5f96d56997fe313b86f00fdf63482c07b9148234d827b226215ec7e8cea1195b34a4885abe1e7c1e4d84b514a23624b3339be8532f225b91f79caf"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/assessments.json"
+            },
+            "name": "Security Assessments Listed"
+          },
+          "tenets": [
+            {
+              "id": "01-si",
+              "code": "size(outputs.assessments) > 0",
+              "predicates": {
+                "types": [
+                  "https://github.com/ossf/security-insights-spec"
+                ]
+              },
+              "outputs": {
+                "assessments": {
+                  "code": "has(predicates[0].data.repository) && has(predicates[0].data.repository.security) && has(predicates[0].data.repository.security.assessments) ? predicates[0].data.repository.security.assessments : {}"
+                }
+              },
+              "error": {
+                "message": "The Security Insights file lists no security assessment.",
+                "guidance": "Assess the security of the project and record the assessment in the Security Insights file, under repository.security.assessments."
+              },
+              "assessment": {
+                "message": "The Security Insights file lists a security assessment."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "predicate": {
+        "type": "https://slsa.dev/provenance/v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
+        "runtime": "cel@v1"
+      },
+      "alternatives": [
+        {
+          "predicate": {
+            "type": "https://spdx.dev/Document",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
+            "runtime": "cel@v1"
+          }
+        }
+      ]
+    }
+  ]
+}

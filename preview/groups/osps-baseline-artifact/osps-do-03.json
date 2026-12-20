@@ -1,0 +1,88 @@
+{
+  "id": "OSPS-DO-03",
+  "meta": {
+    "description": "The project documentation MUST provide instructions to verify the integrity and authenticity of release assets, including the expected identity of the person or process authoring the software release.\n\nChecked through the project's Security Insights data with the `security-insights/signature-verify` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "controls": [
+      {
+        "id": "03",
+        "framework": "OSPS",
+        "class": "DO"
+      }
+    ],
+    "enforce": "ON",
+    "origin": {
+      "name": "osps-do-03.hjson",
+      "digest": {
+        "sha256": "026c556dcb53427fd7f6f55f774c09da2c29cafb63f91f09429b16cf525cf63a",
+        "sha512": "32001224af5f1203eaedad28a6d239e0aab1a891279ea69652fbaa5462ccc7a74fd77a6f51ca14c94e0b42548d6c01f862c76b85bf9a4662f314341dd8f3671f"
+      }
+    },
+    "name": "Release Verification Instructions",
+    "minAmpelVersion": "v1.6"
+  },
+  "blocks": [
+    {
+      "policies": [
+        {
+          "id": "SI-SIGNATURE-VERIFY",
+          "meta": {
+            "description": "Checks that the project **tells its users how to verify its signatures**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file links to the instructions to verify the signatures of the project's releases, in `project.documentation.signature-verification`. The document the link points to is not read.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "SI-SIGNATURE-VERIFY",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/signature-verify.json",
+              "digest": {
+                "sha256": "f5caeb21d3a1098baca0d658cf8938ff4eb297f09fb1473ec4afce3ad9103edd",
+                "sha512": "065f767598f57013601781a678f755b8cd19a9f4b8fddf79f48fcd428f063b6581131a473dd9a40630a340ce3753f36815eb8d9117874fd5d863f24a48b5ae6b"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/signature-verify.json"
+            },
+            "name": "Signature Verification Instructions"
+          },
+          "tenets": [
+            {
+              "id": "01-si",
+              "code": "outputs['verify'] != '' ",
+              "predicates": {
+                "types": [
+                  "https://github.com/ossf/security-insights-spec"
+                ]
+              },
+              "outputs": {
+                "verify": {
+                  "code": "has(predicates[0].data.project) ? (has(predicates[0].data.project.documentation) ? ('signature-verification' in predicates[0].data.project.documentation ? predicates[0].data.project.documentation['signature-verification'] : '' ) : '' ) : '' "
+                }
+              },
+              "error": {
+                "message": "The Security Insights file does not link to instructions to verify signatures.",
+                "guidance": "Write down how to verify the signatures of the project's releases and link to the document from the Security Insights file, under project.documentation.signature-verification."
+              },
+              "assessment": {
+                "message": "The Security Insights file links to the instructions to verify signatures."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "predicate": {
+        "type": "https://slsa.dev/provenance/v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
+        "runtime": "cel@v1"
+      },
+      "alternatives": [
+        {
+          "predicate": {
+            "type": "https://spdx.dev/Document",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
+            "runtime": "cel@v1"
+          }
+        }
+      ]
+    }
+  ]
+}

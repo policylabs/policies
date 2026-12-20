@@ -1,0 +1,104 @@
+{
+  "id": "OSPS-DO-01",
+  "meta": {
+    "description": "The project documentation MUST provide user guides for all basic functionality.\n\nChecked through the project's Security Insights data with the `security-insights/has-documentation` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "controls": [
+      {
+        "id": "01",
+        "framework": "OSPS",
+        "class": "DO"
+      }
+    ],
+    "enforce": "ON",
+    "origin": {
+      "name": "osps-do-01.hjson",
+      "digest": {
+        "sha256": "997485514718525a0e7218c376b2da6ce3445bfc62390df6058fea84a754afe1",
+        "sha512": "c9df5625c13ae0d6dd20fb11015514a13f70df821837f14d04c1f300fd7a29949d56f875e8866f9d16f4cc554f88e7a2716d8643d7b7b34cd7e1106abd6ecb51"
+      }
+    },
+    "name": "User Guides Published",
+    "minAmpelVersion": "v1.6"
+  },
+  "blocks": [
+    {
+      "policies": [
+        {
+          "id": "SI-HAS-DOCUMENTATION",
+          "meta": {
+            "description": "Checks that the project **links to its documentation**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file links to the detailed guide of the project, in `project.documentation.detailed-guide`. The document the link points to is not read.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "SI-HAS-DOCUMENTATION",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/has-documentation.json",
+              "digest": {
+                "sha256": "83baccf5e5b477ba3e8c9f10ff116aee6e640f156d4bfc653ddc0171548189bd",
+                "sha512": "3a3181ef01af4f4b20b3a3baf0112edd06e5d2d6d3a44d6d3fe18de25c98449b4c61bb954ab0e33b7f3ac45edd89a65de017c01743aa4dabf1b29994d70ba468"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/has-documentation.json"
+            },
+            "name": "Documentation Linked"
+          },
+          "tenets": [
+            {
+              "id": "00",
+              "code": "size(predicates) > 0",
+              "predicates": {
+                "types": [
+                  "https://github.com/ossf/security-insights-spec"
+                ]
+              },
+              "error": {
+                "message": "No attested Security Insights file was found.",
+                "guidance": "Add a Security Insights file to the repository and publish it in an attestation."
+              },
+              "assessment": {
+                "message": "Found an attested Security Insights file."
+              }
+            },
+            {
+              "id": "01",
+              "code": "outputs[\"docs\"] != \"\"",
+              "predicates": {
+                "types": [
+                  "https://github.com/ossf/security-insights-spec"
+                ]
+              },
+              "outputs": {
+                "docs": {
+                  "code": "has(predicates[0].data.project) && \"documentation\" in predicates[0].data.project ? (\"detailed-guide\" in predicates[0].data.project.documentation ? predicates[0].data.project.documentation[\"detailed-guide\"] : \"\" ) : \"\" "
+                }
+              },
+              "error": {
+                "message": "The Security Insights file does not link to the project's detailed guide.",
+                "guidance": "Link to the documentation of the project from the Security Insights file, under project.documentation.detailed-guide."
+              },
+              "assessment": {
+                "message": "The Security Insights file links to the project's detailed guide."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "predicate": {
+        "type": "https://slsa.dev/provenance/v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
+        "runtime": "cel@v1"
+      },
+      "alternatives": [
+        {
+          "predicate": {
+            "type": "https://spdx.dev/Document",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
+            "runtime": "cel@v1"
+          }
+        }
+      ]
+    }
+  ]
+}

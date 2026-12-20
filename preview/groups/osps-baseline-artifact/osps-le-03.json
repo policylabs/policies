@@ -1,0 +1,90 @@
+{
+  "id": "OSPS-LE-03",
+  "meta": {
+    "description": "All licenses for the project's source code MUST be maintained in a standard location within the project's repository.\n\nChecked through the release SBOM with the `sbom/sbom-contains-license-file` policy, which looks for a license file among the project's files.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "controls": [
+      {
+        "id": "03",
+        "framework": "OSPS",
+        "class": "LE"
+      }
+    ],
+    "enforce": "ON",
+    "origin": {
+      "name": "osps-le-03.hjson",
+      "digest": {
+        "sha256": "22fa9e0d5a8b7457c16ae96195e2ee522229354dcd36973ba95cdf3f3a5262e7",
+        "sha512": "813e3e34ead1951b65fd379dfd4087d78ba20a9bf88a63f8d4ed1b4316d7d2f3c4aaa70f328146e7d1b7c49f5dfe8e97231a709328a3512152ae15eff1bfcb16"
+      }
+    },
+    "name": "License in a Well Known Location",
+    "minAmpelVersion": "v1.6"
+  },
+  "blocks": [
+    {
+      "policies": [
+        {
+          "id": "sbom-contains-license-file",
+          "meta": {
+            "description": "Checks that the project has its **license** in its repository, by looking for it among the files listed in its SBOM.\n\nA file counts when it is at the top of the repository and is named:\n\n- `LICENSE` or `LICENCE`\n- `COPYING`\n- `UNLICENSE`\n\nalone or followed by a dot or a dash and anything else, as in `LICENSE.md`, `LICENSE-MIT` or `COPYING.LESSER`. Any file in a `LICENSE/` or `LICENSES/` directory at the top of the repository counts too. Upper and lower case are not told apart.\n\nA license file in another directory does not count: it is most often that of a dependency kept with the code.\n\nThe policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files. It does not read the file: which license it is, is not checked.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "sbom-contains-license-file",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-license-file.json",
+              "digest": {
+                "sha256": "e708943a85bbd867e6e38ab0068843fe1c296fe524378368a4848410854149ad",
+                "sha512": "1a379ed876a7cdeabd084350044213759153b537b68ca75af1693cf3c77f3a11535d5df69e09c977bf2d2ee58f6ec7ed0ac85c5e6ad25d7994b0091cdc64ba9a"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-license-file.json"
+            },
+            "name": "License File in SBOM"
+          },
+          "tenets": [
+            {
+              "id": "01-sbom",
+              "code": "size(outputs[\"files\"]) > 0",
+              "predicates": {
+                "types": [
+                  "https://spdx.dev/Document",
+                  "https://spdx.dev/Document/v3",
+                  "https://cyclonedx.org/bom"
+                ]
+              },
+              "outputs": {
+                "files": {
+                  "code": "sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n.name.matches('(?i)^((licen[sc]e|copying|unlicense)([.-][^/]*)?|licen[sc]es?/.+)$'))"
+                }
+              },
+              "error": {
+                "message": "Could not find a license file among the files in the SBOM.",
+                "guidance": "Add the text of the project's license in a file named LICENSE at the top of the repository. If the file is there, check that the SBOM lists the project's files."
+              },
+              "assessment": {
+                "message": "Found a license file in the project's SBOM."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "predicate": {
+        "type": "https://slsa.dev/provenance/v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
+        "runtime": "cel@v1"
+      },
+      "alternatives": [
+        {
+          "predicate": {
+            "type": "https://spdx.dev/Document",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
+            "runtime": "cel@v1"
+          }
+        }
+      ]
+    }
+  ]
+}

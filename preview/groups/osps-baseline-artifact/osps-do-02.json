@@ -1,0 +1,109 @@
+{
+  "id": "OSPS-DO-02",
+  "meta": {
+    "description": "The project documentation MUST include a guide for reporting defects.\n\nChecked through the project's Security Insights data with the `security-insights/vulnerability-reporting` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "controls": [
+      {
+        "id": "02",
+        "framework": "OSPS",
+        "class": "DO"
+      }
+    ],
+    "enforce": "ON",
+    "origin": {
+      "name": "osps-do-02.hjson",
+      "digest": {
+        "sha256": "ab223f7158850c2b554a7d2b623220f91f6964f50277944e4145305c8aa1cc24",
+        "sha512": "dd87b1a02a371548a981085be5299c655ca36db9c17dea704c24b82327eabb2ad7f428c125d18dc8a1ca33a1fbeaecc9aea2c02066eba65dba3ce19c94440bfa"
+      }
+    },
+    "name": "Defect Reporting Mechanism",
+    "minAmpelVersion": "v1.6"
+  },
+  "blocks": [
+    {
+      "policies": [
+        {
+          "id": "SI-VULN-REPORTING",
+          "meta": {
+            "description": "Checks that the project **accepts vulnerability reports and names who to send them to**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when, under `project.vulnerability-reporting`:\n\n- `reports-accepted` is true, and\n- there is a `contact` to send the reports to.\n\nThe contact itself is not read.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "SI-VULN-REPORTING",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/vulnerability-reporting.json",
+              "digest": {
+                "sha256": "13fe2655b46fb84d8ba63e06bf71968e939200b743faf22a0b941654fdc707c3",
+                "sha512": "90a1986e46f8b6b98cc4821c529cad45f9976464f39798682d56de07740461f795c32cd8bfedad0ab8736936bf69fcbf6ee9bb778985a2dac366ad1e0b919675"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/vulnerability-reporting.json"
+            },
+            "name": "Vulnerability Reports Accepted"
+          },
+          "tenets": [
+            {
+              "id": "01",
+              "code": "outputs[\"reporting\"]  ",
+              "predicates": {
+                "types": [
+                  "https://github.com/ossf/security-insights-spec"
+                ]
+              },
+              "outputs": {
+                "reporting": {
+                  "code": "has(predicates[0].data.project) && \"vulnerability-reporting\" in predicates[0].data.project ? (\"reports-accepted\" in predicates[0].data.project[\"vulnerability-reporting\"] ? predicates[0].data.project[\"vulnerability-reporting\"][\"reports-accepted\"]  : false  ) : false "
+                }
+              },
+              "error": {
+                "message": "The Security Insights file does not say the project accepts vulnerability reports.",
+                "guidance": "Set reports-accepted to true in the Security Insights file, under project.vulnerability-reporting."
+              },
+              "assessment": {
+                "message": "The Security Insights file says the project accepts vulnerability reports."
+              }
+            },
+            {
+              "id": "02",
+              "code": "outputs[\"vulnerability-report-contact\"]  ",
+              "predicates": {
+                "types": [
+                  "https://github.com/ossf/security-insights-spec"
+                ]
+              },
+              "outputs": {
+                "vulnerability-report-contact": {
+                  "code": "has(predicates[0].data.project) && \"vulnerability-reporting\" in predicates[0].data.project ? (\"contact\" in predicates[0].data.project[\"vulnerability-reporting\"]  ) : false "
+                }
+              },
+              "error": {
+                "message": "The Security Insights file has no contact for vulnerability reports.",
+                "guidance": "Name who receives vulnerability reports in the Security Insights file, under project.vulnerability-reporting.contact."
+              },
+              "assessment": {
+                "message": "The Security Insights file has a contact for vulnerability reports."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "predicate": {
+        "type": "https://slsa.dev/provenance/v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
+        "runtime": "cel@v1"
+      },
+      "alternatives": [
+        {
+          "predicate": {
+            "type": "https://spdx.dev/Document",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
+            "runtime": "cel@v1"
+          }
+        }
+      ]
+    }
+  ]
+}

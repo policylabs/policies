@@ -1,0 +1,88 @@
+{
+  "id": "OSPS-GV-01",
+  "meta": {
+    "description": "The project documentation MUST include the roles and responsibilities for members of the project.\n\nChecked through the project's Security Insights data with the `security-insights/roles` policy, which requires the project administrators to be listed.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "controls": [
+      {
+        "id": "01",
+        "framework": "OSPS",
+        "class": "GV"
+      }
+    ],
+    "enforce": "ON",
+    "origin": {
+      "name": "osps-gv-01.hjson",
+      "digest": {
+        "sha256": "319c4ff390989b7f94096a9e764f197f85036fc96ca354106c29851f3c6ea2e6",
+        "sha512": "fd28393bf122cd5861abb53758f23e74f855825b7161a5f093b348b46f2ad2e4d4ec7636dec98a8518467cca4a177987d1ab80ae3725c23652d33fc79dcc6a5c"
+      }
+    },
+    "name": "Roles and Responsibilities Published",
+    "minAmpelVersion": "v1.6"
+  },
+  "blocks": [
+    {
+      "policies": [
+        {
+          "id": "SI-ROLES",
+          "meta": {
+            "description": "Checks that the project **names its administrators**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file lists at least one administrator of the project, in `project.administrators`. Who they are is not read.\n\nThe field is in the `project` section of the file. The file of a repository that takes its project data from another file (`project-si-source`) has no such section, and fails.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "SI-ROLES",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/roles.json",
+              "digest": {
+                "sha256": "9ebac09bd4aee06718ae4ab75d4ccd3236be835f225a5f87c681952fad2ae4fd",
+                "sha512": "19838062b879ddd7ead192214424262fb554dbe07319d139ccbd9773529fb7e06fc74633d529ca1ffb4f91b27424718dbd5336349670aed51e480a2c6b91d57b"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/roles.json"
+            },
+            "name": "Administrators Listed"
+          },
+          "tenets": [
+            {
+              "id": "01-si",
+              "code": "outputs.admins.found && size(outputs.admins.admins) > 0",
+              "predicates": {
+                "types": [
+                  "https://github.com/ossf/security-insights-spec"
+                ]
+              },
+              "outputs": {
+                "admins": {
+                  "code": "has(predicates[0].data.project) ? (has(predicates[0].data.project.administrators) ? {'found': true,  'admins': predicates[0].data.project.administrators } : {'found': false,  'admins': [] } ) : {'found': false,  'admins': [] } "
+                }
+              },
+              "error": {
+                "message": "The Security Insights file lists no administrators of the project.",
+                "guidance": "List the people who administer the project in the Security Insights file, under project.administrators."
+              },
+              "assessment": {
+                "message": "The Security Insights file lists the administrators of the project."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "predicate": {
+        "type": "https://slsa.dev/provenance/v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
+        "runtime": "cel@v1"
+      },
+      "alternatives": [
+        {
+          "predicate": {
+            "type": "https://spdx.dev/Document",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
+            "runtime": "cel@v1"
+          }
+        }
+      ]
+    }
+  ]
+}

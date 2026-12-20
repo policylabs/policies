@@ -1,0 +1,84 @@
+{
+  "id": "OSPS-DO-04",
+  "meta": {
+    "description": "The project documentation MUST include a descriptive statement about the scope and duration of support for each release.\n\nChecked with the `openeox/has-openeox` policy, which requires an OpenEoX statement describing the release's end of support.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "controls": [
+      {
+        "id": "04",
+        "framework": "OSPS",
+        "class": "DO"
+      }
+    ],
+    "enforce": "ON",
+    "origin": {
+      "name": "osps-do-04.hjson",
+      "digest": {
+        "sha256": "ba3ebe5f54b041179fe45d78f9177d097b8638884dbbd44620f292f07c205999",
+        "sha512": "b66a8eb114c41eb76a6f0fcd462991bf034f7624305ecafbc0ccfe27c5e61fbad87110197b948fba55d2f34f861b7f31c33b74e297b84ca4b7b2878a7e633664"
+      }
+    },
+    "name": "Support Scope and Duration",
+    "minAmpelVersion": "v1.6"
+  },
+  "blocks": [
+    {
+      "policies": [
+        {
+          "id": "OPENEOX-EXISTS",
+          "meta": {
+            "description": "Checks that the project **says when support for the artifact ends**, by looking for an attested [OpenEoX](https://openeox.org) document about it.\n\nOpenEoX is the OASIS format for the end of life and end of security support dates of a product. The policy only looks for the attestation: the dates in it are not read, and a product whose support has ended passes as one that is supported does. Policies that read the dates can build on it.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "OPENEOX-EXISTS",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openeox/has-openeox.json",
+              "digest": {
+                "sha256": "7671524cdce81879c26f67c310101623ae410b637e4291a0e93314d7e73241c0",
+                "sha512": "b4bdc9352cddea65ec798a9baeeba8c66909376588f3b62f1797ca212e0c22c64fa53a7351d5dae82b573a329a5c6b2444ff6a8f0331aef29d0d23e95f552557"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#openeox/has-openeox.json"
+            },
+            "name": "OpenEoX Data Available"
+          },
+          "tenets": [
+            {
+              "id": "01-openeox",
+              "code": "size(predicates) > 0",
+              "predicates": {
+                "types": [
+                  "https://docs.oasis-open.org/openeox/core/v1.0",
+                  "https://docs.oasis-open.org/openeox/eox-core/v1.0"
+                ]
+              },
+              "error": {
+                "message": "No attested OpenEoX document about the artifact was found.",
+                "guidance": "Write the end of life and end of security support dates of the project in an OpenEoX document and publish it in an attestation."
+              },
+              "assessment": {
+                "message": "Found an attested OpenEoX document about the artifact."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "predicate": {
+        "type": "https://slsa.dev/provenance/v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
+        "runtime": "cel@v1"
+      },
+      "alternatives": [
+        {
+          "predicate": {
+            "type": "https://spdx.dev/Document",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
+            "runtime": "cel@v1"
+          }
+        }
+      ]
+    }
+  ]
+}

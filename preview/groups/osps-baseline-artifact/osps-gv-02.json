@@ -1,0 +1,124 @@
+{
+  "id": "OSPS-GV-02",
+  "meta": {
+    "description": "The project MUST have one or more mechanisms for public discussions about proposed changes and usage obstacles.\n\nChecked through the attested repository data with the `snappy/repo-issues` policy, which requires issues to be enabled.\n\nThe evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "controls": [
+      {
+        "id": "02",
+        "framework": "OSPS",
+        "class": "GV"
+      }
+    ],
+    "enforce": "ON",
+    "origin": {
+      "name": "osps-gv-02.hjson",
+      "digest": {
+        "sha256": "337accaf1d71d9fe95b4835c9d3fbf1a74f8af0eae98fed8c0824d815629e164",
+        "sha512": "178fcca29d8f49f76f5527bd0d9923f4ab0b4971b10ab0acff2f1bea194048d19f78ffc1fa808034e8b81330c8c3d3814ebbefe88cb3c1b32d9d6228fbb251a2"
+      }
+    },
+    "name": "Public Discussion Mechanisms",
+    "minAmpelVersion": "v1.6"
+  },
+  "blocks": [
+    {
+      "policies": [
+        {
+          "id": "SNAPPY-REPO-HAS-ISSUES",
+          "meta": {
+            "description": "Checks that the **repository takes issues**, by reading the settings of the repository attested in a [snappy](https://github.com/carabiner-dev/snappy) snapshot.\n\nThe policy passes when the issues feature of the repository is enabled (`has_issues`), and fails when it is off or when there is no snapshot of the repository.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "SNAPPY-REPO-HAS-ISSUES",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-issues.json",
+              "digest": {
+                "sha256": "77aa129eb79a9a1921cd7d03dcda0dadcbd0831c123f22ff2f7f28e07e2378d6",
+                "sha512": "cfcb0e3ad04242d773de2ebb796aa9528e03ea0a62789380208d674df0bac32df3b0a70811f6036d80cc19b85103487e4ab203b67372d3aa5d23795ad84c89a8"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#snappy/repo-issues.json"
+            },
+            "name": "Issues Enabled"
+          },
+          "chain": [
+            {
+              "predicate": {
+                "type": "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+                "selector": "github.repoDescriptorFromURI(predicate.data.repoUri)",
+                "runtime": "cel@v1"
+              },
+              "alternatives": [
+                {
+                  "predicate": {
+                    "type": "https://spdx.dev/Document",
+                    "selector": "github.repoDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator)",
+                    "runtime": "cel@v1"
+                  }
+                }
+              ]
+            }
+          ],
+          "tenets": [
+            {
+              "id": "00",
+              "code": "size(predicates) > 0",
+              "predicates": {
+                "types": [
+                  "http://github.com/carabiner-dev/snappy/specs/github/repo.yaml",
+                  "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                ]
+              },
+              "error": {
+                "message": "No attested snapshot of the repository was found.",
+                "guidance": "Take a snapshot of the repository with snappy (the github/repo spec) and publish it in an attestation."
+              },
+              "assessment": {
+                "message": "Found an attested snapshot of the repository."
+              }
+            },
+            {
+              "id": "01",
+              "code": "outputs[\"issues\"]",
+              "predicates": {
+                "types": [
+                  "http://github.com/carabiner-dev/snappy/specs/github/repo.yaml",
+                  "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                ]
+              },
+              "outputs": {
+                "issues": {
+                  "code": "has(predicates[0].data.values.has_issues) ? predicates[0].data.values.has_issues : false"
+                }
+              },
+              "error": {
+                "message": "Issues are not enabled in the repository.",
+                "guidance": "Turn on Issues in the settings of the repository, under Features."
+              },
+              "assessment": {
+                "message": "Issues are enabled in the repository."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "predicate": {
+        "type": "https://slsa.dev/provenance/v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
+        "runtime": "cel@v1"
+      },
+      "alternatives": [
+        {
+          "predicate": {
+            "type": "https://spdx.dev/Document",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
+            "runtime": "cel@v1"
+          }
+        }
+      ]
+    }
+  ]
+}

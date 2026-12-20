@@ -1,0 +1,88 @@
+{
+  "id": "OSPS-DO-06",
+  "meta": {
+    "description": "The project documentation MUST include a description of how the project selects, obtains, and tracks its dependencies.\n\nChecked through the project's Security Insights data with the `security-insights/dependency-policy` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "controls": [
+      {
+        "id": "06",
+        "framework": "OSPS",
+        "class": "DO"
+      }
+    ],
+    "enforce": "ON",
+    "origin": {
+      "name": "osps-do-06.hjson",
+      "digest": {
+        "sha256": "b8369ccc416edbac4960e3fabc498a6c758bf03f2e37f8a51e68f58b7628d803",
+        "sha512": "99c3c5bc47d26e9f5bf3ac91abf1dcfc4d1e04c0692845d37279fcc07aa6841782c834a36acb92bb2ad51f9585660751e1c93bc8b3cde51ad371ee69a30c8c10"
+      }
+    },
+    "name": "Dependency Management Policy",
+    "minAmpelVersion": "v1.6"
+  },
+  "blocks": [
+    {
+      "policies": [
+        {
+          "id": "SI-DEPENDENCY-POLICY",
+          "meta": {
+            "description": "Checks that the project **publishes how it manages its dependencies**, by reading the project's attested [Security Insights](https://github.com/ossf/security-insights) file.\n\nThe policy passes when the file links to the dependency management policy of the repository, in `repository.documentation.dependency-management-policy`. The document the link points to is not read.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "SI-DEPENDENCY-POLICY",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/dependency-policy.json",
+              "digest": {
+                "sha256": "302680f3a1ee8c8680fe03b53b30c442ef0365fb0d548c5c070983886e0c9f6a",
+                "sha512": "e94fcb1d70406a05d3c9a71183767a5fca1010a4992738d9b5eb59e7a42794b673b4ba0abf5d47c1b333ba3b260ff7d5661d7c4e464665d60a09d9b05dba8d86"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#security-insights/dependency-policy.json"
+            },
+            "name": "Dependency Policy Linked"
+          },
+          "tenets": [
+            {
+              "id": "01-si",
+              "code": "outputs.deppolicy != '' ",
+              "predicates": {
+                "types": [
+                  "https://github.com/ossf/security-insights-spec"
+                ]
+              },
+              "outputs": {
+                "deppolicy": {
+                  "code": "has(predicates[0].data.repository) ? (has(predicates[0].data.repository.documentation) ? (predicates[0].data.repository.documentation.exists(k, k == 'dependency-management-policy') ? predicates[0].data.repository.documentation['dependency-management-policy'] : '') : '') : '' "
+                }
+              },
+              "error": {
+                "message": "The Security Insights file does not link to a dependency management policy.",
+                "guidance": "Write down how the project chooses, updates and checks its dependencies, and link to the document from the Security Insights file, under repository.documentation.dependency-management-policy."
+              },
+              "assessment": {
+                "message": "The Security Insights file links to the dependency management policy."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "predicate": {
+        "type": "https://slsa.dev/provenance/v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
+        "runtime": "cel@v1"
+      },
+      "alternatives": [
+        {
+          "predicate": {
+            "type": "https://spdx.dev/Document",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
+            "runtime": "cel@v1"
+          }
+        }
+      ]
+    }
+  ]
+}

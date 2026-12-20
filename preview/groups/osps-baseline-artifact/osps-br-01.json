@@ -1,0 +1,95 @@
+{
+  "id": "OSPS-BR-01",
+  "meta": {
+    "description": "The project's build and release pipelines MUST NOT permit untrusted input that allows access to privileged resources.\n\nChecked through the attested OpenSSF Scorecard results with the `scorecard/dangerous-workflow` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "controls": [
+      {
+        "id": "01",
+        "framework": "OSPS",
+        "class": "BR"
+      }
+    ],
+    "enforce": "ON",
+    "origin": {
+      "name": "osps-br-01.hjson",
+      "digest": {
+        "sha256": "47e1a07e7958e7ff4cc0913302931b5620f120f09a63aeff9a6334e354315018",
+        "sha512": "1c3af4a85c1de4a47e48f672dcde4daa4b0406ef5022c40e620bc4188517201d939fcf5c53e67e3ac8c961feadc0e081fb7d1a13da65b6a00de24c8e36d0adac"
+      }
+    },
+    "name": "No Untrusted Input in Build Pipelines",
+    "minAmpelVersion": "v1.6"
+  },
+  "blocks": [
+    {
+      "policies": [
+        {
+          "id": "SCORECARD-DANGEROURS-WF",
+          "meta": {
+            "description": "Checks that the project's **GitHub Actions workflows have no dangerous patterns**, by reading the `Dangerous-Workflow` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard looks for untrusted code checked out in privileged workflows (`pull_request_target`, `workflow_run`) and for untrusted input used in scripts. The check scores 10 when it finds neither and 0 when it finds any. The policy passes when the score of the check is at least the minimum.\n\nThe minimum is a context value, `minDangerousWorkflowScore`, **10** by default. As the check only scores 0 or 10, a lower minimum lets every project through.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "SCORECARD-DANGEROURS-WF",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/dangerous-workflow.json",
+              "digest": {
+                "sha256": "f9cea591212bf720a6a7c6927922cd1a414081ce421bf26dea9ef65761e4aaf7",
+                "sha512": "495225a29b20aca8f999eb164ca61fafdef24c01f31c833d23ae9258d067495e8340ff5aee7012ce8fff1af11383d19d991666256fa5f54dfdbaa29ebc0ecb8e"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/dangerous-workflow.json"
+            },
+            "name": "No Dangerous Workflows"
+          },
+          "context": {
+            "minDangerousWorkflowScore": {
+              "type": "int",
+              "default": 10,
+              "description": "The lowest score of Scorecard's Dangerous-Workflow check that passes, from 0 to 10. The check scores 10 with no dangerous pattern and 0 with any."
+            }
+          },
+          "tenets": [
+            {
+              "id": "01-scorecard",
+              "code": "size(outputs.dangerous_workflow_checks) > 0 && outputs.dangerous_workflow_checks.all(c, c.score >= int(context.minDangerousWorkflowScore))",
+              "predicates": {
+                "types": [
+                  "https://scorecard.dev/result/v0.1"
+                ]
+              },
+              "outputs": {
+                "dangerous_workflow_checks": {
+                  "code": "has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name == 'Dangerous-Workflow' && has(c.score)) : [] "
+                }
+              },
+              "error": {
+                "message": "The Scorecard Dangerous-Workflow check scores below the minimum, or the results do not have it.",
+                "guidance": "Fix the workflows Scorecard reports: do not check out the code of a pull request in a pull_request_target or workflow_run workflow, and do not use untrusted values such as an issue title in a script. Then attest the Scorecard results again."
+              },
+              "assessment": {
+                "message": "The Scorecard Dangerous-Workflow check scores at least the minimum."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "predicate": {
+        "type": "https://slsa.dev/provenance/v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
+        "runtime": "cel@v1"
+      },
+      "alternatives": [
+        {
+          "predicate": {
+            "type": "https://spdx.dev/Document",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
+            "runtime": "cel@v1"
+          }
+        }
+      ]
+    }
+  ]
+}

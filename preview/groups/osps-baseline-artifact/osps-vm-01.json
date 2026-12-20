@@ -1,0 +1,90 @@
+{
+  "id": "OSPS-VM-01",
+  "meta": {
+    "description": "The project documentation MUST include a policy for coordinated vulnerability disclosure, with a clear timeframe for response.\n\nChecked through the release SBOM with the `sbom/sbom-contains-security-md` policy, which looks for a `SECURITY.md` file.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "controls": [
+      {
+        "id": "01",
+        "framework": "OSPS",
+        "class": "VM"
+      }
+    ],
+    "enforce": "ON",
+    "origin": {
+      "name": "osps-vm-01.hjson",
+      "digest": {
+        "sha256": "a9789fc48b6e74d2191669bae558ae0d91a25e116c7ab2ea0b636eb799447a9a",
+        "sha512": "f98ec13a492cdfc3bdb8ab8ec3fa53825afe312fda92a857b13f1b931e3a0d7094bb7bebdfa5f901e3261ef77887ba3199676330cacde2e7bf476a178e4f64b2"
+      }
+    },
+    "name": "Coordinated Vulnerability Disclosure Policy",
+    "minAmpelVersion": "v1.6"
+  },
+  "blocks": [
+    {
+      "policies": [
+        {
+          "id": "sbom-contains-security-md",
+          "meta": {
+            "description": "Checks that the project has a **security policy** in its repository, by looking for it among the files listed in its SBOM.\n\nA file counts when it is named `SECURITY`, alone or with a `.md`, `.rst`, `.txt` or `.adoc` extension, and is in one of the places a security policy is looked for:\n\n- the top of the repository\n- `docs/`\n- `.github/`\n\nUpper and lower case are not told apart. A file of that name anywhere else, such as in the code of a dependency, does not count.\n\nThe policy fails when the SBOM lists no such file, also when the SBOM does not list the files of the project at all: it needs an SBOM of the source code, with its files.",
+            "assertMode": "AND",
+            "enforce": "ON",
+            "origin": {
+              "name": "sbom-contains-security-md",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-security-md.json",
+              "digest": {
+                "sha256": "5287e2efcc9a1da89a6bcd6dd0a0f301bc23367e71b4f2f4b27f4b56c0e8aad2",
+                "sha512": "2643d232c7adfa36a6148a005aa0c163dae8398907c4698d037b34bd998476580c798dc967eff96c9816eea2a3a6d8df21b11eeed814735d1e37cb7f2c24488e"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#sbom/sbom-contains-security-md.json"
+            },
+            "name": "Security Policy in SBOM"
+          },
+          "tenets": [
+            {
+              "id": "01-sbom",
+              "code": "size(outputs[\"files\"]) > 0",
+              "predicates": {
+                "types": [
+                  "https://spdx.dev/Document",
+                  "https://spdx.dev/Document/v3",
+                  "https://cyclonedx.org/bom"
+                ]
+              },
+              "outputs": {
+                "files": {
+                  "code": "sboms[0].get_node_list().get_nodes().filter(n, string(n.type) == 'FILE' && n.name.matches('(?i)^(docs/|[.]github/)?security([.](md|rst|txt|adoc))?$'))"
+                }
+              },
+              "error": {
+                "message": "Could not find a security policy among the files in the SBOM.",
+                "guidance": "Write how to report a vulnerability to the project in a SECURITY.md file at the top of the repository, in docs/ or in .github/. If the file is there, check that the SBOM lists the project's files."
+              },
+              "assessment": {
+                "message": "Found the project's security policy in its SBOM."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "predicate": {
+        "type": "https://slsa.dev/provenance/v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
+        "runtime": "cel@v1"
+      },
+      "alternatives": [
+        {
+          "predicate": {
+            "type": "https://spdx.dev/Document",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
+            "runtime": "cel@v1"
+          }
+        }
+      ]
+    }
+  ]
+}

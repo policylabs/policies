@@ -1,0 +1,95 @@
+{
+  "id": "OSPS-AC-04",
+  "meta": {
+    "description": "The project's permissions in CI/CD pipelines MUST follow the principle of least privilege.\n\nChecked through the attested OpenSSF Scorecard results with the `scorecard/token-permissions` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "controls": [
+      {
+        "id": "04",
+        "framework": "OSPS",
+        "class": "AC"
+      }
+    ],
+    "enforce": "ON",
+    "origin": {
+      "name": "osps-ac-04.hjson",
+      "digest": {
+        "sha256": "163fbb47dff73218269559f7b1053c8d02a529586656f30dd0008af34dae7c87",
+        "sha512": "f347601e4c1aa76eb6eebb5fb39ca8af85b8997ee487cc80e9ec7ec2617f130bca63d98824c89b909b678ac11d4d2f8cefd491de620ec3726d6d21ba4f470506"
+      }
+    },
+    "name": "Least Privilege for CI/CD Pipelines",
+    "minAmpelVersion": "v1.6"
+  },
+  "blocks": [
+    {
+      "policies": [
+        {
+          "id": "SCORECARD-TOKEN-PERMISSIONS",
+          "meta": {
+            "description": "Checks that the project's **workflows run with the least privileges they need**, by reading the `Token-Permissions` check of the project's attested [OpenSSF Scorecard](https://scorecard.dev) results.\n\nScorecard scores 10 when every workflow sets its permissions read-only at the top and declares the write permissions it needs in each job. It scores 9 when every job declares its permissions but the top of the workflow does not, which is as safe today. Below that a workflow has write permissions it did not ask for by job. The policy passes when the score of the check is at least the minimum.\n\nThe minimum is a context value, `minTokenPermissionsScore`, **9** by default.\n\nThe policy also fails when the results do not have the check, or when Scorecard could not decide it (a score of -1): results that say nothing of the check are not evidence that it passed.\n\nThe policy is **not enforced**: when it fails the result is a soft failure, reported and not counted against the project.",
+            "assertMode": "AND",
+            "enforce": "OFF",
+            "origin": {
+              "name": "SCORECARD-TOKEN-PERMISSIONS",
+              "uri": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/token-permissions.json",
+              "digest": {
+                "sha256": "c5ebc1eb63a1ccd47d38c1369ebd6e9b89c2270cf9d2ffb299aa43b2fbe08cff",
+                "sha512": "89e8cdea4bcbacaf0a176a53534ba9f4be628a5782e5413f42f42149178527ffd4ddeadbfee16c3f5e6bc09130eccc6cb7da4fd1c6111c413f5e583a1f188718"
+              },
+              "downloadLocation": "git+https://github.com/policylabs/policies@46d51d92fb1c7bb2a7a92a0d5f17a88a14bd95d0#scorecard/token-permissions.json"
+            },
+            "name": "Least Privilege Tokens"
+          },
+          "context": {
+            "minTokenPermissionsScore": {
+              "type": "int",
+              "default": 9,
+              "description": "The lowest score of Scorecard's Token-Permissions check that passes, from 0 to 10. 10 is read-only permissions at the top of every workflow, 9 is permissions declared in every job."
+            }
+          },
+          "tenets": [
+            {
+              "id": "01-scorecard",
+              "code": "size(outputs.perms) > 0 && outputs.perms.all(c, c.score >= int(context.minTokenPermissionsScore))",
+              "predicates": {
+                "types": [
+                  "https://scorecard.dev/result/v0.1"
+                ]
+              },
+              "outputs": {
+                "perms": {
+                  "code": "has(predicates[0].data.checks) ? predicates[0].data.checks.filter(c, c.name == 'Token-Permissions' && has(c.score)) : [] "
+                }
+              },
+              "error": {
+                "message": "The Scorecard Token-Permissions check scores below the minimum, or the results do not have it.",
+                "guidance": "Set `permissions: read-all` or `permissions: {}` at the top of each workflow and give each job only the write permissions it needs. Then attest the Scorecard results again."
+              },
+              "assessment": {
+                "message": "The Scorecard Token-Permissions check scores at least the minimum."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "chain": [
+    {
+      "predicate": {
+        "type": "https://slsa.dev/provenance/v1",
+        "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])",
+        "runtime": "cel@v1"
+      },
+      "alternatives": [
+        {
+          "predicate": {
+            "type": "https://spdx.dev/Document",
+            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() > 0 ? [commits[0]] : [])",
+            "runtime": "cel@v1"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+# The Baseline groups for an artifact: they get from the artifact to the
+# commit it was built from, through its SLSA build provenance or, when it
+# has none, its SBOM, and then check the commit as the commit groups do.
+# The chain link with its alternative needs AMPEL v1.6.
+#
+# The floor is the first pre-release after v1.5.0 and not v1.6, so that the
+# pseudo-version this repository builds against qualifies and the cases run
+# on HEAD before v1.6 is tagged. Make it v1.6 once it is.
+#
+# Fixtures (in ../../../testdata/artifact), about the artifact widget_linux_amd64:
+#   build-provenance            - its SLSA build provenance, built from a
+#                                 commit of example-org/widget: the one the
+#                                 fixtures of ../../../testdata/chain are about
+#   build-provenance-project    - the same, built from the commit of
+#                                 example/project the scorecard fixtures
+#                                 are about
+#   build-provenance-no-commit  - one that names no commit
+#   sbom                        - its SPDX SBOM: the package it describes
+#                                 refers to the revision it was built from,
+#                                 and so does a dependency to its own
+#   sbom-no-revision            - one that refers to a tag, not a commit
+tests:
+  # Evidence about the commit: one hop, from the artifact to the commit.
+  - name: qa-05-passes-from-the-artifact-to-the-commit
+    policy: osps-qa-05.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/build-provenance-project.intoto.json
+      - ../../../testdata/scorecard/all-checks-pass.intoto.json
+
+  # Getting to the commit is not passing: its evidence still decides.
+  - name: qa-05-fails-on-the-evidence-of-the-commit
+    policy: osps-qa-05.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/build-provenance-project.intoto.json
+      - ../../../testdata/scorecard/scores-low.intoto.json
+
+  # The scorecard is of a commit the artifact was not built from.
+  - name: qa-05-fails-with-evidence-of-another-commit
+    policy: osps-qa-05.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/build-provenance.intoto.json
+      - ../../../testdata/scorecard/all-checks-pass.intoto.json
+
+  - name: vm-06-passes-from-the-artifact-to-the-commit
+    policy: osps-vm-06.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/build-provenance-project.intoto.json
+      - ../../../testdata/scorecard/all-checks-pass.intoto.json
+
+  - name: vm-06-fails-on-the-evidence-of-the-commit
+    policy: osps-vm-06.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/build-provenance-project.intoto.json
+      - ../../../testdata/scorecard/scores-low.intoto.json
+
+  # Evidence about the repository: two hops, from the artifact to the commit
+  # and from the commit to the repository. Each can go either way.
+  - name: qa-01-passes-through-the-build-and-the-source-provenance
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/build-provenance.intoto.json
+      - ../../../testdata/chain/source-provenance.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  - name: qa-01-passes-through-the-build-provenance-and-the-commit-sbom
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/build-provenance.intoto.json
+      - ../../../testdata/chain/sbom.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  - name: qa-01-passes-through-the-two-sboms
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/sbom.intoto.json
+      - ../../../testdata/chain/sbom.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  - name: qa-01-passes-through-the-artifact-sbom-and-the-source-provenance
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/sbom.intoto.json
+      - ../../../testdata/chain/source-provenance.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  - name: qa-01-passes-with-everything
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/build-provenance.intoto.json
+      - ../../../testdata/artifact/sbom.intoto.json
+      - ../../../testdata/chain/source-provenance.intoto.json
+      - ../../../testdata/chain/sbom.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  - name: qa-01-fails-for-a-private-repository
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/build-provenance.intoto.json
+      - ../../../testdata/chain/sbom.intoto.json
+      - ../../../testdata/chain/repo-private-no-issues.intoto.json
+
+  # Nothing says which commit the artifact was built from: what there is
+  # about the commit and the repository is never reached.
+  - name: qa-01-fails-with-nothing-about-the-artifact
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/chain/sbom.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  # A build provenance that names no commit is still the one read: the SBOM
+  # is the alternative for an artifact with no provenance, not for this.
+  - name: qa-01-fails-when-the-build-provenance-names-no-commit
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/build-provenance-no-commit.intoto.json
+      - ../../../testdata/artifact/sbom.intoto.json
+      - ../../../testdata/chain/sbom.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  # A tag is not the commit.
+  - name: qa-01-fails-when-the-sbom-names-no-revision
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/sbom-no-revision.intoto.json
+      - ../../../testdata/chain/sbom.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  # The first hop alone does not get to the repository.
+  - name: qa-01-fails-with-no-way-from-the-commit-to-the-repository
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/build-provenance.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  # The organization and the main branch of the repository.
+  - name: ac-02-passes-from-the-artifact-to-the-organization
+    policy: osps-ac-02.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/build-provenance.intoto.json
+      - ../../../testdata/chain/sbom.intoto.json
+      - ../../../testdata/chain/org.intoto.json
+
+  - name: ac-03-passes-from-the-artifact-to-the-branch
+    policy: osps-ac-03.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/sbom.intoto.json
+      - ../../../testdata/chain/source-provenance.intoto.json
+      - ../../../testdata/chain/branch-rules-protected.intoto.json
+
+  - name: ac-03-fails-for-a-branch-with-no-rules
+    policy: osps-ac-03.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/build-provenance.intoto.json
+      - ../../../testdata/chain/sbom.intoto.json
+      - ../../../testdata/chain/branch-rules-none.intoto.json
+
+  - name: gv-02-passes-from-the-artifact-to-the-repository
+    policy: osps-gv-02.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/build-provenance.intoto.json
+      - ../../../testdata/chain/sbom.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  - name: qa-03-passes-from-the-artifact-to-the-branch
+    policy: osps-qa-03.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/build-provenance.intoto.json
+      - ../../../testdata/chain/source-provenance.intoto.json
+      - ../../../testdata/chain/branch-rules-protected.intoto.json
