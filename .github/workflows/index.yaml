@@ -35,7 +35,7 @@ jobs:
       - name: Install policyctl
         uses: carabiner-dev/actions/install/policyctl@2f56fd66c5ef961f72bca3dbacbbfbd9acc717ee # v1.3.2
         with:
-          version: v0.1.4
+          version: v0.1.5
 
       - name: Log in to the registry
         env:
