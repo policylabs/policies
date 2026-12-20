@@ -1,0 +1,45 @@
+{
+  "id": "release-tag-signed",
+  "meta": {
+    "description": "Passes when the subject commit is the target of an annotated tag\nwhose signature verifies and whose signer is the releaser named\nin the context: miniprow's keyless identity, for a tag it cut.\n\nThe subject is the **tagged commit**, what a builder checks out at\nthe tag. The tag is the releaser's claim that the release policies\npassed on the evaluated commit and that the tagged commit carries\nthe evaluated tree; the claim is worth exactly as much as the\nsignature on it. The evidence is the git tag attestation\n(`https://carabiner.dev/git/tag/v0`) the carabiner git collector\nsynthesizes from the tag object, which names both the tag and the\ncommit it points at as subjects; its verification is the tag's own\nsignature, checked by the collector: sigstore against the Fulcio\nchain and the Rekor log, or PGP against the keys it holds. The\ntenet requires that verification and matches its signer against\nthe `releaser` and `releaser_issuer` context values, so the\nreleaser is pinned by whoever runs the verification, not baked\ninto the policy, and no `--signer` constraint is needed on the\nrun (one would wrongly constrain the git objects the sibling\npolicies chain through).\n\n## Verifying\n\n```\nampel verify --subject-hash sha1:<tagged commit> \\\\\n    -c git:https://github.com/ORG/REPO@v1.2.0 \\\\\n    -p git+https://github.com/policylabs/policies#preview/release/release-tag-signed.json \\\\\n    --context releaser:<releaser identity> \\\\\n    --context releaser_issuer:<its OIDC issuer>\n```\n\n## The releaser, as it is written\n\nThe signer is matched with `signedBy` (AMPEL v1.6), as a signer\nin an allowlist is: the scheme of the identity is matched\nwhatever its case. A Carabiner service account can be given as\n`serviceAccount:carabiner-source@ORG.auth.carabiner.dev` though\nthe certificate holds `serviceaccount:...`. The policy this one\nis to replace compares the two as text.",
+    "assertMode": "AND",
+    "enforce": "ON",
+    "origin": {
+      "name": "release-tag-signed.hjson",
+      "digest": {
+        "sha256": "3c30db5310a539b777beb1d48d4f9fb24b02cfc00b215b40b99b33acae4a9ec4",
+        "sha512": "7fc49428a0c1acbb8ab6a053977826606a4d7501e3b4762f30f53dec1db8cf71dacafdc92bebf6a1d57c523f72999942ad18b5d8a44bdca35caa0759f1582c7d"
+      }
+    },
+    "name": "Release Tag Signed by the Releaser",
+    "minAmpelVersion": "v1.6"
+  },
+  "context": {
+    "releaser": {
+      "required": true,
+      "default": ""
+    },
+    "releaser_issuer": {
+      "required": true,
+      "default": ""
+    }
+  },
+  "predicates": {
+    "types": [
+      "https://carabiner.dev/git/tag/v0"
+    ]
+  },
+  "tenets": [
+    {
+      "id": "signed-by-releaser",
+      "code": "predicates.exists(p, p.verification.signedBy(\n    \"sigstore::\" + context.releaser_issuer + \"::\" + context.releaser))",
+      "error": {
+        "message": "The tag is not signed by the releaser",
+        "guidance": "The tag on this commit must carry a verified signature whose sigstore identity and issuer are the releaser's, given as the releaser and releaser_issuer context values. An unsigned tag, a PGP-signed one, or another signer is not a release by this releaser."
+      },
+      "assessment": {
+        "message": "The tag is signed by the releaser"
+      }
+    }
+  ]
+}
