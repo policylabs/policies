@@ -1,11 +1,10 @@
-# The Baseline set for an artifact. Its groups are tested where they are:
-# ../../groups/osps-baseline-artifact for those that get from the artifact
-# to its commit, and the main tree for the ones used on the artifact as they
-# are. What is checked here is that the set reads its 36 groups from the tree
-# and evaluates them on an artifact.
+# The Baseline sets: the next version of the one for a commit, and the one
+# for an artifact. Their groups are tested where they are, under
+# ../../groups and in the main tree. What is checked here is that each set
+# reads its 36 groups from the tree and evaluates them.
 #
-# No set of fixtures has the evidence of every control, so the set fails as
-# a whole in both cases: the second one has less to go on.
+# No set of fixtures has the evidence of every control, so the sets fail as
+# a whole in every case: the second of each has less to go on.
 #
 # The floor is the first pre-release after v1.5.0 and not v1.6, so that the
 # pseudo-version this repository builds against qualifies and the cases run
@@ -30,5 +29,25 @@ tests:
     ampel-version: v1.5.1-0
     expect: FAIL
     subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  - name: evaluates-a-commit-with-its-provenance-and-sbom
+    policy: osps-baseline.policy.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/source-provenance.intoto.json
+      - ../../../testdata/chain/sbom.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+      - ../../../testdata/chain/org.intoto.json
+      - ../../../testdata/chain/branch-rules-protected.intoto.json
+
+  - name: evaluates-a-commit-with-nothing-about-it
+    policy: osps-baseline.policy.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
     attestations:
       - ../../../testdata/chain/repo-public.intoto.json
