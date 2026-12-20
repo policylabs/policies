@@ -151,3 +151,37 @@ tests:
     attestations:
       - ../../../testdata/chain/source-provenance.intoto.json
       - ../../../testdata/chain/branch-rules-none.intoto.json
+
+  # AC-01 is not chained: it is met by a repository on GitHub, which the
+  # source provenance of the commit or its SBOM establishes.
+  - name: ac-01-passes-with-the-sbom
+    policy: osps-ac-01.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/sbom.intoto.json
+
+  - name: ac-01-passes-with-the-source-provenance
+    policy: osps-ac-01.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/source-provenance.intoto.json
+
+  - name: ac-01-fails-for-a-repository-on-another-host
+    policy: osps-ac-01.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/sbom-other-host.intoto.json
+
+  - name: ac-01-fails-with-neither
+    policy: osps-ac-01.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/repo-public.intoto.json
