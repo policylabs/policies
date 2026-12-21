@@ -59,13 +59,13 @@ require (
 	github.com/blang/semver/v4 v4.0.0 // indirect
 	github.com/carabiner-dev/command v0.3.5 // indirect
 	github.com/carabiner-dev/deadrop v0.0.0-20260228173914-d95e9ea2877d // indirect
-	github.com/carabiner-dev/ghrfs v0.3.9 // indirect
-	github.com/carabiner-dev/github v0.2.4 // indirect
+	github.com/carabiner-dev/ghrfs v0.3.10 // indirect
+	github.com/carabiner-dev/github v0.2.6 // indirect
 	github.com/carabiner-dev/hasher v0.3.0 // indirect
 	github.com/carabiner-dev/jsonl v0.2.2 // indirect
 	github.com/carabiner-dev/openeox v1.0.0 // indirect
 	github.com/carabiner-dev/osv v0.1.2 // indirect
-	github.com/carabiner-dev/policyctl v0.1.5 // indirect
+	github.com/carabiner-dev/policyctl v0.1.6-0.20261221200912-66c8767ba08a // indirect
 	github.com/carabiner-dev/sbomfs v0.2.1 // indirect
 	github.com/carabiner-dev/spdx3 v0.1.0 // indirect
 	github.com/carabiner-dev/stash v0.0.0-20261217203330-23ed3c23c0ca // indirect
@@ -103,7 +103,7 @@ require (
 	github.com/go-chi/chi/v5 v5.5.0 // indirect
 	github.com/go-git/gcfg v1.5.1-0.20230307220236-3a3c6141e376 // indirect
 	github.com/go-git/go-billy/v5 v5.9.2 // indirect
-	github.com/go-git/go-git/v5 v5.19.4 // indirect
+	github.com/go-git/go-git/v5 v5.19.5 // indirect
 	github.com/go-jose/go-jose/v4 v4.1.9 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
@@ -115,15 +115,15 @@ require (
 	github.com/go-openapi/runtime v0.33.5 // indirect
 	github.com/go-openapi/runtime/server-middleware v0.33.5 // indirect
 	github.com/go-openapi/spec v1.0.1 // indirect
-	github.com/go-openapi/strfmt v0.28.0 // indirect
-	github.com/go-openapi/swag/conv v0.30.0 // indirect
+	github.com/go-openapi/strfmt v0.28.1 // indirect
+	github.com/go-openapi/swag/conv v0.31.0 // indirect
 	github.com/go-openapi/swag/fileutils v0.29.2 // indirect
 	github.com/go-openapi/swag/jsonutils v0.29.2 // indirect
 	github.com/go-openapi/swag/loading v0.29.2 // indirect
 	github.com/go-openapi/swag/mangling v0.29.2 // indirect
 	github.com/go-openapi/swag/pools v0.29.2 // indirect
 	github.com/go-openapi/swag/stringutils v0.29.2 // indirect
-	github.com/go-openapi/swag/typeutils v0.30.0 // indirect
+	github.com/go-openapi/swag/typeutils v0.31.0 // indirect
 	github.com/go-openapi/swag/yamlutils v0.29.2 // indirect
 	github.com/go-openapi/validate v1.0.1 // indirect
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
@@ -190,11 +190,11 @@ require (
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/policylabs/ampel v1.5.1-0.20261220024732-b9259fdea216 // indirect
 	github.com/policylabs/attestation v0.3.2-0.20261211003600-09477f96d2af // indirect
-	github.com/policylabs/collector v0.5.1-0.20261218040622-bd32a0b07465 // indirect
+	github.com/policylabs/collector v0.5.1 // indirect
 	github.com/policylabs/compliance v0.1.2-0.20261218214942-e9ec01463880 // indirect
-	github.com/policylabs/policy v0.7.1-0.20261219195726-0e80a30ab7f1 // indirect
+	github.com/policylabs/policy v0.7.2-0.20261221200246-3af50d702135 // indirect
 	github.com/policylabs/predicates v0.6.3-0.20261218212752-bb7d0e511116 // indirect
-	github.com/policylabs/signer v0.8.1-0.20261219001605-c18a7b08e6e9 // indirect
+	github.com/policylabs/signer v0.8.1 // indirect
 	github.com/protobom/cel v0.1.7-0.20261215064929-8cdafd79c061 // indirect
 	github.com/protobom/protobom v0.7.1-0.20261215064510-f36ceeedf5bd // indirect
 	github.com/regclient/regclient v0.12.0 // indirect
@@ -251,8 +251,8 @@ require (
 	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/exp v0.0.0-20260820142414-ca536658362e // indirect
 	golang.org/x/mod v0.44.0 // indirect
-	golang.org/x/net v0.64.0 // indirect
-	golang.org/x/oauth2 v0.37.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
+	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/term v0.49.0 // indirect
