@@ -291,3 +291,49 @@ tests:
     subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
     attestations:
       - ../../../testdata/chain/repo-public.intoto.json
+
+  # DO-02 and GV-02 also take what the SBOM points to: an issue tracker for
+  # the first, any place for discussion for the second. Fixtures reference-*
+  # in ../../../testdata/sbom, CycloneDX SBOMs of a commit of example/widget,
+  # and the Security Insights files of ../../../testdata/security-insights,
+  # about the same commit.
+
+  - name: do-02-passes-with-an-issue-tracker-in-the-sbom
+    policy: osps-do-02.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/reference-cyclonedx-project.intoto.json
+
+  - name: do-02-passes-with-security-insights
+    policy: osps-do-02.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/security-insights/complete.intoto.json
+
+  - name: do-02-fails-with-an-sbom-that-has-no-issue-tracker
+    policy: osps-do-02.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/reference-cyclonedx-website-only.intoto.json
+
+  - name: gv-02-passes-with-a-discussion-channel-in-the-sbom
+    policy: osps-gv-02.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/reference-cyclonedx-project.intoto.json
+
+  - name: gv-02-fails-with-an-sbom-that-has-no-discussion-channel
+    policy: osps-gv-02.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/reference-cyclonedx-website-only.intoto.json

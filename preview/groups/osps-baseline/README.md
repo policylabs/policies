@@ -10,7 +10,8 @@
 | [`OSPS-AC-03`](osps-ac-03.md) | Protect the Primary Branch |  | 1 | 1 | `http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml` |
 | [`OSPS-BR-03`](osps-br-03.md) | Use Encrypted Channels for Development & Release Activity |  | 2 | 2 | `https://cyclonedx.org/bom`<br>`https://github.com/ossf/security-insights-spec`<br>`https://spdx.dev/Document` |
 | [`OSPS-BR-06`](osps-br-06.md) | Signed Releases |  | 1 | 2 | `https://cyclonedx.org/bom`<br>`https://slsa.dev/provenance/v0.2`<br>`https://slsa.dev/provenance/v1`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
-| [`OSPS-GV-02`](osps-gv-02.md) | Public Discussion Mechanisms |  | 1 | 1 | `http://github.com/carabiner-dev/snappy/specs/github/repo.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/repo.yaml` |
+| [`OSPS-DO-02`](osps-do-02.md) | Defect Reporting Mechanism |  | 1 | 2 | `https://cyclonedx.org/bom`<br>`https://github.com/ossf/security-insights-spec`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
+| [`OSPS-GV-02`](osps-gv-02.md) | Public Discussion Mechanisms |  | 1 | 2 | `http://github.com/carabiner-dev/snappy/specs/github/repo.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/repo.yaml`<br>`https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`OSPS-QA-01`](osps-qa-01.md) | Source Code Publicly Readable |  | 1 | 1 | `http://github.com/carabiner-dev/snappy/specs/github/repo.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/repo.yaml` |
 | [`OSPS-QA-03`](osps-qa-03.md) | Status Checks Before Merging |  | 1 | 1 | `http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml` |
 <!-- policyctl:index:groups:end -->

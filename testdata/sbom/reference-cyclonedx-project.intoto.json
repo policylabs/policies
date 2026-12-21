@@ -1,0 +1,57 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "pkg:github/example/widget@0123456789abcdef0123456789abcdef01234567",
+      "digest": {
+        "gitCommit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    }
+  ],
+  "predicateType": "https://cyclonedx.org/bom",
+  "predicate": {
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.6",
+    "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+    "version": 1,
+    "metadata": {
+      "timestamp": "2026-01-02T15:04:05Z",
+      "component": {
+        "type": "application",
+        "bom-ref": "widget",
+        "name": "example/widget",
+        "version": "v1.2.3",
+        "externalReferences": [
+          {
+            "type": "issue-tracker",
+            "url": "https://github.com/example/widget/issues"
+          },
+          {
+            "type": "mailing-list",
+            "url": "https://lists.example.org/widget"
+          },
+          {
+            "type": "security-contact",
+            "url": "mailto:security@example.org"
+          },
+          {
+            "type": "release-notes",
+            "url": "https://github.com/example/widget/releases"
+          },
+          {
+            "type": "website",
+            "url": "https://widget.example.org"
+          }
+        ]
+      }
+    },
+    "components": [
+      {
+        "type": "library",
+        "bom-ref": "liba",
+        "name": "liba",
+        "version": "1.0.0"
+      }
+    ]
+  }
+}

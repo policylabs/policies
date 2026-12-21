@@ -1,0 +1,52 @@
+{
+  "blocks": [
+    {
+      "meta": {
+        "assertMode": "OR"
+      },
+      "policies": [
+        {
+          "context": {
+            "types": {
+              "value": "ISSUE_TRACKER"
+            }
+          },
+          "id": "sbom-has-issue-tracker",
+          "source": {
+            "location": {
+              "uri": "$/preview/sbom/sbom-has-reference.json"
+            }
+          }
+        },
+        {
+          "source": {
+            "location": {
+              "uri": "$/security-insights/vulnerability-reporting.json"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "id": "OSPS-DO-02",
+  "meta": {
+    "controls": [
+      {
+        "class": "DO",
+        "framework": "OSPS",
+        "id": "02"
+      }
+    ],
+    "description": "When the project has made a release, the project documentation MUST include a guide for reporting defects.\n\nThe group takes either of two documents, and one is enough:\n\n- the project's SBOM points to its issue tracker, with the `sbom-has-reference` policy: an external reference of type `ISSUE_TRACKER` on the component the SBOM describes, or\n- its Security Insights file says how vulnerabilities are reported, with the `security-insights/vulnerability-reporting` policy.\n\nThis is the next version of the group: the one in the main tree reads the Security Insights file only.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Defect Reporting Mechanism",
+    "origin": {
+      "digest": {
+        "sha256": "3f1ea8ef26ecfcbc2d9e704bfd351b2eae55dd937f848e7a4e3e3e2f4f926ca2",
+        "sha512": "bc27b7ce2c531ec12d1dd6356a82e11971f90567cca21b93976a75ed86e639f52a512a8c1d4b7fa279d98d19e0fde3ef0c8e20d1fd34a0423894758ef73d50d0"
+      },
+      "name": "OSPS-DO-02"
+    }
+  }
+}
