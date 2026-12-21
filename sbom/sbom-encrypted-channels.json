@@ -1,0 +1,50 @@
+{
+  "id": "sbom-encrypted-channels",
+  "meta": {
+    "description": "Checks that **the URLs the project lists for itself are reached over an encrypted channel**, by reading them from its SBOM.\n\nThe policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of: the packages an [SPDX](https://spdx.dev) 2 document describes, or the component in the metadata of a [CycloneDX](https://cyclonedx.org) one. Their URLs are of two kinds, and the context value `urls` says which are checked:\n\n- `distribution`: **where the project is distributed from.** The download location and the references to its version control repository. In SPDX, the external references written for a version control tool, as `git+https://`; in CycloneDX, those of type `vcs`, `distribution` and `distribution-intake`.\n- `channels`: **its other channels.** The home page and every other external reference.\n- `all`, the default: both.\n\nA URL passes when its scheme is `https`, `ssh`, `sftp` or `ftps`, alone or behind a tool as in `git+https://` and `git+ssh://`. Any other scheme fails: `http`, `ftp`, `git`, `svn` and the like, and a tool over them, as `git+http://`. The URLs at fault are listed in the `unencrypted` output.\n\nOnly URLs are read. A package URL, a CPE, an address written as `git@host:path` and a location that is not stated are left alone, so an SBOM that lists no URL of the kind checked passes. The URLs of the dependencies are not read.\n\nThe policy fails when a URL of those checked is not encrypted, when the SBOM has no top-level component and when there is no SBOM.",
+    "assertMode": "AND",
+    "enforce": "ON",
+    "origin": {
+      "name": "sbom-encrypted-channels.hjson",
+      "digest": {
+        "sha256": "42a5e17cfa6c6db918d8ce0dc5c8212a46b40a4b8ce05a1f94a0f140c9a78885",
+        "sha512": "f3a81fab1c0c576cd4cd6b6cb40a98f66427ddb4df6916595a3e3d0c3263ebca00ce83478a1301c894392b6481067d6853bb230619ae79b2bd7bde198c4fe493"
+      }
+    },
+    "name": "Encrypted Project Channels"
+  },
+  "context": {
+    "urls": {
+      "type": "string",
+      "default": "all",
+      "description": "Which URLs of the project are checked: distribution for its download location and its version control repository, channels for its home page and its other references, all for both."
+    }
+  },
+  "tenets": [
+    {
+      "id": "01",
+      "code": "context.urls in ['all', 'channels', 'distribution'] && size(outputs.components) > 0 && outputs.components.all(c, c > 0) && size(outputs.unencrypted) == 0",
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://cyclonedx.org/bom"
+        ]
+      },
+      "outputs": {
+        "components": {
+          "code": "predicates.map(p, (has(p.data.packages) && has(p.data.relationships) ? size(p.data.packages.filter(k, k.SPDXID in p.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))) : 0) + (has(p.data.metadata) && has(p.data.metadata.component) ? 1 : 0))"
+        },
+        "unencrypted": {
+          "code": "predicates.map(p, (has(p.data.packages) && has(p.data.relationships) ? p.data.packages.filter(k, k.SPDXID in p.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(k, ((context.urls != 'distribution') ? [has(k.homepage) ? k.homepage : ''] + (has(k.externalRefs) ? k.externalRefs.map(e, e.referenceLocator) : []).filter(u, !u.matches('(?i)^(git|hg|svn|bzr|cvs)(\\\\+[a-z]+)?://')) : []) + ((context.urls != 'channels') ? [has(k.downloadLocation) ? k.downloadLocation : ''] + (has(k.externalRefs) ? k.externalRefs.map(e, e.referenceLocator) : []).filter(u, u.matches('(?i)^(git|hg|svn|bzr|cvs)(\\\\+[a-z]+)?://')) : [])).flatten() : []) + (has(p.data.metadata) && has(p.data.metadata.component) ? ((context.urls != 'distribution') ? (has(p.data.metadata.component.externalReferences) ? p.data.metadata.component.externalReferences : []).filter(e, !(e.type in ['vcs', 'distribution', 'distribution-intake'])).map(e, e.url) : []) + ((context.urls != 'channels') ? (has(p.data.metadata.component.externalReferences) ? p.data.metadata.component.externalReferences : []).filter(e, e.type in ['vcs', 'distribution', 'distribution-intake']).map(e, e.url) : []) : [])).flatten().filter(u, u.matches('^[A-Za-z][A-Za-z0-9+.-]*://') && !u.matches('(?i)^([a-z0-9.-]+\\\\+)?(https|ssh|sftp|ftps)://'))"
+        }
+      },
+      "error": {
+        "message": "The SBOM lists a URL for the project that is not reached over an encrypted channel, or it has no top-level component.",
+        "guidance": "Give the URLs of the project as https:// URLs, and its repository as an https:// or ssh:// one (git+https://, git+ssh://), and generate the SBOM again."
+      },
+      "assessment": {
+        "message": "The URLs the SBOM lists for the project use an encrypted channel."
+      }
+    }
+  ]
+}

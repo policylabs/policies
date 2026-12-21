@@ -8,6 +8,7 @@
 | [`OSPS-AC-01`](osps-ac-01.md) | Use MFA for Sensitive Actions |  | 1 | 2 | `https://github.com/slsa-framework/slsa-source-poc/source-provenance/v1-draft`<br>`https://github.com/slsa-framework/source-tool/source-provenance/v1`<br>`https://spdx.dev/Document` |
 | [`OSPS-AC-02`](osps-ac-02.md) | Restrict Collaborator Permissions |  | 1 | 1 | `http://github.com/carabiner-dev/snappy/specs/github/org.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/org.yaml` |
 | [`OSPS-AC-03`](osps-ac-03.md) | Protect the Primary Branch |  | 1 | 1 | `http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml` |
+| [`OSPS-BR-03`](osps-br-03.md) | Use Encrypted Channels for Development & Release Activity |  | 2 | 2 | `https://cyclonedx.org/bom`<br>`https://github.com/ossf/security-insights-spec`<br>`https://spdx.dev/Document` |
 | [`OSPS-GV-02`](osps-gv-02.md) | Public Discussion Mechanisms |  | 1 | 1 | `http://github.com/carabiner-dev/snappy/specs/github/repo.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/repo.yaml` |
 | [`OSPS-QA-01`](osps-qa-01.md) | Source Code Publicly Readable |  | 1 | 1 | `http://github.com/carabiner-dev/snappy/specs/github/repo.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/repo.yaml` |
 | [`OSPS-QA-03`](osps-qa-03.md) | Status Checks Before Merging |  | 1 | 1 | `http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml` |

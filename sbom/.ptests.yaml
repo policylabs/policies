@@ -362,3 +362,261 @@ tests:
     subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
     attestations:
       - ../testdata/chain/source-provenance.intoto.json
+
+  # sbom-encrypted-channels: the URLs of the top-level component use an
+  # encrypted channel. Fixtures channels-* in ../testdata/sbom, variations
+  # of ../testdata/chain/sbom on what the project lists for itself. The
+  # context value urls says which are checked: those the project is
+  # distributed from, its other channels, or both when it is not set.
+
+  # https, git+https and git+ssh.
+  - name: encrypted-channels-passes-with-encrypted-urls
+    policy: sbom-encrypted-channels.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-encrypted.intoto.json
+
+  # No URL: the package has no location stated and no reference.
+  - name: encrypted-channels-passes-when-nothing-is-listed
+    policy: sbom-encrypted-channels.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-none-listed.intoto.json
+
+  # The SBOM unpack writes of a repository: a git+https reference and a package URL.
+  - name: encrypted-channels-passes-with-the-repository-reference-unpack-writes
+    policy: sbom-encrypted-channels.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/chain/sbom.intoto.json
+
+  # Only the top-level component is read.
+  - name: encrypted-channels-passes-with-an-unencrypted-dependency
+    policy: sbom-encrypted-channels.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-dependency-http.intoto.json
+
+  - name: encrypted-channels-passes-with-an-encrypted-cyclonedx-sbom
+    policy: sbom-encrypted-channels.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-cyclonedx-encrypted.intoto.json
+
+  - name: encrypted-channels-fails-without-an-sbom
+    policy: sbom-encrypted-channels.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/chain/source-provenance.intoto.json
+
+  - name: encrypted-channels-fails-on-a-kind-of-urls-it-does-not-know
+    policy: sbom-encrypted-channels.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-encrypted.intoto.json
+    context:
+      - name: urls
+        value: everything
+
+  # A home page over http is a channel.
+  - name: encrypted-channels-fails-on-all-with-home-http
+    policy: sbom-encrypted-channels.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-home-http.intoto.json
+
+  - name: encrypted-channels-fails-on-channels-with-home-http
+    policy: sbom-encrypted-channels.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-home-http.intoto.json
+    context:
+      - name: urls
+        value: channels
+
+  - name: encrypted-channels-passes-on-distribution-with-home-http
+    policy: sbom-encrypted-channels.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-home-http.intoto.json
+    context:
+      - name: urls
+        value: distribution
+
+  # A reference over http is a channel.
+  - name: encrypted-channels-fails-on-all-with-reference-http
+    policy: sbom-encrypted-channels.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-reference-http.intoto.json
+
+  - name: encrypted-channels-fails-on-channels-with-reference-http
+    policy: sbom-encrypted-channels.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-reference-http.intoto.json
+    context:
+      - name: urls
+        value: channels
+
+  - name: encrypted-channels-passes-on-distribution-with-reference-http
+    policy: sbom-encrypted-channels.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-reference-http.intoto.json
+    context:
+      - name: urls
+        value: distribution
+
+  # A download location over http is where it is distributed from.
+  - name: encrypted-channels-fails-on-all-with-download-http
+    policy: sbom-encrypted-channels.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-download-http.intoto.json
+
+  - name: encrypted-channels-passes-on-channels-with-download-http
+    policy: sbom-encrypted-channels.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-download-http.intoto.json
+    context:
+      - name: urls
+        value: channels
+
+  - name: encrypted-channels-fails-on-distribution-with-download-http
+    policy: sbom-encrypted-channels.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-download-http.intoto.json
+    context:
+      - name: urls
+        value: distribution
+
+  # A repository over the git protocol, which is not encrypted.
+  - name: encrypted-channels-fails-on-all-with-repository-git
+    policy: sbom-encrypted-channels.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-repository-git.intoto.json
+
+  - name: encrypted-channels-passes-on-channels-with-repository-git
+    policy: sbom-encrypted-channels.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-repository-git.intoto.json
+    context:
+      - name: urls
+        value: channels
+
+  - name: encrypted-channels-fails-on-distribution-with-repository-git
+    policy: sbom-encrypted-channels.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-repository-git.intoto.json
+    context:
+      - name: urls
+        value: distribution
+
+  # A repository cloned with a tool over http.
+  - name: encrypted-channels-fails-on-all-with-repository-git-http
+    policy: sbom-encrypted-channels.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-repository-git-http.intoto.json
+
+  - name: encrypted-channels-passes-on-channels-with-repository-git-http
+    policy: sbom-encrypted-channels.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-repository-git-http.intoto.json
+    context:
+      - name: urls
+        value: channels
+
+  - name: encrypted-channels-fails-on-distribution-with-repository-git-http
+    policy: sbom-encrypted-channels.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-repository-git-http.intoto.json
+    context:
+      - name: urls
+        value: distribution
+
+  # The website of a CycloneDX component is a channel.
+  - name: encrypted-channels-fails-on-all-with-cyclonedx-website-http
+    policy: sbom-encrypted-channels.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-cyclonedx-website-http.intoto.json
+
+  - name: encrypted-channels-fails-on-channels-with-cyclonedx-website-http
+    policy: sbom-encrypted-channels.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-cyclonedx-website-http.intoto.json
+    context:
+      - name: urls
+        value: channels
+
+  - name: encrypted-channels-passes-on-distribution-with-cyclonedx-website-http
+    policy: sbom-encrypted-channels.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-cyclonedx-website-http.intoto.json
+    context:
+      - name: urls
+        value: distribution
+
+  # The repository of a CycloneDX component.
+  - name: encrypted-channels-fails-on-all-with-cyclonedx-vcs-http
+    policy: sbom-encrypted-channels.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-cyclonedx-vcs-http.intoto.json
+
+  - name: encrypted-channels-passes-on-channels-with-cyclonedx-vcs-http
+    policy: sbom-encrypted-channels.hjson
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-cyclonedx-vcs-http.intoto.json
+    context:
+      - name: urls
+        value: channels
+
+  - name: encrypted-channels-fails-on-distribution-with-cyclonedx-vcs-http
+    policy: sbom-encrypted-channels.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/channels-cyclonedx-vcs-http.intoto.json
+    context:
+      - name: urls
+        value: distribution

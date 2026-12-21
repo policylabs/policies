@@ -185,3 +185,74 @@ tests:
     subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
     attestations:
       - ../../../testdata/chain/repo-public.intoto.json
+
+  # BR-03 is not chained either: it reads the SBOM of the commit and its
+  # Security Insights file, once for the channels of the project and once
+  # for where it is distributed from. Fixtures channels-* in
+  # ../../../testdata/sbom and si-* in ../../../testdata/project.
+
+  - name: br-03-passes-with-encrypted-urls
+    policy: osps-br-03.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/sbom/channels-encrypted.intoto.json
+
+  - name: br-03-passes-with-the-sbom-unpack-writes
+    policy: osps-br-03.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/sbom.intoto.json
+
+  - name: br-03-fails-with-a-home-page-over-http
+    policy: osps-br-03.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/sbom/channels-home-http.intoto.json
+
+  - name: br-03-fails-with-a-repository-over-git
+    policy: osps-br-03.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/sbom/channels-repository-git.intoto.json
+
+  - name: br-03-fails-with-neither-document
+    policy: osps-br-03.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/source-provenance.intoto.json
+
+  - name: br-03-passes-with-security-insights-alone
+    policy: osps-br-03.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/project/si-encrypted.intoto.json
+
+  - name: br-03-passes-with-both-documents
+    policy: osps-br-03.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/sbom.intoto.json
+      - ../../../testdata/project/si-encrypted.intoto.json
+
+  - name: br-03-fails-with-a-good-sbom-and-an-ftp-distribution-point
+    policy: osps-br-03.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/sbom.intoto.json
+      - ../../../testdata/project/si-distribution-point-ftp.intoto.json

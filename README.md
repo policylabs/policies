@@ -22,6 +22,7 @@ and formats:
 - [OpenEoX](openeox/): Policies to work with end of life/end of support data
 - [OpenVEX](openvex/): Policies for OpenVEX exploitability data
 - [OSV](osv/): Policies for OSV vulnerability scan results
+- [Project](project/): Policies about a project that read whichever document describes it
 - [protobom](protobom/): SBOM policies reading documents through the protobom API
 - [Release](release/): Policies for release tags cut on a merged commit and linked to the evaluated one
 - [SBOM](sbom/): Software Bill of Materials

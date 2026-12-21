@@ -45,6 +45,13 @@
     {
       "source": {
         "location": {
+          "uri": "$/preview/groups/osps-baseline/osps-br-03.hjson"
+        }
+      }
+    },
+    {
+      "source": {
+        "location": {
           "uri": "$/preview/groups/osps-baseline-artifact/osps-br-04.hjson"
         }
       }
@@ -255,7 +262,7 @@
   ],
   "id": "OSPS-ARTIFACT",
   "meta": {
-    "description": "Evaluates **an artifact** against the [Open Source Project Security Baseline](https://baseline.openssf.org), one policy group per control, each mapped to its OSPS control identifier. It is the Baseline set for a binary, an image or a release file, named by its digest, where the [OSPS Baseline set](../../../sets/baseline/) is verified on a commit.\n\nMost of what the Baseline asks is attested about the source. Those groups get from the artifact to the commit it was built from, through its [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance) or, when it has none, its SPDX SBOM, and check the commit: see the [groups for an artifact](../../groups/osps-baseline-artifact/).\n\nThe controls whose evidence is about the artifact itself are checked on it with the groups of the commit set, as they are: its SBOM (BR-02, LE-02, QA-02), its build provenance (BR-06) and its vulnerability reports (VM-04, VM-05).",
+    "description": "Evaluates **an artifact** against the [Open Source Project Security Baseline](https://baseline.openssf.org), one policy group per control, each mapped to its OSPS control identifier. It is the Baseline set for a binary, an image or a release file, named by its digest, where the [OSPS Baseline set](../../../sets/baseline/) is verified on a commit.\n\nMost of what the Baseline asks is attested about the source. Those groups get from the artifact to the commit it was built from, through its [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance) or, when it has none, its SPDX SBOM, and check the commit: see the [groups for an artifact](../../groups/osps-baseline-artifact/).\n\nThe controls whose evidence is about the artifact itself are checked on it with the groups of the commit set, as they are: its SBOM (BR-02, BR-03, LE-02, QA-02), its build provenance (BR-06) and its vulnerability reports (VM-04, VM-05).",
     "enforce": "ON",
     "frameworks": [
       {
@@ -267,8 +274,8 @@
     "name": "OpenSSF Security Baseline for an Artifact",
     "origin": {
       "digest": {
-        "sha256": "ac03fd9dafc0a8dd856585129686c550b26eda9daac89412dc84416f5f4d9300",
-        "sha512": "64dc88055d3d0c649e039d7c5fba784cc6d1ce545d7ddc2e5d2b7fe15c74983e759681a48a42d8b071b86fe551110f230298d9cbaf7f62e3110445f1e2cd3eb4"
+        "sha256": "933783c8b22eec136e2055379a9ba7e049487506d7915224070cb78f10d32193",
+        "sha512": "00add7381c67c2c5826db3cc8f0d27619c0ce7d5667087d0b06b2dda5122ff563fda941b22398fcb4077bb50fc903165511b228c46658d5f6c3cebf0e42bc986"
       },
       "name": "OSPS-ARTIFACT"
     }

@@ -1,0 +1,67 @@
+{
+  "blocks": [
+    {
+      "id": "project-channels",
+      "meta": {
+        "description": "The URIs the project lists as its channels are delivered over encrypted channels (OSPS-BR-03.01)."
+      },
+      "policies": [
+        {
+          "context": {
+            "urls": {
+              "value": "channels"
+            }
+          },
+          "id": "project-encrypted-channels",
+          "source": {
+            "location": {
+              "uri": "$/project/encrypted-channels.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "distribution-channels",
+      "meta": {
+        "description": "The URIs the project is distributed from are cryptographically authenticated channels (OSPS-BR-03.02)."
+      },
+      "policies": [
+        {
+          "context": {
+            "urls": {
+              "value": "distribution"
+            }
+          },
+          "id": "project-encrypted-distribution",
+          "source": {
+            "location": {
+              "uri": "$/project/encrypted-channels.json"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "id": "OSPS-BR-03",
+  "meta": {
+    "controls": [
+      {
+        "class": "BR",
+        "framework": "OSPS",
+        "id": "03"
+      }
+    ],
+    "description": "When the project lists a URI as an official project channel, that URI MUST be exclusively delivered using encrypted channels. When it lists a URI as an official distribution channel, that channel MUST be protected from adversary-in-the-middle attacks using cryptographically authenticated channels.\n\nChecked with the `project/encrypted-channels` policy, once for each of the two. It reads the URLs the project lists for itself in its SBOM and in its [Security Insights](https://github.com/ossf/security-insights) file, and fails when one is not reached over `https`, `ssh` or another encrypted channel. Either document is enough, and what is there is checked: with both, an unencrypted URL in either fails the group.\n\n- **Project channels:** the home page, the documentation links and the other references.\n- **Distribution channels:** where the project is downloaded and cloned from: its download location, its repositories and the distribution points of its releases.\n\nOnly the URLs of the project are read, not those of its dependencies or the pages of others it links to. A document that lists no URL of a kind meets that part: the framework asks this of the channels a project lists.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Use Encrypted Channels for Development \u0026 Release Activity",
+    "origin": {
+      "digest": {
+        "sha256": "0af0d492f78a9758742e002abc2859d348ba8772c90b42b1be6efb81ea601c5f",
+        "sha512": "dadf4b9f40055b71b185659978aeae7ec2a8050d298c68806b18921d855376fe3ade9705d445b66ab641c35bc419dd2c44f9f22dee261a3d734a5d5681f97a15"
+      },
+      "name": "OSPS-BR-03"
+    }
+  }
+}

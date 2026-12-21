@@ -4,7 +4,7 @@ Evaluates **an artifact** against the [Open Source Project Security Baseline](ht
 
 Most of what the Baseline asks is attested about the source. Those groups get from the artifact to the commit it was built from, through its [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance) or, when it has none, its SPDX SBOM, and check the commit: see the [groups for an artifact](../../groups/osps-baseline-artifact/).
 
-The controls whose evidence is about the artifact itself are checked on it with the groups of the commit set, as they are: its SBOM (BR-02, LE-02, QA-02), its build provenance (BR-06) and its vulnerability reports (VM-04, VM-05).
+The controls whose evidence is about the artifact itself are checked on it with the groups of the commit set, as they are: its SBOM (BR-02, BR-03, LE-02, QA-02), its build provenance (BR-06) and its vulnerability reports (VM-04, VM-05).
 
 ## Overview
 
@@ -14,7 +14,7 @@ The controls whose evidence is about the artifact itself are checked on it with 
 | **ID** | `OSPS-ARTIFACT` |
 | **Enforce** | ON |
 | **Policies** | 0 |
-| **Groups** | 36 |
+| **Groups** | 37 |
 
 ## Structure
 
@@ -39,101 +39,107 @@ flowchart TD
     S --> G5["📂 OSPS-BR-02"]
     G5 --> G5_B0["⚡ Block 1"]
     G5_B0 --> G5_B0_P0["🛡️ Component Versions in SBOM"]
-    S --> G6["📂 OSPS-BR-04"]
-    G6 --> G6_B0["⚡ Block 1"]
-    G6_B0 --> G6_B0_P0["🛡️ Changelog in SBOM"]
-    S --> G7["📂 OSPS-BR-05"]
+    S --> G6["📂 OSPS-BR-03"]
+    G6 --> G6_M{"ALL blocks must pass"}
+    G6_M --> G6_B0["⚡ project-channels"]
+    G6_B0 --> G6_B0_P0["🛡️ Encrypted Project Channels"]
+    G6_M --> G6_B1["⚡ distribution-channels"]
+    G6_B1 --> G6_B1_P0["🛡️ Encrypted Project Channels"]
+    S --> G7["📂 OSPS-BR-04"]
     G7 --> G7_B0["⚡ Block 1"]
-    G7_B0 --> G7_B0_P0["🛡️ Dependency Lockfile in SBOM"]
-    S --> G8["📂 OSPS-BR-06"]
+    G7_B0 --> G7_B0_P0["🛡️ Changelog in SBOM"]
+    S --> G8["📂 OSPS-BR-05"]
     G8 --> G8_B0["⚡ Block 1"]
-    G8_B0 --> G8_B0_P0["🛡️ SLSA Provenance Available"]
-    S --> G9["📂 OSPS-DO-01"]
+    G8_B0 --> G8_B0_P0["🛡️ Dependency Lockfile in SBOM"]
+    S --> G9["📂 OSPS-BR-06"]
     G9 --> G9_B0["⚡ Block 1"]
-    G9_B0 --> G9_B0_P0["🛡️ Documentation Linked"]
-    S --> G10["📂 OSPS-DO-02"]
+    G9_B0 --> G9_B0_P0["🛡️ SLSA Provenance Available"]
+    S --> G10["📂 OSPS-DO-01"]
     G10 --> G10_B0["⚡ Block 1"]
-    G10_B0 --> G10_B0_P0["🛡️ Vulnerability Reports Accepted"]
-    S --> G11["📂 OSPS-DO-03"]
+    G10_B0 --> G10_B0_P0["🛡️ Documentation Linked"]
+    S --> G11["📂 OSPS-DO-02"]
     G11 --> G11_B0["⚡ Block 1"]
-    G11_B0 --> G11_B0_P0["🛡️ Signature Verification Instructions"]
-    S --> G12["📂 OSPS-DO-04"]
+    G11_B0 --> G11_B0_P0["🛡️ Vulnerability Reports Accepted"]
+    S --> G12["📂 OSPS-DO-03"]
     G12 --> G12_B0["⚡ Block 1"]
-    G12_B0 --> G12_B0_P0["🛡️ OpenEoX Data Available"]
-    S --> G13["📂 OSPS-DO-05"]
+    G12_B0 --> G12_B0_P0["🛡️ Signature Verification Instructions"]
+    S --> G13["📂 OSPS-DO-04"]
     G13 --> G13_B0["⚡ Block 1"]
     G13_B0 --> G13_B0_P0["🛡️ OpenEoX Data Available"]
-    S --> G14["📂 OSPS-DO-06"]
+    S --> G14["📂 OSPS-DO-05"]
     G14 --> G14_B0["⚡ Block 1"]
-    G14_B0 --> G14_B0_P0["🛡️ Dependency Policy Linked"]
-    S --> G15["📂 OSPS-GV-01"]
+    G14_B0 --> G14_B0_P0["🛡️ OpenEoX Data Available"]
+    S --> G15["📂 OSPS-DO-06"]
     G15 --> G15_B0["⚡ Block 1"]
-    G15_B0 --> G15_B0_P0["🛡️ Administrators Listed"]
-    S --> G16["📂 OSPS-GV-02"]
+    G15_B0 --> G15_B0_P0["🛡️ Dependency Policy Linked"]
+    S --> G16["📂 OSPS-GV-01"]
     G16 --> G16_B0["⚡ Block 1"]
-    G16_B0 --> G16_B0_P0["🛡️ Issues Enabled"]
-    S --> G17["📂 OSPS-GV-03"]
+    G16_B0 --> G16_B0_P0["🛡️ Administrators Listed"]
+    S --> G17["📂 OSPS-GV-02"]
     G17 --> G17_B0["⚡ Block 1"]
-    G17_B0 --> G17_B0_P0["🛡️ Contributing Guide in SBOM"]
-    S --> G18["📂 OSPS-GV-04"]
+    G17_B0 --> G17_B0_P0["🛡️ Issues Enabled"]
+    S --> G18["📂 OSPS-GV-03"]
     G18 --> G18_B0["⚡ Block 1"]
-    G18_B0 --> G18_B0_P0["🛡️ Not Implemented"]
-    S --> G19["📂 OSPS-LE-02"]
+    G18_B0 --> G18_B0_P0["🛡️ Contributing Guide in SBOM"]
+    S --> G19["📂 OSPS-GV-04"]
     G19 --> G19_B0["⚡ Block 1"]
-    G19_B0 --> G19_B0_P0["🛡️ Open Source Licenses"]
-    S --> G20["📂 OSPS-LE-03"]
+    G19_B0 --> G19_B0_P0["🛡️ Not Implemented"]
+    S --> G20["📂 OSPS-LE-02"]
     G20 --> G20_B0["⚡ Block 1"]
-    G20_B0 --> G20_B0_P0["🛡️ License File in SBOM"]
-    S --> G21["📂 OSPS-QA-01"]
+    G20_B0 --> G20_B0_P0["🛡️ Open Source Licenses"]
+    S --> G21["📂 OSPS-LE-03"]
     G21 --> G21_B0["⚡ Block 1"]
-    G21_B0 --> G21_B0_P0["🛡️ Public Git Repository"]
-    S --> G22["📂 OSPS-QA-02"]
+    G21_B0 --> G21_B0_P0["🛡️ License File in SBOM"]
+    S --> G22["📂 OSPS-QA-01"]
     G22 --> G22_B0["⚡ Block 1"]
-    G22_B0 --> G22_B0_P0["🛡️ SBOM Available"]
-    S --> G23["📂 OSPS-QA-03"]
+    G22_B0 --> G22_B0_P0["🛡️ Public Git Repository"]
+    S --> G23["📂 OSPS-QA-02"]
     G23 --> G23_B0["⚡ Block 1"]
-    G23_B0 --> G23_B0_P0["🛡️ Status Checks Required"]
-    S --> G24["📂 OSPS-QA-04"]
+    G23_B0 --> G23_B0_P0["🛡️ SBOM Available"]
+    S --> G24["📂 OSPS-QA-03"]
     G24 --> G24_B0["⚡ Block 1"]
-    G24_B0 --> G24_B0_P0["🛡️ Subprojects Declared"]
-    S --> G25["📂 OSPS-QA-05"]
+    G24_B0 --> G24_B0_P0["🛡️ Status Checks Required"]
+    S --> G25["📂 OSPS-QA-04"]
     G25 --> G25_B0["⚡ Block 1"]
-    G25_B0 --> G25_B0_P0["🛡️ No Binary Artifacts"]
-    S --> G26["📂 OSPS-QA-06"]
+    G25_B0 --> G25_B0_P0["🛡️ Subprojects Declared"]
+    S --> G26["📂 OSPS-QA-05"]
     G26 --> G26_B0["⚡ Block 1"]
-    G26_B0 --> G26_B0_P0["🛡️ Tests Pass"]
-    S --> G27["📂 OSPS-QA-07"]
+    G26_B0 --> G26_B0_P0["🛡️ No Binary Artifacts"]
+    S --> G27["📂 OSPS-QA-06"]
     G27 --> G27_B0["⚡ Block 1"]
-    G27_B0 --> G27_B0_P0["🛡️ Code Review Required"]
-    S --> G28["📂 OSPS-SA-01"]
+    G27_B0 --> G27_B0_P0["🛡️ Tests Pass"]
+    S --> G28["📂 OSPS-QA-07"]
     G28 --> G28_B0["⚡ Block 1"]
-    G28_B0 --> G28_B0_P0["🛡️ Not Implemented"]
-    S --> G29["📂 OSPS-SA-02"]
+    G28_B0 --> G28_B0_P0["🛡️ Code Review Required"]
+    S --> G29["📂 OSPS-SA-01"]
     G29 --> G29_B0["⚡ Block 1"]
     G29_B0 --> G29_B0_P0["🛡️ Not Implemented"]
-    S --> G30["📂 OSPS-SA-03"]
+    S --> G30["📂 OSPS-SA-02"]
     G30 --> G30_B0["⚡ Block 1"]
-    G30_B0 --> G30_B0_P0["🛡️ Security Assessments Listed"]
-    S --> G31["📂 OSPS-VM-01"]
+    G30_B0 --> G30_B0_P0["🛡️ Not Implemented"]
+    S --> G31["📂 OSPS-SA-03"]
     G31 --> G31_B0["⚡ Block 1"]
-    G31_B0 --> G31_B0_P0["🛡️ Security Policy in SBOM"]
-    S --> G32["📂 OSPS-VM-02"]
+    G31_B0 --> G31_B0_P0["🛡️ Security Assessments Listed"]
+    S --> G32["📂 OSPS-VM-01"]
     G32 --> G32_B0["⚡ Block 1"]
-    G32_B0 --> G32_B0_P0["🛡️ Vulnerability Reporting Contact"]
-    S --> G33["📂 OSPS-VM-04"]
-    G33 --> G33_M{"ANY block passing suffices"}
-    G33_M --> G33_B0["⚡ Block 1"]
-    G33_B0 --> G33_B0_P0["🛡️ Vulnerabilities Published and Vexed"]
-    G33_M --> G33_B1["⚡ Block 2"]
-    G33_B1 --> G33_B1_P0["🛡️ No Grype Vulnerabilities"]
-    G33_M --> G33_B2["⚡ Block 3"]
-    G33_B2 --> G33_B2_P0["🛡️ No Trivy Vulnerabilities"]
-    S --> G34["📂 OSPS-VM-05"]
-    G34 --> G34_B0["⚡ Block 1"]
-    G34_B0 --> G34_B0_P0["🛡️ No Exploitable Vulnerabilities"]
-    S --> G35["📂 OSPS-VM-06"]
+    G32_B0 --> G32_B0_P0["🛡️ Security Policy in SBOM"]
+    S --> G33["📂 OSPS-VM-02"]
+    G33 --> G33_B0["⚡ Block 1"]
+    G33_B0 --> G33_B0_P0["🛡️ Vulnerability Reporting Contact"]
+    S --> G34["📂 OSPS-VM-04"]
+    G34 --> G34_M{"ANY block passing suffices"}
+    G34_M --> G34_B0["⚡ Block 1"]
+    G34_B0 --> G34_B0_P0["🛡️ Vulnerabilities Published and Vexed"]
+    G34_M --> G34_B1["⚡ Block 2"]
+    G34_B1 --> G34_B1_P0["🛡️ No Grype Vulnerabilities"]
+    G34_M --> G34_B2["⚡ Block 3"]
+    G34_B2 --> G34_B2_P0["🛡️ No Trivy Vulnerabilities"]
+    S --> G35["📂 OSPS-VM-05"]
     G35 --> G35_B0["⚡ Block 1"]
-    G35_B0 --> G35_B0_P0["🛡️ SAST Tooling in Use"]
+    G35_B0 --> G35_B0_P0["🛡️ No Exploitable Vulnerabilities"]
+    S --> G36["📂 OSPS-VM-06"]
+    G36 --> G36_B0["⚡ Block 1"]
+    G36_B0 --> G36_B0_P0["🛡️ SAST Tooling in Use"]
 ```
 
 ## Use MFA for Sensitive Actions
@@ -593,6 +599,180 @@ size(outputs.versions) > 0 && outputs.versions.all(s, s != "")
 
 **On fail:** The SBOM has no top-level component, or one that has no version.
 **Guidance:** Generate the SBOM with a tool that records the version of the project in the component the SBOM describes: its release, its tag or its commit.
+
+
+## Use Encrypted Channels for Development & Release Activity
+
+When the project lists a URI as an official project channel, that URI MUST be exclusively delivered using encrypted channels. When it lists a URI as an official distribution channel, that channel MUST be protected from adversary-in-the-middle attacks using cryptographically authenticated channels.
+
+Checked with the `project/encrypted-channels` policy, once for each of the two. It reads the URLs the project lists for itself in its SBOM and in its [Security Insights](https://github.com/ossf/security-insights) file, and fails when one is not reached over `https`, `ssh` or another encrypted channel. Either document is enough, and what is there is checked: with both, an unencrypted URL in either fails the group.
+
+- **Project channels:** the home page, the documentation links and the other references.
+- **Distribution channels:** where the project is downloaded and cloned from: its download location, its repositories and the distribution points of its releases.
+
+Only the URLs of the project are read, not those of its dependencies or the pages of others it links to. A document that lists no URL of a kind meets that part: the framework asks this of the channels a project lists.
+
+### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | PolicyGroup |
+| **ID** | `OSPS-BR-03` |
+| **Blocks** | 2 |
+| **Enforce** | ON |
+
+### Structure
+
+```mermaid
+flowchart TD
+    G["📂 OSPS-BR-03"]
+    G --> G_M{"ALL blocks must pass"}
+    G_M --> G_B0["⚡ project-channels"]
+    G_B0 --> G_B0_P0["🛡️ Encrypted Project Channels"]
+    G_M --> G_B1["⚡ distribution-channels"]
+    G_B1 --> G_B1_P0["🛡️ Encrypted Project Channels"]
+```
+
+### Block: `project-channels` (assert: AND)
+
+#### Encrypted Project Channels
+
+Checks that **the URLs a project lists for itself are reached over an encrypted channel**, in the documents that describe it: its SBOM and its [Security Insights](https://github.com/ossf/security-insights) file.
+
+**Either document is enough, and what is there is checked.** The policy reads whichever of the two is attested about the subject. With both, an unencrypted URL in either fails it: a clean SBOM does not make up for a Security Insights file that lists one. With neither there is nothing to read, and it fails.
+
+The URLs are of two kinds, and the context value `urls` says which are checked:
+
+| | `distribution`: where the project is distributed from | `channels`: its other channels |
+|---|---|---|
+| **SBOM** (SPDX 2, CycloneDX), in its top-level component | The download location and the references to its version control repository: in SPDX those written for a version control tool, as `git+https://`; in CycloneDX those of type `vcs`, `distribution` and `distribution-intake` | The home page and every other external reference |
+| **Security Insights** | The URL of the repository and of the repositories of the project, the distribution points of its releases and the location of their attestations | The home page, the roadmap, the funding page, the vulnerability reporting policy and bug bounty program, the documentation links of the project and of the repository, the changelog, and where the file itself is published |
+
+`all`, the default, checks both kinds.
+
+A URL passes when its scheme is `https`, `ssh`, `sftp` or `ftps`, alone or behind a tool as in `git+https://` and `git+ssh://`. Any other scheme fails: `http`, `ftp`, `git`, `svn` and the like, and a tool over them, as `git+http://`. The URLs at fault are listed in the `unencrypted` output of each check.
+
+**What is not read.** Anything that is not a URL: a package URL, a CPE, an email, an address written as `git@host:path`. The URLs of the dependencies in the SBOM. In the Security Insights file, the pages of others the project links to: its steward's, the text of its license and the evidence of its assessments. A document that lists no URL of the kind checked passes.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `project-encrypted-channels` |
+| **Assert mode** | AND |
+| **Tenets** | 2 |
+| **Enforce** | ON |
+
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `urls` |  | no |  |
+
+##### Tenets
+
+###### Tenet: `01-sbom`
+
+**Evaluation:**
+```cel
+context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c, c > 0) && size(outputs.unencrypted) == 0
+```
+
+**Outputs:**
+- `components`: `predicates.filter(p, has(p.data.spdxVersion) || has(p.data.bomFormat)).map(p,...`
+- `unencrypted`: `predicates.filter(p, has(p.data.spdxVersion) || has(p.data.bomFormat)).map(p,...`
+
+**On pass:** The SBOM lists no URL for the project that is not reached over an encrypted channel, or there is no SBOM to read.
+
+**On fail:** The SBOM lists a URL for the project that is not reached over an encrypted channel, or it has no top-level component.
+**Guidance:** Give the URLs of the project as https:// URLs, and its repository as an https:// or ssh:// one (git+https://, git+ssh://), and generate the SBOM again.
+
+###### Tenet: `02-security-insights`
+
+**Evaluation:**
+```cel
+context.urls in ['all', 'channels', 'distribution'] && size(outputs.unencrypted) == 0
+```
+
+**Outputs:**
+- `unencrypted`: `predicates.filter(p, has(p.data.header)).map(p, ((context.urls != 'distributi...`
+
+**On pass:** The Security Insights file lists no URL for the project that is not reached over an encrypted channel, or there is no file to read.
+
+**On fail:** The Security Insights file lists a URL for the project that is not reached over an encrypted channel.
+**Guidance:** Change the links in security-insights.yml to https:// URLs, and the distribution points of the releases to locations served over https or ssh.
+
+
+### Block: `distribution-channels` (assert: AND)
+
+#### Encrypted Project Channels
+
+Checks that **the URLs a project lists for itself are reached over an encrypted channel**, in the documents that describe it: its SBOM and its [Security Insights](https://github.com/ossf/security-insights) file.
+
+**Either document is enough, and what is there is checked.** The policy reads whichever of the two is attested about the subject. With both, an unencrypted URL in either fails it: a clean SBOM does not make up for a Security Insights file that lists one. With neither there is nothing to read, and it fails.
+
+The URLs are of two kinds, and the context value `urls` says which are checked:
+
+| | `distribution`: where the project is distributed from | `channels`: its other channels |
+|---|---|---|
+| **SBOM** (SPDX 2, CycloneDX), in its top-level component | The download location and the references to its version control repository: in SPDX those written for a version control tool, as `git+https://`; in CycloneDX those of type `vcs`, `distribution` and `distribution-intake` | The home page and every other external reference |
+| **Security Insights** | The URL of the repository and of the repositories of the project, the distribution points of its releases and the location of their attestations | The home page, the roadmap, the funding page, the vulnerability reporting policy and bug bounty program, the documentation links of the project and of the repository, the changelog, and where the file itself is published |
+
+`all`, the default, checks both kinds.
+
+A URL passes when its scheme is `https`, `ssh`, `sftp` or `ftps`, alone or behind a tool as in `git+https://` and `git+ssh://`. Any other scheme fails: `http`, `ftp`, `git`, `svn` and the like, and a tool over them, as `git+http://`. The URLs at fault are listed in the `unencrypted` output of each check.
+
+**What is not read.** Anything that is not a URL: a package URL, a CPE, an email, an address written as `git@host:path`. The URLs of the dependencies in the SBOM. In the Security Insights file, the pages of others the project links to: its steward's, the text of its license and the evidence of its assessments. A document that lists no URL of the kind checked passes.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `project-encrypted-distribution` |
+| **Assert mode** | AND |
+| **Tenets** | 2 |
+| **Enforce** | ON |
+
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `urls` |  | no |  |
+
+##### Tenets
+
+###### Tenet: `01-sbom`
+
+**Evaluation:**
+```cel
+context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c, c > 0) && size(outputs.unencrypted) == 0
+```
+
+**Outputs:**
+- `components`: `predicates.filter(p, has(p.data.spdxVersion) || has(p.data.bomFormat)).map(p,...`
+- `unencrypted`: `predicates.filter(p, has(p.data.spdxVersion) || has(p.data.bomFormat)).map(p,...`
+
+**On pass:** The SBOM lists no URL for the project that is not reached over an encrypted channel, or there is no SBOM to read.
+
+**On fail:** The SBOM lists a URL for the project that is not reached over an encrypted channel, or it has no top-level component.
+**Guidance:** Give the URLs of the project as https:// URLs, and its repository as an https:// or ssh:// one (git+https://, git+ssh://), and generate the SBOM again.
+
+###### Tenet: `02-security-insights`
+
+**Evaluation:**
+```cel
+context.urls in ['all', 'channels', 'distribution'] && size(outputs.unencrypted) == 0
+```
+
+**Outputs:**
+- `unencrypted`: `predicates.filter(p, has(p.data.header)).map(p, ((context.urls != 'distributi...`
+
+**On pass:** The Security Insights file lists no URL for the project that is not reached over an encrypted channel, or there is no file to read.
+
+**On fail:** The Security Insights file lists a URL for the project that is not reached over an encrypted channel.
+**Guidance:** Change the links in security-insights.yml to https:// URLs, and the distribution points of the releases to locations served over https or ssh.
 
 
 ## Change Log With Release
