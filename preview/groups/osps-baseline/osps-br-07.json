@@ -1,0 +1,36 @@
+{
+  "blocks": [
+    {
+      "policies": [
+        {
+          "source": {
+            "location": {
+              "uri": "$/preview/project/no-secrets.json"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "id": "OSPS-BR-07",
+  "meta": {
+    "controls": [
+      {
+        "class": "BR",
+        "framework": "OSPS",
+        "id": "07"
+      }
+    ],
+    "description": "The project MUST prevent the unintentional storage of unencrypted sensitive data, such as secrets and credentials, in the version control system.\n\nChecked through the SBOM of the repository with the `no-secrets` policy, which looks among the files the SBOM lists for those named as the files that keep secrets are: private keys, environment files, credentials of tools and services.\n\nThe files are not read, so the group finds the file committed by mistake and not the secret written into a source file. The control also asks for a policy on how the secrets of the project are managed, which is not checked.\n\nThe group is new in preview: the main tree has none for this control.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Secure Secrets and Credentials",
+    "origin": {
+      "digest": {
+        "sha256": "54d192b100bd89918b2dd2b15274deeb1ada9c48188c893e981ccfec58f06332",
+        "sha512": "865b81e3be9c4e6ed6777d465f4d1a625a494c1b5bbe3ca8c40e5b799654b73ece83b5a03ba53130bd99b39d2a8fdc31bcce02bc8af5f21f074eff84ec3cfe57"
+      },
+      "name": "OSPS-BR-07"
+    }
+  }
+}

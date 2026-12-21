@@ -88,6 +88,13 @@
         {
             "source": {
                 "location": {
+                    "uri": "$/preview/groups/osps-baseline/osps-br-07.hjson"
+                }
+            }
+        },
+        {
+            "source": {
+                "location": {
                     "uri": "$/preview/groups/osps-baseline/osps-do-01.hjson"
                 }
             }
