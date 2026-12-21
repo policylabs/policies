@@ -1,9 +1,11 @@
 name: Policy index
 
-# Builds the index of the policy materials in the repository and stores it
-# in the container registry, as an artifact and not an image, for the
-# applications that search the policies: ghcr.io/<owner>/<repository>/index,
-# tagged with the commit and, for the head of main, with latest.
+# Builds the indexes of the policy materials in the repository and stores
+# them in the container registry, as artifacts and not images, for the
+# applications that search the policies: ghcr.io/<owner>/<repository>/index.
+# The index of the main tree is tagged with the commit and, for the head of
+# main, with latest. The index of what is under preview/, which only a newer
+# AMPEL evaluates, is tagged preview.
 on:
   push:
     branches: [main]
@@ -20,7 +22,7 @@ concurrency:
 
 jobs:
   index:
-    name: Build and publish the index
+    name: Build and publish the indexes
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -30,12 +32,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # The released binary, as in the tests workflow. Keep the version in
-      # step with the one pinned in go.mod.
-      - name: Install policyctl
-        uses: carabiner-dev/actions/install/policyctl@2f56fd66c5ef961f72bca3dbacbbfbd9acc717ee # v1.3.2
+      # policyctl runs as the go tool the Makefile defaults to, at the
+      # commit pinned in go.mod: the indexes need what no release has yet.
+      # TODO: Install the released binary, as the tests workflow does, once
+      # a release builds an index of a part of the collection.
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          version: v0.1.5
+          go-version: stable
 
       - name: Log in to the registry
         env:
@@ -48,6 +52,11 @@ jobs:
       # moves latest only when the commit is the head of main.
       - name: Build, sign and push the index
         env:
-          POLICYCTL: policyctl
           INDEX_REPOSITORY: ghcr.io/${{ github.repository }}/index
         run: make index INDEX_FLAGS="--sign --push $INDEX_REPOSITORY"
+
+      # After the other, so that this one failing leaves latest published.
+      - name: Build, sign and push the preview index
+        env:
+          INDEX_REPOSITORY: ghcr.io/${{ github.repository }}/index
+        run: make index-preview INDEX_FLAGS="--sign --push $INDEX_REPOSITORY:preview"

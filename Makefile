@@ -61,10 +61,23 @@ $(1)README.md: $(foreach s,$(POLICY_SOURCES),$(if $(filter $(1),$(dir $(s))),$(s
 endef
 $(foreach d,$(POLICY_DIRS),$(eval $(call INDEX_RULE,$(d))))
 
-# The index catalogs every policy material of the repository for the
+# The index catalogs the policy materials of the repository for the
 # applications that search it. It is printed unless INDEX_FLAGS says
 # otherwise: make index INDEX_FLAGS="--sign --push ghcr.io/org/policies/index"
-# The excluded sources are left out of it together with their twins.
+# The excluded sources are left out of it together with their twins, and so
+# are the directories that have a .noindex file: what is there is for the
+# sets and the groups to reference, not for their users to find.
+#
+# There are two indexes. The one of the main tree has what every supported
+# version of AMPEL evaluates. What is under preview/ needs a newer one, and
+# has an index of its own for those who ask for it by its tag:
+# make index-preview INDEX_FLAGS="--sign --push ghcr.io/org/policies/index:preview"
+INDEX_EXCLUDE := $(foreach e,$(EXCLUDE),--exclude '$(basename $(e)).*')
+
 .PHONY: index
-index: ## Build the index of the policy materials in the repository
-	$(POLICYCTL) index build $(foreach e,$(EXCLUDE),--exclude '$(basename $(e)).*') $(INDEX_FLAGS)
+index: ## Build the index of the policy materials of the main tree
+	$(POLICYCTL) index build $(INDEX_EXCLUDE) --exclude preview/ $(INDEX_FLAGS)
+
+.PHONY: index-preview
+index-preview: ## Build the index of the policy materials under preview/
+	$(POLICYCTL) index build $(INDEX_EXCLUDE) --only preview $(INDEX_FLAGS)

@@ -140,6 +140,24 @@ before it with tests that skip the older versions, and they stay where they
 are: nothing is moved out of the main tree. They are listed in
 [`criteria_test.go`](criteria_test.go), and the list only gets shorter.
 
+### What applications find: the indexes
+
+Applications that search the policies read an index of the repository,
+which a workflow builds and publishes at every push to main. There are two:
+
+| Index | What is in it |
+| --- | --- |
+| `ghcr.io/policylabs/policies/index:latest` | The main tree: what every supported version of AMPEL evaluates |
+| `ghcr.io/policylabs/policies/index:preview` | What is under `preview/`, for those on a newer AMPEL who ask for it |
+
+A directory with a file named `.noindex` is in neither, nor are those under
+it. It marks what is there for the sets and the groups to reference and not
+for their users to find, as the groups of the OSPS Baseline, one a control,
+that its set is assembled from. The file is empty. What it leaves out is
+still compiled, documented and tested, and the materials that reference it
+are indexed with the controls it checks. `make index` and
+`make index-preview` print the two.
+
 ### The main tree two releases from now: `preview/`
 
 `preview/` is the main tree as it is to be two AMPEL releases from now. What
