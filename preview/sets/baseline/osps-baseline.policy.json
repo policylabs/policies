@@ -97,14 +97,14 @@
     {
       "source": {
         "location": {
-          "uri": "$/groups/osps-baseline/osps-do-04.hjson"
+          "uri": "$/preview/groups/osps-baseline/osps-do-04.hjson"
         }
       }
     },
     {
       "source": {
         "location": {
-          "uri": "$/groups/osps-baseline/osps-do-05.hjson"
+          "uri": "$/preview/groups/osps-baseline/osps-do-05.hjson"
         }
       }
     },
@@ -277,8 +277,8 @@
     "name": "OpenSSF Security Baseline",
     "origin": {
       "digest": {
-        "sha256": "9581838c14cc7d0bf77645b6276c940375c22c58fdfdbdd1cf144e68336d28d4",
-        "sha512": "75ce32d6d898ccbc4f4005039ec1382a380d9ff6222e9690e28525383a4b1f2de193855c8aa1d02427e62fe0127b05e08cf25bed44fd5edd927bc55ef6809820"
+        "sha256": "226a0d9cb9bbb62b459c95bca0d55ef98e36144540e6d4f5373c97c599ba0df4",
+        "sha512": "cfee7abf03f1eacd773e6650e8f2df5e0c1afbffc054727e3e60082b9d373bbc200a1cdc0c34311cc27c1e48b4a63e99f95efb3f84074f73ede36c25c681aeb3"
       },
       "name": "OSPS"
     }
