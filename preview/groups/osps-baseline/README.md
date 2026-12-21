@@ -14,6 +14,7 @@
 | [`OSPS-GV-02`](osps-gv-02.md) | Public Discussion Mechanisms |  | 1 | 2 | `http://github.com/carabiner-dev/snappy/specs/github/repo.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/repo.yaml`<br>`https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`OSPS-QA-01`](osps-qa-01.md) | Source Code Publicly Readable |  | 1 | 1 | `http://github.com/carabiner-dev/snappy/specs/github/repo.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/repo.yaml` |
 | [`OSPS-QA-03`](osps-qa-03.md) | Status Checks Before Merging |  | 1 | 1 | `http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml`<br>`http://github.com/carabiner-dev/snappy/specs/github/branch-rules.yaml` |
+| [`OSPS-SA-03`](osps-sa-03.md) | Security Assessment Maintained |  | 1 | 2 | `https://cyclonedx.org/bom`<br>`https://github.com/ossf/security-insights-spec`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`OSPS-VM-01`](osps-vm-01.md) | Coordinated Vulnerability Disclosure Policy |  | 1 | 2 | `https://cyclonedx.org/bom`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 | [`OSPS-VM-02`](osps-vm-02.md) | Vulnerability Reporting Contacts |  | 1 | 2 | `https://cyclonedx.org/bom`<br>`https://github.com/ossf/security-insights-spec`<br>`https://spdx.dev/Document`<br>`https://spdx.dev/Document/v3` |
 <!-- policyctl:index:groups:end -->
