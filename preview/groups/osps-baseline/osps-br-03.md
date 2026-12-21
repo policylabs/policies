@@ -2,7 +2,7 @@
 
 When the project lists a URI as an official project channel, that URI MUST be exclusively delivered using encrypted channels. When it lists a URI as an official distribution channel, that channel MUST be protected from adversary-in-the-middle attacks using cryptographically authenticated channels.
 
-Checked with the `project/encrypted-channels` policy, once for each of the two. It reads the URLs the project lists for itself in its SBOM and in its [Security Insights](https://github.com/ossf/security-insights) file, and fails when one is not reached over `https`, `ssh` or another encrypted channel. Either document is enough, and what is there is checked: with both, an unencrypted URL in either fails the group.
+Checked with the `encrypted-channels` policy, once for each of the two. It reads the URLs the project lists for itself in its SBOM and in its [Security Insights](https://github.com/ossf/security-insights) file, and fails when one is not reached over `https`, `ssh` or another encrypted channel. Either document is enough, and what is there is checked: with both, an unencrypted URL in either fails the group.
 
 - **Project channels:** the home page, the documentation links and the other references.
 - **Distribution channels:** where the project is downloaded and cloned from: its download location, its repositories and the distribution points of its releases.
@@ -36,13 +36,15 @@ flowchart TD
 
 Checks that **the URLs a project lists for itself are reached over an encrypted channel**, in the documents that describe it: its SBOM and its [Security Insights](https://github.com/ossf/security-insights) file.
 
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX 2, SPDX 3 and CycloneDX documents are handled alike. This is the next version of the policy: the one in the main tree reads SPDX 2 and CycloneDX documents as they are written, and no SPDX 3.
+
 **Either document is enough, and what is there is checked.** The policy reads whichever of the two is attested about the subject. With both, an unencrypted URL in either fails it: a clean SBOM does not make up for a Security Insights file that lists one. With neither there is nothing to read, and it fails.
 
 The URLs are of two kinds, and the context value `urls` says which are checked:
 
 | | `distribution`: where the project is distributed from | `channels`: its other channels |
 |---|---|---|
-| **SBOM** (SPDX 2, CycloneDX), in its top-level component | The download location and the references to its version control repository: in SPDX those written for a version control tool, as `git+https://`; in CycloneDX those of type `vcs`, `distribution` and `distribution-intake` | The home page and every other external reference |
+| **SBOM**, in its top-level component | The download location and the references to its version control repository and to where it is downloaded from: those of the version control, download and distribution types, and those written for a version control tool, as `git+https://` | The home page and every other external reference |
 | **Security Insights** | The URL of the repository and of the repositories of the project, the distribution points of its releases and the location of their attestations | The home page, the roadmap, the funding page, the vulnerability reporting policy and bug bounty program, the documentation links of the project and of the repository, the changelog, and where the file itself is published |
 
 `all`, the default, checks both kinds.
@@ -77,8 +79,8 @@ context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c,
 ```
 
 **Outputs:**
-- `components`: `predicates.filter(p, has(p.data.spdxVersion) || has(p.data.bomFormat)).map(p,...`
-- `unencrypted`: `predicates.filter(p, has(p.data.spdxVersion) || has(p.data.bomFormat)).map(p,...`
+- `components`: `dyn(sboms).map(s, size(s.get_node_list().get_root_nodes()))`
+- `unencrypted`: `dyn(sboms).map(s, s.get_node_list().get_root_nodes().map(n, ((context.urls !=...`
 
 **On pass:** The SBOM lists no URL for the project that is not reached over an encrypted channel, or there is no SBOM to read.
 
@@ -107,13 +109,15 @@ context.urls in ['all', 'channels', 'distribution'] && size(outputs.unencrypted)
 
 Checks that **the URLs a project lists for itself are reached over an encrypted channel**, in the documents that describe it: its SBOM and its [Security Insights](https://github.com/ossf/security-insights) file.
 
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX 2, SPDX 3 and CycloneDX documents are handled alike. This is the next version of the policy: the one in the main tree reads SPDX 2 and CycloneDX documents as they are written, and no SPDX 3.
+
 **Either document is enough, and what is there is checked.** The policy reads whichever of the two is attested about the subject. With both, an unencrypted URL in either fails it: a clean SBOM does not make up for a Security Insights file that lists one. With neither there is nothing to read, and it fails.
 
 The URLs are of two kinds, and the context value `urls` says which are checked:
 
 | | `distribution`: where the project is distributed from | `channels`: its other channels |
 |---|---|---|
-| **SBOM** (SPDX 2, CycloneDX), in its top-level component | The download location and the references to its version control repository: in SPDX those written for a version control tool, as `git+https://`; in CycloneDX those of type `vcs`, `distribution` and `distribution-intake` | The home page and every other external reference |
+| **SBOM**, in its top-level component | The download location and the references to its version control repository and to where it is downloaded from: those of the version control, download and distribution types, and those written for a version control tool, as `git+https://` | The home page and every other external reference |
 | **Security Insights** | The URL of the repository and of the repositories of the project, the distribution points of its releases and the location of their attestations | The home page, the roadmap, the funding page, the vulnerability reporting policy and bug bounty program, the documentation links of the project and of the repository, the changelog, and where the file itself is published |
 
 `all`, the default, checks both kinds.
@@ -148,8 +152,8 @@ context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c,
 ```
 
 **Outputs:**
-- `components`: `predicates.filter(p, has(p.data.spdxVersion) || has(p.data.bomFormat)).map(p,...`
-- `unencrypted`: `predicates.filter(p, has(p.data.spdxVersion) || has(p.data.bomFormat)).map(p,...`
+- `components`: `dyn(sboms).map(s, size(s.get_node_list().get_root_nodes()))`
+- `unencrypted`: `dyn(sboms).map(s, s.get_node_list().get_root_nodes().map(n, ((context.urls !=...`
 
 **On pass:** The SBOM lists no URL for the project that is not reached over an encrypted channel, or there is no SBOM to read.
 
