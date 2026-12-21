@@ -235,7 +235,7 @@
         {
             "source": {
                 "location": {
-                    "uri": "$/groups/osps-baseline/osps-sa-03.hjson"
+                    "uri": "$/preview/groups/osps-baseline/osps-sa-03.hjson"
                 }
             }
         },

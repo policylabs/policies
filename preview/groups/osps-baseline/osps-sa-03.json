@@ -1,0 +1,52 @@
+{
+  "blocks": [
+    {
+      "meta": {
+        "assertMode": "OR"
+      },
+      "policies": [
+        {
+          "context": {
+            "types": {
+              "value": "RISK_ASSESSMENT,SECURITY_THREAT_MODEL,SECURITY_ADVERSARY_MODEL,SECURITY_PENTEST_REPORT"
+            }
+          },
+          "id": "sbom-has-security-assessment",
+          "source": {
+            "location": {
+              "uri": "$/preview/sbom/sbom-has-reference.json"
+            }
+          }
+        },
+        {
+          "source": {
+            "location": {
+              "uri": "$/security-insights/assessments.json"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "id": "OSPS-SA-03",
+  "meta": {
+    "controls": [
+      {
+        "class": "SA",
+        "framework": "OSPS",
+        "id": "03"
+      }
+    ],
+    "description": "The project MUST assess the security posture of all software assets in the project.\n\nThe group takes either of two documents, and one is enough:\n\n- the project's SBOM points to a security assessment, with the `sbom-has-reference` policy: an external reference of type `RISK_ASSESSMENT`, `SECURITY_THREAT_MODEL`, `SECURITY_ADVERSARY_MODEL` or `SECURITY_PENTEST_REPORT` on the component the SBOM describes, or\n- its Security Insights file lists its security assessments, with the `security-insights/assessments` policy.\n\nThe control asks for a security assessment and, at the highest maturity level, for a threat model too. The group does not tell the two apart: any of them is enough. Neither policy reads the assessment or how old it is.\n\nThis is the next version of the group: the one in the main tree reads the Security Insights file only.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Security Assessment Maintained",
+    "origin": {
+      "digest": {
+        "sha256": "37c70dd921d32e513560d02eadc9a6a3ce030c5da25cdfa5cb28567f8781f4be",
+        "sha512": "78f53fad2117195bccaf5c6ccbc84d2418976e188a4661d97411ee8107e9cf6495676e98de9e7783966548c9100d99a8fac93d32ca59274f4d9451eef7262d07"
+      },
+      "name": "OSPS-SA-03"
+    }
+  }
+}
