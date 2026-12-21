@@ -11,7 +11,7 @@ require (
 require (
 	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20261204210525-474a40234d2e.2 // indirect
 	buf.build/go/protovalidate v1.4.1 // indirect
-	cel.dev/cel-go v0.33.4 // indirect
+	cel.dev/cel-go v0.33.5 // indirect
 	cel.dev/expr v0.25.3 // indirect
 	cloud.google.com/go v0.123.0 // indirect
 	cloud.google.com/go/auth v0.20.0 // indirect
@@ -188,12 +188,12 @@ require (
 	github.com/pjbgf/sha1cd v0.8.0 // indirect
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	github.com/policylabs/ampel v1.5.1-0.20261220024732-b9259fdea216 // indirect
+	github.com/policylabs/ampel v1.5.1-0.20261221211637-feabbd0081e4 // indirect
 	github.com/policylabs/attestation v0.3.2-0.20261211003600-09477f96d2af // indirect
 	github.com/policylabs/collector v0.5.1 // indirect
-	github.com/policylabs/compliance v0.1.2-0.20261218214942-e9ec01463880 // indirect
+	github.com/policylabs/compliance v0.2.0 // indirect
 	github.com/policylabs/policy v0.7.2-0.20261221203842-7d062e45fcad // indirect
-	github.com/policylabs/predicates v0.6.3-0.20261218212752-bb7d0e511116 // indirect
+	github.com/policylabs/predicates v0.6.3 // indirect
 	github.com/policylabs/signer v0.8.1 // indirect
 	github.com/protobom/cel v0.1.7-0.20261215064929-8cdafd79c061 // indirect
 	github.com/protobom/protobom v0.7.1-0.20261215064510-f36ceeedf5bd // indirect
@@ -248,7 +248,7 @@ require (
 	go.uber.org/zap v1.28.0 // indirect
 	go.yaml.in/yaml/v2 v2.4.4 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
-	golang.org/x/crypto v0.61.0 // indirect
+	golang.org/x/crypto v0.62.0 // indirect
 	golang.org/x/exp v0.0.0-20260820142414-ca536658362e // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/net v0.65.0 // indirect

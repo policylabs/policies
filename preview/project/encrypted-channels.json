@@ -15,8 +15,8 @@
     "name": "Encrypted Project Channels",
     "origin": {
       "digest": {
-        "sha256": "05ba70f31c6224e43be2a6f43d112f12fb16462d14c231c209f8f63a24c81dfb",
-        "sha512": "47e0794bead7512ab8b65382e553d2320681b1c1c27cc01f0ac704507010324a908e64145e3fd57b1082cc91bed8071de90c7f6ada6d4b0913f7e05cbd5395ae"
+        "sha256": "9e5c1a047f0fa56fb0eb941730d601bd81c0bbd9348f2a4cd4ea4789c71c395b",
+        "sha512": "9427b42a6f89cd90a2903cf19b23e046dbd21f71bfd0eae1c6a3987535de7bca38dbf309f403a1e852e24ad93e53e35f55c12a2ff2792576bf0b5528704309eb"
       },
       "name": "project-encrypted-channels"
     }
@@ -42,10 +42,10 @@
       "id": "01-sbom",
       "outputs": {
         "components": {
-          "code": "dyn(sboms).map(s, size(s.get_node_list().get_root_nodes()))"
+          "code": "sboms.map(s, size(s.get_node_list().get_root_nodes()))"
         },
         "unencrypted": {
-          "code": "dyn(sboms).map(s, s.get_node_list().get_root_nodes().map(n, ((context.urls != 'distribution') ? [n.url_home] + n.external_references.filter(e, !(string(e.type) in ['VCS', 'DOWNLOAD', 'DISTRIBUTION_INTAKE'] || e.url.matches('(?i)^(git|hg|svn|bzr|cvs)(\\\\+[a-z]+)?://'))).map(e, e.url) : []) + ((context.urls != 'channels') ? [n.url_download] + n.external_references.filter(e, (string(e.type) in ['VCS', 'DOWNLOAD', 'DISTRIBUTION_INTAKE'] || e.url.matches('(?i)^(git|hg|svn|bzr|cvs)(\\\\+[a-z]+)?://'))).map(e, e.url) : [])).flatten()).flatten().filter(u, u.matches('^[A-Za-z][A-Za-z0-9+.-]*://') \u0026\u0026 !u.matches('(?i)^([a-z0-9.-]+\\\\+)?(https|ssh|sftp|ftps)://'))"
+          "code": "sboms.map(s, s.get_node_list().get_root_nodes().map(n, ((context.urls != 'distribution') ? [n.url_home] + n.external_references.filter(e, !(string(e.type) in ['VCS', 'DOWNLOAD', 'DISTRIBUTION_INTAKE'] || e.url.matches('(?i)^(git|hg|svn|bzr|cvs)(\\\\+[a-z]+)?://'))).map(e, e.url) : []) + ((context.urls != 'channels') ? [n.url_download] + n.external_references.filter(e, (string(e.type) in ['VCS', 'DOWNLOAD', 'DISTRIBUTION_INTAKE'] || e.url.matches('(?i)^(git|hg|svn|bzr|cvs)(\\\\+[a-z]+)?://'))).map(e, e.url) : [])).flatten()).flatten().filter(u, u.matches('^[A-Za-z][A-Za-z0-9+.-]*://') \u0026\u0026 !u.matches('(?i)^([a-z0-9.-]+\\\\+)?(https|ssh|sftp|ftps)://'))"
         }
       }
     },

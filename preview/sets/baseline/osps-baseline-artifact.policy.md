@@ -683,8 +683,8 @@ context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c,
 ```
 
 **Outputs:**
-- `components`: `dyn(sboms).map(s, size(s.get_node_list().get_root_nodes()))`
-- `unencrypted`: `dyn(sboms).map(s, s.get_node_list().get_root_nodes().map(n, ((context.urls !=...`
+- `components`: `sboms.map(s, size(s.get_node_list().get_root_nodes()))`
+- `unencrypted`: `sboms.map(s, s.get_node_list().get_root_nodes().map(n, ((context.urls != 'dis...`
 
 **On pass:** The SBOM lists no URL for the project that is not reached over an encrypted channel, or there is no SBOM to read.
 
@@ -756,8 +756,8 @@ context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c,
 ```
 
 **Outputs:**
-- `components`: `dyn(sboms).map(s, size(s.get_node_list().get_root_nodes()))`
-- `unencrypted`: `dyn(sboms).map(s, s.get_node_list().get_root_nodes().map(n, ((context.urls !=...`
+- `components`: `sboms.map(s, size(s.get_node_list().get_root_nodes()))`
+- `unencrypted`: `sboms.map(s, s.get_node_list().get_root_nodes().map(n, ((context.urls != 'dis...`
 
 **On pass:** The SBOM lists no URL for the project that is not reached over an encrypted channel, or there is no SBOM to read.
 
