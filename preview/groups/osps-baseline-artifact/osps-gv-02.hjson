@@ -2,7 +2,7 @@
     "id": "OSPS-GV-02",
     "meta": {
         "name": "Public Discussion Mechanisms",
-        "description": "The project MUST have one or more mechanisms for public discussions about proposed changes and usage obstacles.\n\nChecked through the attested repository data with the `snappy/repo-issues` policy, which requires issues to be enabled.\n\nThe evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in the same way.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
+        "description": "The project MUST have one or more mechanisms for public discussions about proposed changes and usage obstacles.\n\nThe group takes either of two things, and one is enough:\n\n- the attested repository data shows issues are enabled, with the `snappy/repo-issues` policy, or\n- the project's SBOM points to a place for discussion, with the `sbom-has-reference` policy: an external reference to an issue tracker, a mailing list, a chat, a social channel or a support page on the component the SBOM describes.\n\nThe repository data is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in SPDX or CycloneDX: the reference to the version control repository of the component the SBOM describes.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
         "min_ampel_version": "v1.6",
         "controls": [
             {
@@ -85,8 +85,24 @@
                             ]
                         }
                     ]
+                },
+                {
+                    "id": "sbom-has-discussion-channel",
+                    "source": {
+                        "location": {
+                            "uri": "$/preview/sbom/sbom-has-reference.json"
+                        }
+                    },
+                    "context": {
+                        "types": {
+                            "value": "ISSUE_TRACKER,MAILING_LIST,CHAT,SOCIAL,SUPPORT"
+                        }
+                    }
                 }
-            ]
+            ],
+            "meta": {
+                "assert_mode": "OR"
+            }
         }
     ]
 }

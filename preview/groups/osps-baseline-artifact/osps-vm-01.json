@@ -1,7 +1,23 @@
 {
   "blocks": [
     {
+      "meta": {
+        "assertMode": "OR"
+      },
       "policies": [
+        {
+          "context": {
+            "types": {
+              "value": "SECURITY_POLICY"
+            }
+          },
+          "id": "sbom-has-security-policy",
+          "source": {
+            "location": {
+              "uri": "$/preview/sbom/sbom-has-reference.json"
+            }
+          }
+        },
         {
           "source": {
             "location": {
@@ -53,14 +69,14 @@
         "id": "01"
       }
     ],
-    "description": "The project documentation MUST include a policy for coordinated vulnerability disclosure, with a clear timeframe for response.\n\nChecked through the release SBOM with the `sbom/sbom-contains-security-md` policy, which looks for a `SECURITY.md` file.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
+    "description": "The project documentation MUST include a policy for coordinated vulnerability disclosure, with a clear timeframe for response.\n\nThe group reads the project's SBOM in either of two ways, and one is enough:\n\n- the SBOM points to the security policy, with the `sbom-has-reference` policy: an external reference of type `SECURITY_POLICY` on the component the SBOM describes, or\n- the SBOM lists the security policy among the files of the repository, with the `sbom/sbom-contains-security-md` policy, which looks for a `SECURITY.md` file.\n\nNeither reads the policy, so the timeframe for response is not checked.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Coordinated Vulnerability Disclosure Policy",
     "origin": {
       "digest": {
-        "sha256": "29c456714a8910f17f84744b1b9d12935f43c7ac3e792b0d98ad01664a08979a",
-        "sha512": "6a3bba2377058541b612f66d60b1c5bd276a8f8a7180f844b29499c0271af119363e01f4bede2c4e94367440ef72a63e0afa2b1a1cbc7d50097f04e58e7030c5"
+        "sha256": "ff67e7d0ca8a5bde0c2f4d5cdf994e7f99a0317d8aff3f892eb20f2c00c6acc4",
+        "sha512": "f15cdc3c4a5b69003b754cd036ea73f1e94a631cf356ac48c5259b47baff233fbd44217020aa35864d884709ba9ae0f37f778c8acc2f33269d50a346b9ed5470"
       },
       "name": "OSPS-VM-01"
     }

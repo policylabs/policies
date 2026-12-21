@@ -2,7 +2,7 @@
     "id": "OSPS-DO-02",
     "meta": {
         "name": "Defect Reporting Mechanism",
-        "description": "The project documentation MUST include a guide for reporting defects.\n\nChecked through the project's Security Insights data with the `security-insights/vulnerability-reporting` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
+        "description": "When the project has made a release, the project documentation MUST include a guide for reporting defects.\n\nThe group takes either of two documents, and one is enough:\n\n- the project's SBOM points to its issue tracker, with the `sbom-has-reference` policy: an external reference of type `ISSUE_TRACKER` on the component the SBOM describes, or\n- its Security Insights file says how vulnerabilities are reported, with the `security-insights/vulnerability-reporting` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
         "min_ampel_version": "v1.6",
         "controls": [
             {
@@ -46,7 +46,23 @@
     ],
     "blocks": [
         {
+            "meta": {
+                "assert_mode": "OR"
+            },
             "policies": [
+                {
+                    "id": "sbom-has-issue-tracker",
+                    "source": {
+                        "location": {
+                            "uri": "$/preview/sbom/sbom-has-reference.json"
+                        }
+                    },
+                    "context": {
+                        "types": {
+                            "value": "ISSUE_TRACKER"
+                        }
+                    }
+                },
                 {
                     "source": {
                         "location": {

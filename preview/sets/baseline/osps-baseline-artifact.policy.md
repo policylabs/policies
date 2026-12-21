@@ -14,7 +14,7 @@ The controls whose evidence is about the artifact itself are checked on it with 
 | **ID** | `OSPS-ARTIFACT` |
 | **Enforce** | ON |
 | **Policies** | 0 |
-| **Groups** | 37 |
+| **Groups** | 38 |
 
 ## Structure
 
@@ -22,8 +22,9 @@ The controls whose evidence is about the artifact itself are checked on it with 
 flowchart TD
     S["📦 OSPS-ARTIFACT"]
     S --> G0["📂 OSPS-AC-01"]
-    G0 --> G0_B0["⚡ Block 1"]
+    G0 --> G0_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G0_B0 --> G0_B0_P0["🛡️ Hosted on GitHub"]
+    G0_B0 --> G0_B0_P1["🛡️ Source on GitHub"]
     S --> G1["📂 OSPS-AC-02"]
     G1 --> G1_B0["⚡ Block 1"]
     G1_B0 --> G1_B0_P0["🛡️ Organization Data Available"]
@@ -46,8 +47,10 @@ flowchart TD
     G6_M --> G6_B1["⚡ distribution-channels"]
     G6_B1 --> G6_B1_P0["🛡️ Encrypted Project Channels"]
     S --> G7["📂 OSPS-BR-04"]
-    G7 --> G7_B0["⚡ Block 1"]
-    G7_B0 --> G7_B0_P0["🛡️ Changelog in SBOM"]
+    G7 --> G7_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G7_B0 --> G7_B0_P0["🛡️ Project Reference in SBOM"]
+    G7_B0 --> G7_B0_P1["🛡️ Changelog in SBOM"]
+    G7_B0 --> G7_B0_P2["🛡️ Changelog Linked"]
     S --> G8["📂 OSPS-BR-05"]
     G8 --> G8_B0["⚡ Block 1"]
     G8_B0 --> G8_B0_P0["🛡️ Dependency Lockfile in SBOM"]
@@ -55,99 +58,113 @@ flowchart TD
     G9 --> G9_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G9_B0 --> G9_B0_P0["🛡️ SLSA Provenance Available"]
     G9_B0 --> G9_B0_P1["🛡️ SBOM as a Signed Manifest"]
-    S --> G10["📂 OSPS-DO-01"]
+    S --> G10["📂 OSPS-BR-07"]
     G10 --> G10_B0["⚡ Block 1"]
-    G10_B0 --> G10_B0_P0["🛡️ Documentation Linked"]
-    S --> G11["📂 OSPS-DO-02"]
-    G11 --> G11_B0["⚡ Block 1"]
-    G11_B0 --> G11_B0_P0["🛡️ Vulnerability Reports Accepted"]
-    S --> G12["📂 OSPS-DO-03"]
-    G12 --> G12_B0["⚡ Block 1"]
-    G12_B0 --> G12_B0_P0["🛡️ Signature Verification Instructions"]
-    S --> G13["📂 OSPS-DO-04"]
+    G10_B0 --> G10_B0_P0["🛡️ No Secrets in the Repository"]
+    S --> G11["📂 OSPS-DO-01"]
+    G11 --> G11_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G11_B0 --> G11_B0_P0["🛡️ Project Reference in SBOM"]
+    G11_B0 --> G11_B0_P1["🛡️ Documentation Linked"]
+    S --> G12["📂 OSPS-DO-02"]
+    G12 --> G12_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G12_B0 --> G12_B0_P0["🛡️ Project Reference in SBOM"]
+    G12_B0 --> G12_B0_P1["🛡️ Vulnerability Reports Accepted"]
+    S --> G13["📂 OSPS-DO-03"]
     G13 --> G13_B0["⚡ Block 1"]
-    G13_B0 --> G13_B0_P0["🛡️ OpenEoX Data Available"]
-    S --> G14["📂 OSPS-DO-05"]
-    G14 --> G14_B0["⚡ Block 1"]
-    G14_B0 --> G14_B0_P0["🛡️ OpenEoX Data Available"]
-    S --> G15["📂 OSPS-DO-06"]
-    G15 --> G15_B0["⚡ Block 1"]
-    G15_B0 --> G15_B0_P0["🛡️ Dependency Policy Linked"]
-    S --> G16["📂 OSPS-GV-01"]
+    G13_B0 --> G13_B0_P0["🛡️ Signature Verification Instructions"]
+    S --> G14["📂 OSPS-DO-04"]
+    G14 --> G14_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G14_B0 --> G14_B0_P0["🛡️ Project Reference in SBOM"]
+    G14_B0 --> G14_B0_P1["🛡️ OpenEoX Data Available"]
+    S --> G15["📂 OSPS-DO-05"]
+    G15 --> G15_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G15_B0 --> G15_B0_P0["🛡️ Project Reference in SBOM"]
+    G15_B0 --> G15_B0_P1["🛡️ OpenEoX Data Available"]
+    S --> G16["📂 OSPS-DO-06"]
     G16 --> G16_B0["⚡ Block 1"]
-    G16_B0 --> G16_B0_P0["🛡️ Administrators Listed"]
-    S --> G17["📂 OSPS-GV-02"]
+    G16_B0 --> G16_B0_P0["🛡️ Dependency Policy Linked"]
+    S --> G17["📂 OSPS-GV-01"]
     G17 --> G17_B0["⚡ Block 1"]
-    G17_B0 --> G17_B0_P0["🛡️ Issues Enabled"]
-    S --> G18["📂 OSPS-GV-03"]
-    G18 --> G18_B0["⚡ Block 1"]
-    G18_B0 --> G18_B0_P0["🛡️ Contributing Guide in SBOM"]
-    S --> G19["📂 OSPS-GV-04"]
+    G17_B0 --> G17_B0_P0["🛡️ Administrators Listed"]
+    S --> G18["📂 OSPS-GV-02"]
+    G18 --> G18_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G18_B0 --> G18_B0_P0["🛡️ Issues Enabled"]
+    G18_B0 --> G18_B0_P1["🛡️ Project Reference in SBOM"]
+    S --> G19["📂 OSPS-GV-03"]
     G19 --> G19_B0["⚡ Block 1"]
-    G19_B0 --> G19_B0_P0["🛡️ Not Implemented"]
-    S --> G20["📂 OSPS-LE-02"]
+    G19_B0 --> G19_B0_P0["🛡️ Contributing Guide in SBOM"]
+    S --> G20["📂 OSPS-GV-04"]
     G20 --> G20_B0["⚡ Block 1"]
-    G20_B0 --> G20_B0_P0["🛡️ Open Source Licenses"]
-    S --> G21["📂 OSPS-LE-03"]
+    G20_B0 --> G20_B0_P0["🛡️ Not Implemented"]
+    S --> G21["📂 OSPS-LE-02"]
     G21 --> G21_B0["⚡ Block 1"]
-    G21_B0 --> G21_B0_P0["🛡️ License File in SBOM"]
-    S --> G22["📂 OSPS-QA-01"]
+    G21_B0 --> G21_B0_P0["🛡️ Open Source Licenses"]
+    S --> G22["📂 OSPS-LE-03"]
     G22 --> G22_B0["⚡ Block 1"]
-    G22_B0 --> G22_B0_P0["🛡️ Public Git Repository"]
-    S --> G23["📂 OSPS-QA-02"]
+    G22_B0 --> G22_B0_P0["🛡️ License File in SBOM"]
+    S --> G23["📂 OSPS-QA-01"]
     G23 --> G23_B0["⚡ Block 1"]
-    G23_B0 --> G23_B0_P0["🛡️ SBOM Available"]
-    S --> G24["📂 OSPS-QA-03"]
+    G23_B0 --> G23_B0_P0["🛡️ Public Git Repository"]
+    S --> G24["📂 OSPS-QA-02"]
     G24 --> G24_B0["⚡ Block 1"]
-    G24_B0 --> G24_B0_P0["🛡️ Status Checks Required"]
-    S --> G25["📂 OSPS-QA-04"]
+    G24_B0 --> G24_B0_P0["🛡️ SBOM Available"]
+    S --> G25["📂 OSPS-QA-03"]
     G25 --> G25_B0["⚡ Block 1"]
-    G25_B0 --> G25_B0_P0["🛡️ Subprojects Declared"]
-    S --> G26["📂 OSPS-QA-05"]
+    G25_B0 --> G25_B0_P0["🛡️ Status Checks Required"]
+    S --> G26["📂 OSPS-QA-04"]
     G26 --> G26_B0["⚡ Block 1"]
-    G26_B0 --> G26_B0_P0["🛡️ No Binary Artifacts"]
-    S --> G27["📂 OSPS-QA-06"]
+    G26_B0 --> G26_B0_P0["🛡️ Subprojects Declared"]
+    S --> G27["📂 OSPS-QA-05"]
     G27 --> G27_B0["⚡ Block 1"]
-    G27_B0 --> G27_B0_P0["🛡️ Tests Pass"]
-    S --> G28["📂 OSPS-QA-07"]
+    G27_B0 --> G27_B0_P0["🛡️ No Binary Artifacts"]
+    S --> G28["📂 OSPS-QA-06"]
     G28 --> G28_B0["⚡ Block 1"]
-    G28_B0 --> G28_B0_P0["🛡️ Code Review Required"]
-    S --> G29["📂 OSPS-SA-01"]
+    G28_B0 --> G28_B0_P0["🛡️ Tests Pass"]
+    S --> G29["📂 OSPS-QA-07"]
     G29 --> G29_B0["⚡ Block 1"]
-    G29_B0 --> G29_B0_P0["🛡️ Not Implemented"]
-    S --> G30["📂 OSPS-SA-02"]
+    G29_B0 --> G29_B0_P0["🛡️ Code Review Required"]
+    S --> G30["📂 OSPS-SA-01"]
     G30 --> G30_B0["⚡ Block 1"]
     G30_B0 --> G30_B0_P0["🛡️ Not Implemented"]
-    S --> G31["📂 OSPS-SA-03"]
+    S --> G31["📂 OSPS-SA-02"]
     G31 --> G31_B0["⚡ Block 1"]
-    G31_B0 --> G31_B0_P0["🛡️ Security Assessments Listed"]
-    S --> G32["📂 OSPS-VM-01"]
-    G32 --> G32_B0["⚡ Block 1"]
-    G32_B0 --> G32_B0_P0["🛡️ Security Policy in SBOM"]
-    S --> G33["📂 OSPS-VM-02"]
-    G33 --> G33_B0["⚡ Block 1"]
-    G33_B0 --> G33_B0_P0["🛡️ Vulnerability Reporting Contact"]
-    S --> G34["📂 OSPS-VM-04"]
-    G34 --> G34_M{"ANY block passing suffices"}
-    G34_M --> G34_B0["⚡ Block 1"]
-    G34_B0 --> G34_B0_P0["🛡️ Vulnerabilities Published and Vexed"]
-    G34_M --> G34_B1["⚡ Block 2"]
-    G34_B1 --> G34_B1_P0["🛡️ No Grype Vulnerabilities"]
-    G34_M --> G34_B2["⚡ Block 3"]
-    G34_B2 --> G34_B2_P0["🛡️ No Trivy Vulnerabilities"]
-    S --> G35["📂 OSPS-VM-05"]
-    G35 --> G35_B0["⚡ Block 1"]
-    G35_B0 --> G35_B0_P0["🛡️ No Exploitable Vulnerabilities"]
-    S --> G36["📂 OSPS-VM-06"]
+    G31_B0 --> G31_B0_P0["🛡️ Not Implemented"]
+    S --> G32["📂 OSPS-SA-03"]
+    G32 --> G32_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G32_B0 --> G32_B0_P0["🛡️ Project Reference in SBOM"]
+    G32_B0 --> G32_B0_P1["🛡️ Security Assessments Listed"]
+    S --> G33["📂 OSPS-VM-01"]
+    G33 --> G33_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G33_B0 --> G33_B0_P0["🛡️ Project Reference in SBOM"]
+    G33_B0 --> G33_B0_P1["🛡️ Security Policy in SBOM"]
+    S --> G34["📂 OSPS-VM-02"]
+    G34 --> G34_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G34_B0 --> G34_B0_P0["🛡️ Project Reference in SBOM"]
+    G34_B0 --> G34_B0_P1["🛡️ Vulnerability Reporting Contact"]
+    S --> G35["📂 OSPS-VM-04"]
+    G35 --> G35_M{"ANY block passing suffices"}
+    G35_M --> G35_B0["⚡ Block 1"]
+    G35_B0 --> G35_B0_P0["🛡️ Vulnerabilities Published and Vexed"]
+    G35_M --> G35_B1["⚡ Block 2"]
+    G35_B1 --> G35_B1_P0["🛡️ No Grype Vulnerabilities"]
+    G35_M --> G35_B2["⚡ Block 3"]
+    G35_B2 --> G35_B2_P0["🛡️ No Trivy Vulnerabilities"]
+    S --> G36["📂 OSPS-VM-05"]
     G36 --> G36_B0["⚡ Block 1"]
-    G36_B0 --> G36_B0_P0["🛡️ SAST Tooling in Use"]
+    G36_B0 --> G36_B0_P0["🛡️ No Exploitable Vulnerabilities"]
+    S --> G37["📂 OSPS-VM-06"]
+    G37 --> G37_B0["⚡ Block 1"]
+    G37_B0 --> G37_B0_P0["🛡️ SAST Tooling in Use"]
 ```
 
 ## Use MFA for Sensitive Actions
 
 The project's version control system MUST require multi-factor authentication for collaborators modifying the project repository settings or accessing sensitive data.
 
-Checked through the repository's SLSA source provenance with the `slsa-source/ghorg` policy, which establishes that the repository is hosted in a GitHub organization.
+GitHub requires two-factor authentication of those who contribute code, so the control is met by a repository that is on GitHub. The group establishes that it is in one of two ways, and either is enough:
+
+- the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool) is of a repository on GitHub, with the `slsa-source/ghorg` policy, or
+- its SBOM, in SPDX or CycloneDX, names a repository on GitHub as the source of what it describes, with the `sbom-source-on-github` policy.
 
 This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
@@ -165,11 +182,12 @@ This is the group for an artifact. Its evidence is about the commit the artifact
 ```mermaid
 flowchart TD
     G["📂 OSPS-AC-01"]
-    G --> G_B0["⚡ Block 1"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G_B0 --> G_B0_P0["🛡️ Hosted on GitHub"]
+    G_B0 --> G_B0_P1["🛡️ Source on GitHub"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
 
 #### Hosted on GitHub
 
@@ -209,6 +227,50 @@ outputs.org.name.indexOf('github.com') == 0
 
 **On fail:** The source provenance is not of a repository on GitHub.
 **Guidance:** The policies that read GitHub settings need the repository to be on github.com. Check the repository the SLSA source provenance was generated for.
+
+#### Source on GitHub
+
+Checks that **the code the SBOM describes is on GitHub**, by reading the reference to its repository in the SBOM.
+
+The policy looks at the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one has a reference to a version control repository on `github.com`: an external reference of the version control type, or one written for a version control tool, as `git+https://github.com/owner/repo`, with or without the revision after an `@`. The repositories found are listed in the `repositories` output.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX 2, SPDX 3 and CycloneDX documents are handled alike. This is the next version of the policy: the one in the main tree reads SPDX 2 documents only.
+
+It answers the same question as `slsa-source/ghorg` does from the SLSA source provenance, for a commit that has an SBOM and no source provenance.
+
+It fails when the repository is on another host, when the SBOM names no repository and when there is no SBOM. The references of the dependencies are not read.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `sbom-source-on-github` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Tenets
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
+- `https://cyclonedx.org/bom`
+
+**Evaluation:**
+```cel
+outputs.repositories.exists(u, u.matches('^(git[+])?(https|ssh)://(git@)?github[.]com/[^/@]+/[^/@]+'))
+```
+
+**Outputs:**
+- `repositories`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
+
+**On pass:** The SBOM names a repository on GitHub as the source of what it describes.
+
+**On fail:** The SBOM does not name a repository on GitHub as the source of what it describes.
+**Guidance:** Generate the SBOM of the repository with a reference to it, as unpack does, and publish it in an attestation whose subject is the commit. The policies that rely on GitHub need the repository to be on github.com.
 
 
 ## Restrict Collaborator Permissions
@@ -784,7 +846,13 @@ context.urls in ['all', 'channels', 'distribution'] && size(outputs.unencrypted)
 
 All releases MUST provide a descriptive log of functional and security modifications.
 
-Checked through the release SBOM with the `sbom/sbom-contains-changelog` policy, which looks for a changelog among the project's files.
+The group takes any of three things, and one is enough:
+
+- the project's SBOM points to its release notes, with the `sbom-has-reference` policy: an external reference of type `RELEASE_NOTES` or `RELEASE_HISTORY` on the component the SBOM describes,
+- the SBOM lists a changelog among the files of the repository, with the `sbom/sbom-contains-changelog` policy, or
+- the project's Security Insights file says where the changelog is, with the `security-insights/changelog` policy.
+
+None of them reads the log, so what it describes is not checked.
 
 This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
@@ -802,11 +870,66 @@ This is the group for an artifact. Its evidence is about the commit the artifact
 ```mermaid
 flowchart TD
     G["📂 OSPS-BR-04"]
-    G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ Changelog in SBOM"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G_B0 --> G_B0_P0["🛡️ Project Reference in SBOM"]
+    G_B0 --> G_B0_P1["🛡️ Changelog in SBOM"]
+    G_B0 --> G_B0_P2["🛡️ Changelog Linked"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
+
+#### Project Reference in SBOM
+
+Checks that **the SBOM points to a resource of the project**: an external reference of a given type, as its issue tracker, its security policy or its release notes.
+
+SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
+
+**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+
+**Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
+
+**What it shows.** That the project points somewhere, not what is there: the URL is not fetched. The references of the dependencies are not read.
+
+It fails when no top-level component has a reference of the types asked for, and when there is no SBOM.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `sbom-has-release-notes` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `types` |  | no |  |
+
+##### Tenets
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
+- `https://cyclonedx.org/bom`
+
+**Evaluation:**
+```cel
+size(outputs.types) > 0 && size(outputs.found) > 0
+```
+
+**Outputs:**
+- `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
+- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+
+**On pass:** The SBOM has a reference of the type asked for in the component it describes.
+
+**On fail:** The SBOM has no reference of the type asked for in the component it describes.
+**Guidance:** Generate the SBOM with an external reference of that type on the component it describes, in CycloneDX or SPDX 3: its issue tracker, its security policy or whichever resource the check is for.
 
 #### Changelog in SBOM
 
@@ -855,6 +978,40 @@ size(outputs["files"]) > 0
 
 **On fail:** Could not find a changelog among the files in the SBOM.
 **Guidance:** Keep a log of the changes of each release in a CHANGELOG.md file at the top of the repository or in docs/. If the file is there, check that the SBOM lists the project's files.
+
+#### Changelog Linked
+
+Reads the project's attested [Security Insights](https://github.com/ossf/security-insights-spec) file. Fails when the release changelog field is not set.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `SI-CHANGELOG` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Tenets
+
+###### Tenet: `01-si`
+
+**Attestation types:**
+- `https://github.com/ossf/security-insights-spec`
+
+**Evaluation:**
+```cel
+outputs.changelog != '' 
+```
+
+**Outputs:**
+- `changelog`: `has(predicates[0].data.repository) ? (has(predicates[0].data.repository.relea...`
+
+**On pass:** Found a changelog entry in the project's security insights file.
+
+**On fail:** Could not detect a changelog file in the security insights file.
+**Guidance:** Add a changelog entry to your SI file under repository.release.changelog
 
 
 ## Standardized Dependency Tooling
@@ -1066,11 +1223,106 @@ outputs.assets > 0 && size(outputs.missing) == 0
 **Guidance:** Generate the SBOM with the hash of each asset it describes: the checksums of an SPDX package, the hashes of a CycloneDX component. The components at fault are in the `missing` output.
 
 
+## Secure Secrets and Credentials
+
+The project MUST prevent the unintentional storage of unencrypted sensitive data, such as secrets and credentials, in the version control system.
+
+Checked through the SBOM of the repository with the `no-secrets` policy, which looks among the files the SBOM lists for those named as the files that keep secrets are: private keys, environment files, credentials of tools and services.
+
+The files are not read, so the group finds the file committed by mistake and not the secret written into a source file. The control also asks for a policy on how the secrets of the project are managed, which is not checked.
+
+This is the group for an artifact. The SBOM that lists the files is that of the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
+
+### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | PolicyGroup |
+| **ID** | `OSPS-BR-07` |
+| **Blocks** | 1 |
+| **Enforce** | ON |
+
+### Structure
+
+```mermaid
+flowchart TD
+    G["📂 OSPS-BR-07"]
+    G --> G_B0["⚡ Block 1"]
+    G_B0 --> G_B0_P0["🛡️ No Secrets in the Repository"]
+```
+
+### Block: `block-1` (assert: AND)
+
+#### No Secrets in the Repository
+
+Checks that **the repository of the project holds no file that is known to keep secrets**: private keys, credentials, tokens and the like.
+
+The policy belongs to those about a project: it states one fact and is to read it from every document that can tell. For now there is one, the SBOM. A scan of the repository for secrets is the next.
+
+## The SBOM
+
+The SBOM of a repository lists its files. The policy reads them through [protobom](https://github.com/protobom/protobom), so SPDX 2, SPDX 3 and CycloneDX documents are handled alike, and fails when a file is named as those that keep secrets are:
+
+| Kind | Names |
+|---|---|
+| Environment files | `.env` and `.env.*`, as `.env.local` or `.env.production`. Not the examples: `.env.example`, `.env.sample`, `.env.template`, `.env.dist`, `.env.defaults` |
+| SSH private keys | `id_rsa`, `id_dsa`, `id_ecdsa`, `id_ed25519` |
+| Keys and key stores | `*.key`, `*.p12`, `*.pfx`, `*.jks`, `*.keystore`, `*.ppk`, `*.kdbx` |
+| Credentials of tools | `.pypirc`, `.netrc`, `.git-credentials`, `.htpasswd`, `.dockercfg`, `.docker/config.json`, `.aws/credentials`, `kubeconfig`, `.kube/config` |
+| Credentials of services | `credentials.json`, `client_secret*.json`, `service-account*.json`, `secret.yaml`, `secrets.yaml` and the same in JSON and TOML |
+| Terraform state | `*.tfstate`, `*.tfstate.backup` |
+
+The names are matched in any directory and in any case.
+
+**The files are not read.** The policy tells from the name alone, so it finds the file that was committed by mistake and not the token pasted into a source file. A file named so that holds no secret fails it too: a key used as a test fixture, for example. The context value `ignore` takes those out.
+
+The SBOM has to list files. One that lists none says nothing about the repository, and fails.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `project-no-secrets` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `ignore` | string | no | `` |
+
+##### Tenets
+
+###### Tenet: `01-sbom`
+
+**Evaluation:**
+```cel
+outputs.files > 0 && size(outputs.secrets) == 0
+```
+
+**Outputs:**
+- `files`: `size(sboms.map(s, s.get_node_list().get_nodes().filter(n, string(n.type) == '...`
+- `secrets`: `sboms.map(s, s.get_node_list().get_nodes().filter(n, string(n.type) == 'FILE'...`
+
+**On pass:** The SBOM lists the files of the repository, and none is named as the files that keep secrets are.
+
+**On fail:** The SBOM lists a file named as those that keep secrets are, or it lists no files.
+**Guidance:** Take the file out of the repository and its history, and replace the secret it held: once pushed, it is to be taken as disclosed. Add the name to .gitignore. If the file holds no secret, name its path in the ignore context value. If the SBOM lists no files, generate it from the repository.
+
+
 ## User Guides Published
 
 The project documentation MUST provide user guides for all basic functionality.
 
-Checked through the project's Security Insights data with the `security-insights/has-documentation` policy.
+The group takes either of two documents, and one is enough:
+
+- the project's SBOM points to its documentation, with the `sbom-has-reference` policy: an external reference of type `DOCUMENTATION` on the component the SBOM describes, or
+- its Security Insights file links to the detailed guide of the project, with the `security-insights/has-documentation` policy.
+
+Neither follows the link, so what the documentation covers is not checked.
 
 This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
@@ -1088,11 +1340,65 @@ This is the group for an artifact. Its evidence is about the commit the artifact
 ```mermaid
 flowchart TD
     G["📂 OSPS-DO-01"]
-    G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ Documentation Linked"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G_B0 --> G_B0_P0["🛡️ Project Reference in SBOM"]
+    G_B0 --> G_B0_P1["🛡️ Documentation Linked"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
+
+#### Project Reference in SBOM
+
+Checks that **the SBOM points to a resource of the project**: an external reference of a given type, as its issue tracker, its security policy or its release notes.
+
+SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
+
+**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+
+**Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
+
+**What it shows.** That the project points somewhere, not what is there: the URL is not fetched. The references of the dependencies are not read.
+
+It fails when no top-level component has a reference of the types asked for, and when there is no SBOM.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `sbom-has-documentation` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `types` |  | no |  |
+
+##### Tenets
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
+- `https://cyclonedx.org/bom`
+
+**Evaluation:**
+```cel
+size(outputs.types) > 0 && size(outputs.found) > 0
+```
+
+**Outputs:**
+- `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
+- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+
+**On pass:** The SBOM has a reference of the type asked for in the component it describes.
+
+**On fail:** The SBOM has no reference of the type asked for in the component it describes.
+**Guidance:** Generate the SBOM with an external reference of that type on the component it describes, in CycloneDX or SPDX 3: its issue tracker, its security policy or whichever resource the check is for.
 
 #### Documentation Linked
 
@@ -1150,9 +1456,12 @@ outputs["docs"] != ""
 
 ## Defect Reporting Mechanism
 
-The project documentation MUST include a guide for reporting defects.
+When the project has made a release, the project documentation MUST include a guide for reporting defects.
 
-Checked through the project's Security Insights data with the `security-insights/vulnerability-reporting` policy.
+The group takes either of two documents, and one is enough:
+
+- the project's SBOM points to its issue tracker, with the `sbom-has-reference` policy: an external reference of type `ISSUE_TRACKER` on the component the SBOM describes, or
+- its Security Insights file says how vulnerabilities are reported, with the `security-insights/vulnerability-reporting` policy.
 
 This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
@@ -1170,11 +1479,65 @@ This is the group for an artifact. Its evidence is about the commit the artifact
 ```mermaid
 flowchart TD
     G["📂 OSPS-DO-02"]
-    G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ Vulnerability Reports Accepted"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G_B0 --> G_B0_P0["🛡️ Project Reference in SBOM"]
+    G_B0 --> G_B0_P1["🛡️ Vulnerability Reports Accepted"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
+
+#### Project Reference in SBOM
+
+Checks that **the SBOM points to a resource of the project**: an external reference of a given type, as its issue tracker, its security policy or its release notes.
+
+SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
+
+**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+
+**Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
+
+**What it shows.** That the project points somewhere, not what is there: the URL is not fetched. The references of the dependencies are not read.
+
+It fails when no top-level component has a reference of the types asked for, and when there is no SBOM.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `sbom-has-issue-tracker` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `types` |  | no |  |
+
+##### Tenets
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
+- `https://cyclonedx.org/bom`
+
+**Evaluation:**
+```cel
+size(outputs.types) > 0 && size(outputs.found) > 0
+```
+
+**Outputs:**
+- `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
+- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+
+**On pass:** The SBOM has a reference of the type asked for in the component it describes.
+
+**On fail:** The SBOM has no reference of the type asked for in the component it describes.
+**Guidance:** Generate the SBOM with an external reference of that type on the component it describes, in CycloneDX or SPDX 3: its issue tracker, its security policy or whichever resource the check is for.
 
 #### Vulnerability Reports Accepted
 
@@ -1309,7 +1672,12 @@ outputs['verify'] != ''
 
 The project documentation MUST include a descriptive statement about the scope and duration of support for each release.
 
-Checked with the `openeox/has-openeox` policy, which requires an OpenEoX statement describing the release's end of support.
+The group takes either of two documents, and one is enough:
+
+- the project's SBOM points to its end of life notice, with the `sbom-has-reference` policy: an external reference of type `EOL_NOTICE` on the component the SBOM describes, or
+- an attested [OpenEoX](https://openeox.org) document about it, with the `openeox/has-openeox` policy.
+
+SPDX 3 has a reference type for the end of life notice and CycloneDX has none, so a CycloneDX SBOM does not meet the first. Neither policy reads the dates, only that the statement is there.
 
 This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
@@ -1327,11 +1695,65 @@ This is the group for an artifact. Its evidence is about the commit the artifact
 ```mermaid
 flowchart TD
     G["📂 OSPS-DO-04"]
-    G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ OpenEoX Data Available"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G_B0 --> G_B0_P0["🛡️ Project Reference in SBOM"]
+    G_B0 --> G_B0_P1["🛡️ OpenEoX Data Available"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
+
+#### Project Reference in SBOM
+
+Checks that **the SBOM points to a resource of the project**: an external reference of a given type, as its issue tracker, its security policy or its release notes.
+
+SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
+
+**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+
+**Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
+
+**What it shows.** That the project points somewhere, not what is there: the URL is not fetched. The references of the dependencies are not read.
+
+It fails when no top-level component has a reference of the types asked for, and when there is no SBOM.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `sbom-has-eol-notice` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `types` |  | no |  |
+
+##### Tenets
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
+- `https://cyclonedx.org/bom`
+
+**Evaluation:**
+```cel
+size(outputs.types) > 0 && size(outputs.found) > 0
+```
+
+**Outputs:**
+- `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
+- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+
+**On pass:** The SBOM has a reference of the type asked for in the component it describes.
+
+**On fail:** The SBOM has no reference of the type asked for in the component it describes.
+**Guidance:** Generate the SBOM with an external reference of that type on the component it describes, in CycloneDX or SPDX 3: its issue tracker, its security policy or whichever resource the check is for.
 
 #### OpenEoX Data Available
 
@@ -1372,7 +1794,12 @@ size(predicates) > 0
 
 The project documentation MUST provide a descriptive statement when releases or versions will no longer receive security updates.
 
-Checked with the `openeox/has-openeox` policy, which requires an OpenEoX statement describing the release's end of support.
+The group takes either of two documents, and one is enough:
+
+- the project's SBOM points to its end of life notice, with the `sbom-has-reference` policy: an external reference of type `EOL_NOTICE` on the component the SBOM describes, or
+- an attested [OpenEoX](https://openeox.org) document about it, with the `openeox/has-openeox` policy.
+
+SPDX 3 has a reference type for the end of life notice and CycloneDX has none, so a CycloneDX SBOM does not meet the first. Neither policy reads the dates, only that the statement is there.
 
 This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
@@ -1390,11 +1817,65 @@ This is the group for an artifact. Its evidence is about the commit the artifact
 ```mermaid
 flowchart TD
     G["📂 OSPS-DO-05"]
-    G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ OpenEoX Data Available"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G_B0 --> G_B0_P0["🛡️ Project Reference in SBOM"]
+    G_B0 --> G_B0_P1["🛡️ OpenEoX Data Available"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
+
+#### Project Reference in SBOM
+
+Checks that **the SBOM points to a resource of the project**: an external reference of a given type, as its issue tracker, its security policy or its release notes.
+
+SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
+
+**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+
+**Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
+
+**What it shows.** That the project points somewhere, not what is there: the URL is not fetched. The references of the dependencies are not read.
+
+It fails when no top-level component has a reference of the types asked for, and when there is no SBOM.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `sbom-has-eol-notice` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `types` |  | no |  |
+
+##### Tenets
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
+- `https://cyclonedx.org/bom`
+
+**Evaluation:**
+```cel
+size(outputs.types) > 0 && size(outputs.found) > 0
+```
+
+**Outputs:**
+- `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
+- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+
+**On pass:** The SBOM has a reference of the type asked for in the component it describes.
+
+**On fail:** The SBOM has no reference of the type asked for in the component it describes.
+**Guidance:** Generate the SBOM with an external reference of that type on the component it describes, in CycloneDX or SPDX 3: its issue tracker, its security policy or whichever resource the check is for.
 
 #### OpenEoX Data Available
 
@@ -1567,9 +2048,12 @@ outputs.admins.found && size(outputs.admins.admins) > 0
 
 The project MUST have one or more mechanisms for public discussions about proposed changes and usage obstacles.
 
-Checked through the attested repository data with the `snappy/repo-issues` policy, which requires issues to be enabled.
+The group takes either of two things, and one is enough:
 
-The evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in the same way.
+- the attested repository data shows issues are enabled, with the `snappy/repo-issues` policy, or
+- the project's SBOM points to a place for discussion, with the `sbom-has-reference` policy: an external reference to an issue tracker, a mailing list, a chat, a social channel or a support page on the component the SBOM describes.
+
+The repository data is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in SPDX or CycloneDX: the reference to the version control repository of the component the SBOM describes.
 
 This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
@@ -1587,11 +2071,12 @@ This is the group for an artifact. Its evidence is about the commit the artifact
 ```mermaid
 flowchart TD
     G["📂 OSPS-GV-02"]
-    G --> G_B0["⚡ Block 1"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G_B0 --> G_B0_P0["🛡️ Issues Enabled"]
+    G_B0 --> G_B0_P1["🛡️ Project Reference in SBOM"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
 
 #### Issues Enabled
 
@@ -1645,6 +2130,59 @@ outputs["issues"]
 
 **On fail:** Issues are not enabled in the repository.
 **Guidance:** Turn on Issues in the settings of the repository, under Features.
+
+#### Project Reference in SBOM
+
+Checks that **the SBOM points to a resource of the project**: an external reference of a given type, as its issue tracker, its security policy or its release notes.
+
+SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
+
+**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+
+**Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
+
+**What it shows.** That the project points somewhere, not what is there: the URL is not fetched. The references of the dependencies are not read.
+
+It fails when no top-level component has a reference of the types asked for, and when there is no SBOM.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `sbom-has-discussion-channel` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `types` |  | no |  |
+
+##### Tenets
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
+- `https://cyclonedx.org/bom`
+
+**Evaluation:**
+```cel
+size(outputs.types) > 0 && size(outputs.found) > 0
+```
+
+**Outputs:**
+- `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
+- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+
+**On pass:** The SBOM has a reference of the type asked for in the component it describes.
+
+**On fail:** The SBOM has no reference of the type asked for in the component it describes.
+**Guidance:** Generate the SBOM with an external reference of that type on the component it describes, in CycloneDX or SPDX 3: its issue tracker, its security policy or whichever resource the check is for.
 
 
 ## Contribution Guide Published
@@ -2594,7 +3132,12 @@ false
 
 The project MUST assess the security posture of all software assets in the project.
 
-Checked through the project's Security Insights data with the `security-insights/assessments` policy.
+The group takes either of two documents, and one is enough:
+
+- the project's SBOM points to a security assessment, with the `sbom-has-reference` policy: an external reference of type `RISK_ASSESSMENT`, `SECURITY_THREAT_MODEL`, `SECURITY_ADVERSARY_MODEL` or `SECURITY_PENTEST_REPORT` on the component the SBOM describes, or
+- its Security Insights file lists its security assessments, with the `security-insights/assessments` policy.
+
+The control asks for a security assessment and, at the highest maturity level, for a threat model too. The group does not tell the two apart: any of them is enough. Neither policy reads the assessment or how old it is.
 
 This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
@@ -2612,11 +3155,65 @@ This is the group for an artifact. Its evidence is about the commit the artifact
 ```mermaid
 flowchart TD
     G["📂 OSPS-SA-03"]
-    G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ Security Assessments Listed"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G_B0 --> G_B0_P0["🛡️ Project Reference in SBOM"]
+    G_B0 --> G_B0_P1["🛡️ Security Assessments Listed"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
+
+#### Project Reference in SBOM
+
+Checks that **the SBOM points to a resource of the project**: an external reference of a given type, as its issue tracker, its security policy or its release notes.
+
+SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
+
+**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+
+**Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
+
+**What it shows.** That the project points somewhere, not what is there: the URL is not fetched. The references of the dependencies are not read.
+
+It fails when no top-level component has a reference of the types asked for, and when there is no SBOM.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `sbom-has-security-assessment` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `types` |  | no |  |
+
+##### Tenets
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
+- `https://cyclonedx.org/bom`
+
+**Evaluation:**
+```cel
+size(outputs.types) > 0 && size(outputs.found) > 0
+```
+
+**Outputs:**
+- `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
+- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+
+**On pass:** The SBOM has a reference of the type asked for in the component it describes.
+
+**On fail:** The SBOM has no reference of the type asked for in the component it describes.
+**Guidance:** Generate the SBOM with an external reference of that type on the component it describes, in CycloneDX or SPDX 3: its issue tracker, its security policy or whichever resource the check is for.
 
 #### Security Assessments Listed
 
@@ -2659,7 +3256,12 @@ size(outputs.assessments) > 0
 
 The project documentation MUST include a policy for coordinated vulnerability disclosure, with a clear timeframe for response.
 
-Checked through the release SBOM with the `sbom/sbom-contains-security-md` policy, which looks for a `SECURITY.md` file.
+The group reads the project's SBOM in either of two ways, and one is enough:
+
+- the SBOM points to the security policy, with the `sbom-has-reference` policy: an external reference of type `SECURITY_POLICY` on the component the SBOM describes, or
+- the SBOM lists the security policy among the files of the repository, with the `sbom/sbom-contains-security-md` policy, which looks for a `SECURITY.md` file.
+
+Neither reads the policy, so the timeframe for response is not checked.
 
 This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
@@ -2677,11 +3279,65 @@ This is the group for an artifact. Its evidence is about the commit the artifact
 ```mermaid
 flowchart TD
     G["📂 OSPS-VM-01"]
-    G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ Security Policy in SBOM"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G_B0 --> G_B0_P0["🛡️ Project Reference in SBOM"]
+    G_B0 --> G_B0_P1["🛡️ Security Policy in SBOM"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
+
+#### Project Reference in SBOM
+
+Checks that **the SBOM points to a resource of the project**: an external reference of a given type, as its issue tracker, its security policy or its release notes.
+
+SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
+
+**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+
+**Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
+
+**What it shows.** That the project points somewhere, not what is there: the URL is not fetched. The references of the dependencies are not read.
+
+It fails when no top-level component has a reference of the types asked for, and when there is no SBOM.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `sbom-has-security-policy` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `types` |  | no |  |
+
+##### Tenets
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
+- `https://cyclonedx.org/bom`
+
+**Evaluation:**
+```cel
+size(outputs.types) > 0 && size(outputs.found) > 0
+```
+
+**Outputs:**
+- `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
+- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+
+**On pass:** The SBOM has a reference of the type asked for in the component it describes.
+
+**On fail:** The SBOM has no reference of the type asked for in the component it describes.
+**Guidance:** Generate the SBOM with an external reference of that type on the component it describes, in CycloneDX or SPDX 3: its issue tracker, its security policy or whichever resource the check is for.
 
 #### Security Policy in SBOM
 
@@ -2734,7 +3390,12 @@ size(outputs["files"]) > 0
 
 The project MUST publish contacts and process for reporting vulnerabilities.
 
-Checked through the project's Security Insights data with the `security-insights/vulnerability-reporting-contact` policy.
+The group takes either of two documents, and one is enough:
+
+- the project's SBOM points to its security contact, with the `sbom-has-reference` policy: an external reference of type `SECURITY_CONTACT` on the component the SBOM describes, or
+- its Security Insights file names who to report a vulnerability to, with the `security-insights/vulnerability-reporting-contact` policy.
+
+CycloneDX has a reference type for the security contact and SPDX has none, so an SPDX SBOM does not meet the first.
 
 This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
@@ -2752,11 +3413,65 @@ This is the group for an artifact. Its evidence is about the commit the artifact
 ```mermaid
 flowchart TD
     G["📂 OSPS-VM-02"]
-    G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ Vulnerability Reporting Contact"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G_B0 --> G_B0_P0["🛡️ Project Reference in SBOM"]
+    G_B0 --> G_B0_P1["🛡️ Vulnerability Reporting Contact"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
+
+#### Project Reference in SBOM
+
+Checks that **the SBOM points to a resource of the project**: an external reference of a given type, as its issue tracker, its security policy or its release notes.
+
+SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
+
+**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+
+**Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
+
+**What it shows.** That the project points somewhere, not what is there: the URL is not fetched. The references of the dependencies are not read.
+
+It fails when no top-level component has a reference of the types asked for, and when there is no SBOM.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `sbom-has-security-contact` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `types` |  | no |  |
+
+##### Tenets
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
+- `https://cyclonedx.org/bom`
+
+**Evaluation:**
+```cel
+size(outputs.types) > 0 && size(outputs.found) > 0
+```
+
+**Outputs:**
+- `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
+- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+
+**On pass:** The SBOM has a reference of the type asked for in the component it describes.
+
+**On fail:** The SBOM has no reference of the type asked for in the component it describes.
+**Guidance:** Generate the SBOM with an external reference of that type on the component it describes, in CycloneDX or SPDX 3: its issue tracker, its security policy or whichever resource the check is for.
 
 #### Vulnerability Reporting Contact
 

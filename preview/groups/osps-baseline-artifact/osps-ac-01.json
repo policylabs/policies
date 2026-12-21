@@ -1,11 +1,21 @@
 {
   "blocks": [
     {
+      "meta": {
+        "assertMode": "OR"
+      },
       "policies": [
         {
           "source": {
             "location": {
               "uri": "$/slsa-source/ghorg.json"
+            }
+          }
+        },
+        {
+          "source": {
+            "location": {
+              "uri": "$/preview/sbom/sbom-source-on-github.json"
             }
           }
         }
@@ -53,14 +63,14 @@
         "id": "01"
       }
     ],
-    "description": "The project's version control system MUST require multi-factor authentication for collaborators modifying the project repository settings or accessing sensitive data.\n\nChecked through the repository's SLSA source provenance with the `slsa-source/ghorg` policy, which establishes that the repository is hosted in a GitHub organization.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
+    "description": "The project's version control system MUST require multi-factor authentication for collaborators modifying the project repository settings or accessing sensitive data.\n\nGitHub requires two-factor authentication of those who contribute code, so the control is met by a repository that is on GitHub. The group establishes that it is in one of two ways, and either is enough:\n\n- the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool) is of a repository on GitHub, with the `slsa-source/ghorg` policy, or\n- its SBOM, in SPDX or CycloneDX, names a repository on GitHub as the source of what it describes, with the `sbom-source-on-github` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Use MFA for Sensitive Actions",
     "origin": {
       "digest": {
-        "sha256": "5a684797d1e6cbc5ed17916fcf064cd501d69d44e0ec4366bf2cdd2cfa597574",
-        "sha512": "bd73e45a73e5523715bf45288f47344eb04fd912e782677332d5640c162ffcc2a57f07c918c6f7f74fc833eb242f3e84b18a9f1834425ecb3e9c2c9091b63dca"
+        "sha256": "c01bde8ed2fa03d94ac6e118bd3664c3c6309b1375691f4321556bb57669d6f0",
+        "sha512": "6607fbffc85c8b422edbe0d59612614e2f25fd99d8b1e742d20e6ba74d5675b8056452b7f2c9b51933d1bc474dff631cf83d812e9363580b30bb6ba9bed6641b"
       },
       "name": "OSPS-AC-01"
     }

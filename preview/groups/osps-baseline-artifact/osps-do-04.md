@@ -2,7 +2,12 @@
 
 The project documentation MUST include a descriptive statement about the scope and duration of support for each release.
 
-Checked with the `openeox/has-openeox` policy, which requires an OpenEoX statement describing the release's end of support.
+The group takes either of two documents, and one is enough:
+
+- the project's SBOM points to its end of life notice, with the `sbom-has-reference` policy: an external reference of type `EOL_NOTICE` on the component the SBOM describes, or
+- an attested [OpenEoX](https://openeox.org) document about it, with the `openeox/has-openeox` policy.
+
+SPDX 3 has a reference type for the end of life notice and CycloneDX has none, so a CycloneDX SBOM does not meet the first. Neither policy reads the dates, only that the statement is there.
 
 This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
@@ -20,11 +25,65 @@ This is the group for an artifact. Its evidence is about the commit the artifact
 ```mermaid
 flowchart TD
     G["📂 OSPS-DO-04"]
-    G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ OpenEoX Data Available"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G_B0 --> G_B0_P0["🛡️ Project Reference in SBOM"]
+    G_B0 --> G_B0_P1["🛡️ OpenEoX Data Available"]
 ```
 
-## Block: `block-1` (assert: AND)
+## Block: `block-1` (assert: OR)
+
+### Project Reference in SBOM
+
+Checks that **the SBOM points to a resource of the project**: an external reference of a given type, as its issue tracker, its security policy or its release notes.
+
+SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
+
+**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+
+**Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
+
+**What it shows.** That the project points somewhere, not what is there: the URL is not fetched. The references of the dependencies are not read.
+
+It fails when no top-level component has a reference of the types asked for, and when there is no SBOM.
+
+#### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `sbom-has-eol-notice` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+#### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `types` |  | no |  |
+
+#### Tenets
+
+##### Tenet: `01`
+
+**Attestation types:**
+- `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
+- `https://cyclonedx.org/bom`
+
+**Evaluation:**
+```cel
+size(outputs.types) > 0 && size(outputs.found) > 0
+```
+
+**Outputs:**
+- `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
+- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+
+**On pass:** The SBOM has a reference of the type asked for in the component it describes.
+
+**On fail:** The SBOM has no reference of the type asked for in the component it describes.
+**Guidance:** Generate the SBOM with an external reference of that type on the component it describes, in CycloneDX or SPDX 3: its issue tracker, its security policy or whichever resource the check is for.
 
 ### OpenEoX Data Available
 

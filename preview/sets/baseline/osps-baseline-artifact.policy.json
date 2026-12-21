@@ -73,6 +73,13 @@
     {
       "source": {
         "location": {
+          "uri": "$/preview/groups/osps-baseline-artifact/osps-br-07.hjson"
+        }
+      }
+    },
+    {
+      "source": {
+        "location": {
           "uri": "$/preview/groups/osps-baseline-artifact/osps-do-01.hjson"
         }
       }
@@ -274,8 +281,8 @@
     "name": "OpenSSF Security Baseline for an Artifact",
     "origin": {
       "digest": {
-        "sha256": "310767d83a109d959af9f06e2187572a9243264ea5d722171daa295ed4b5f838",
-        "sha512": "8bfa1a2017a43bf577055a0641c108bfe53062438d9894382a4137558c8bcbbffb46d779200d4cbf76475cf48065332c4c8387cd3c7ab9d01158e9ab156234bd"
+        "sha256": "bc046df0fe3d1c0724eed2c9fe8a00bfa928ee85fce1eb42b29901a9a1e34103",
+        "sha512": "3185a1fdabf4d4c7d48e4854cbb4ac84eadbd3a01c7379c8fcbce9426f906e5db61b75015d57d98c75c43b77f37f64add0f4c680ed5bee1560bb4050ac230f45"
       },
       "name": "OSPS-ARTIFACT"
     }
