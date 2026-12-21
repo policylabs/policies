@@ -9,8 +9,22 @@
                 {
                   "predicate": {
                     "runtime": "cel@v1",
-                    "selector": "github.orgDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator)",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.orgDescriptorFromURI(urls[0])] : [])",
+                    "type": "https://spdx.dev/Document/v3"
+                  }
+                },
+                {
+                  "predicate": {
+                    "runtime": "cel@v1",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.orgDescriptorFromURI(urls[0])] : [])",
                     "type": "https://spdx.dev/Document"
+                  }
+                },
+                {
+                  "predicate": {
+                    "runtime": "cel@v1",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.orgDescriptorFromURI(urls[0])] : [])",
+                    "type": "https://cyclonedx.org/bom"
                   }
                 }
               ],
@@ -39,14 +53,14 @@
         "id": "02"
       }
     ],
-    "description": "The project's version control system MUST restrict collaborator permissions to the lowest available privileges by default.\n\nChecked through the attested GitHub organization data with the `snappy/org-exists` policy.\n\nThe evidence is about the organization, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.",
+    "description": "The project's version control system MUST restrict collaborator permissions to the lowest available privileges by default.\n\nChecked through the attested GitHub organization data with the `snappy/org-exists` policy.\n\nThe evidence is about the organization, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in SPDX or CycloneDX: the reference to the version control repository of the component the SBOM describes.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Restrict Collaborator Permissions",
     "origin": {
       "digest": {
-        "sha256": "b69d4f2d75ca3808c7df647453e00cd9563d2c19516993ffc484f601b6629b9f",
-        "sha512": "db3064e50986308ccdf6f0aadd515d54bc1441ae14088d5c9dbdfad4c66ee39fc7db63f86efbe764727eb231710ba1da9c3ce35fcc4b3960f1c1e9ffe64d7a6f"
+        "sha256": "21a867a9d7ed7f603051ac8b9a883f75499e0af9d1405cfe40759d667c2ab809",
+        "sha512": "b08f5f9a7c5277808d51f3712d9b0261f67e29de34859bc933f723a748bb569c801f3ec7e75135be6d9e70c909f8fdd6569a7218c71b4f22b1de20fb3ef1c2d3"
       },
       "name": "OSPS-AC-02"
     }

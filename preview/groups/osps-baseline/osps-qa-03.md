@@ -4,7 +4,7 @@ Automated status checks for commits MUST pass or be manually bypassed prior to m
 
 Checked through the attested branch protection rules with the `snappy/branch-status-checks` policy.
 
-The evidence is about the `main` branch, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.
+The evidence is about the `main` branch, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in SPDX or CycloneDX: the reference to the version control repository of the component the SBOM describes.
 
 ## Overview
 

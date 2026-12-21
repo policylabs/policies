@@ -9,8 +9,22 @@
                 {
                   "predicate": {
                     "runtime": "cel@v1",
-                    "selector": "github.repoDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator)",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.repoDescriptorFromURI(urls[0])] : [])",
+                    "type": "https://spdx.dev/Document/v3"
+                  }
+                },
+                {
+                  "predicate": {
+                    "runtime": "cel@v1",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.repoDescriptorFromURI(urls[0])] : [])",
                     "type": "https://spdx.dev/Document"
+                  }
+                },
+                {
+                  "predicate": {
+                    "runtime": "cel@v1",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.repoDescriptorFromURI(urls[0])] : [])",
+                    "type": "https://cyclonedx.org/bom"
                   }
                 }
               ],
@@ -39,14 +53,14 @@
         "id": "01"
       }
     ],
-    "description": "The project's source code and change history MUST be publicly readable and have a static URL.\n\nChecked through the attested repository data with the `snappy/repo-public-git` policy.\n\nThe evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.",
+    "description": "The project's source code and change history MUST be publicly readable and have a static URL.\n\nChecked through the attested repository data with the `snappy/repo-public-git` policy.\n\nThe evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in SPDX or CycloneDX: the reference to the version control repository of the component the SBOM describes.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Source Code Publicly Readable",
     "origin": {
       "digest": {
-        "sha256": "b8fe4d8056c5015425693201f46927feedf3c67c6f27274a9a8a3440cc9894b8",
-        "sha512": "b0531ec26450be1a77afe2578d416bd379c6d7e7e15ced4b0b73f78105e44d91f5a5d28669c3ed8126a93d7455437a4384226f5d28e8467c98ed86e117391c42"
+        "sha256": "054d143876b825d4df069ea18146fc9f60c06beee729bf72cc6d254cb4066265",
+        "sha512": "8a53efb373166ac0a4a5c8f5ce204b0d6d066bf837ab36df3725383b7289053ebe96134ddd94a284eadcffb87e80bb4b89348a511f5b599c90e8a1a1fc99935d"
       },
       "name": "OSPS-QA-01"
     }

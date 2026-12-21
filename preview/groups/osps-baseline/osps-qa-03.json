@@ -9,8 +9,22 @@
                 {
                   "predicate": {
                     "runtime": "cel@v1",
-                    "selector": "github.branchDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator, 'main')",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.branchDescriptorFromURI(urls[0], 'main')] : [])",
+                    "type": "https://spdx.dev/Document/v3"
+                  }
+                },
+                {
+                  "predicate": {
+                    "runtime": "cel@v1",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.branchDescriptorFromURI(urls[0], 'main')] : [])",
                     "type": "https://spdx.dev/Document"
+                  }
+                },
+                {
+                  "predicate": {
+                    "runtime": "cel@v1",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.branchDescriptorFromURI(urls[0], 'main')] : [])",
+                    "type": "https://cyclonedx.org/bom"
                   }
                 }
               ],
@@ -39,14 +53,14 @@
         "id": "03"
       }
     ],
-    "description": "Automated status checks for commits MUST pass or be manually bypassed prior to merging into the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-status-checks` policy.\n\nThe evidence is about the `main` branch, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.",
+    "description": "Automated status checks for commits MUST pass or be manually bypassed prior to merging into the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-status-checks` policy.\n\nThe evidence is about the `main` branch, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in SPDX or CycloneDX: the reference to the version control repository of the component the SBOM describes.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Status Checks Before Merging",
     "origin": {
       "digest": {
-        "sha256": "f182865b2ec281f11efa63eb3238be674de7aaf7e1e1b842c9e6d836e27d1e5c",
-        "sha512": "2cfcc3b05e29cb508bca350a31e092ea7157485b7d928063ffd50e39f152e73e796e207c0a7d093d7ebca11102cf8f0ccdaad484a46c803dc6bf0ac266f791c9"
+        "sha256": "1f895f1749f4c1502324a4acb5971ddd2a8a9e260092bc4de6a6cd5baf1447d5",
+        "sha512": "8fb7cb8c38c3cbc620d23b287c2beed1f807868c6cac2112313e3bffab78b8afee6652d2331a56e8a61891b373bcf264c78d6d556fdfd3508a7d5a1a8b9857cb"
       },
       "name": "OSPS-QA-03"
     }
