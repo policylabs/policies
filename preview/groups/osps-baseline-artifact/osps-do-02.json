@@ -1,7 +1,23 @@
 {
   "blocks": [
     {
+      "meta": {
+        "assertMode": "OR"
+      },
       "policies": [
+        {
+          "context": {
+            "types": {
+              "value": "ISSUE_TRACKER"
+            }
+          },
+          "id": "sbom-has-issue-tracker",
+          "source": {
+            "location": {
+              "uri": "$/preview/sbom/sbom-has-reference.json"
+            }
+          }
+        },
         {
           "source": {
             "location": {
@@ -53,14 +69,14 @@
         "id": "02"
       }
     ],
-    "description": "The project documentation MUST include a guide for reporting defects.\n\nChecked through the project's Security Insights data with the `security-insights/vulnerability-reporting` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
+    "description": "When the project has made a release, the project documentation MUST include a guide for reporting defects.\n\nThe group takes either of two documents, and one is enough:\n\n- the project's SBOM points to its issue tracker, with the `sbom-has-reference` policy: an external reference of type `ISSUE_TRACKER` on the component the SBOM describes, or\n- its Security Insights file says how vulnerabilities are reported, with the `security-insights/vulnerability-reporting` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Defect Reporting Mechanism",
     "origin": {
       "digest": {
-        "sha256": "76ecdde9ce9d87a344c7c8ee800ae429059384b93557eecc1971e1dc90fce8b1",
-        "sha512": "599f626b2bf31a8def3aeafb6c81b2db9c270a33c32ca937eda37227ad07b392109c0b7432fe4c140ce2a5da19a798660da94aa3b5fbdfdd7722aec46d34dc4c"
+        "sha256": "bbc9e4100bb5085c075847c9d8811bb0e1ca5d2e51a2f670a24bea4535c88640",
+        "sha512": "81a31dbebe2bd872891e94d038552650c6c9f14b4581db778f25ccbd84eb93fda0bd57eb27f8c4ea6c2db578b0265f829e32174e64000525555a7f5e12cad340"
       },
       "name": "OSPS-DO-02"
     }

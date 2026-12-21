@@ -1,11 +1,34 @@
 {
   "blocks": [
     {
+      "meta": {
+        "assertMode": "OR"
+      },
       "policies": [
+        {
+          "context": {
+            "types": {
+              "value": "RELEASE_NOTES,RELEASE_HISTORY"
+            }
+          },
+          "id": "sbom-has-release-notes",
+          "source": {
+            "location": {
+              "uri": "$/preview/sbom/sbom-has-reference.json"
+            }
+          }
+        },
         {
           "source": {
             "location": {
               "uri": "$/sbom/sbom-contains-changelog.json"
+            }
+          }
+        },
+        {
+          "source": {
+            "location": {
+              "uri": "$/security-insights/changelog.json"
             }
           }
         }
@@ -53,14 +76,14 @@
         "id": "04"
       }
     ],
-    "description": "All releases MUST provide a descriptive log of functional and security modifications.\n\nChecked through the release SBOM with the `sbom/sbom-contains-changelog` policy, which looks for a changelog among the project's files.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
+    "description": "All releases MUST provide a descriptive log of functional and security modifications.\n\nThe group takes any of three things, and one is enough:\n\n- the project's SBOM points to its release notes, with the `sbom-has-reference` policy: an external reference of type `RELEASE_NOTES` or `RELEASE_HISTORY` on the component the SBOM describes,\n- the SBOM lists a changelog among the files of the repository, with the `sbom/sbom-contains-changelog` policy, or\n- the project's Security Insights file says where the changelog is, with the `security-insights/changelog` policy.\n\nNone of them reads the log, so what it describes is not checked.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Change Log With Release",
     "origin": {
       "digest": {
-        "sha256": "47974953a9ae5d65bb09c697812e9c246f51537a8d6564be794cf0095398913a",
-        "sha512": "28c9ffaa75202a71cb3eab4529f58acb12cdc8a7dc437082f0fb0fd54d3b0957fd6500410566fc9f3cd8872c10193085a6fc4bc4392237a2a49572cf6122531d"
+        "sha256": "289ae49d810efb13cbaf018c20c2f3c5bb2bdfb752dc179c3673b00638f3794e",
+        "sha512": "b509202bbac2ddfda4da13e1ca851f6103f943496998a92aa42648540621f4ea295970e4ee02d97fb2eee91bdeaee8675d326050658627175e71cca74949c8f9"
       },
       "name": "OSPS-BR-04"
     }

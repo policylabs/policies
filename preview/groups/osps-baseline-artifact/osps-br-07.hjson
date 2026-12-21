@@ -1,0 +1,60 @@
+{
+    "id": "OSPS-BR-07",
+    "meta": {
+        "name": "Secure Secrets and Credentials",
+        "description": "The project MUST prevent the unintentional storage of unencrypted sensitive data, such as secrets and credentials, in the version control system.\n\nChecked through the SBOM of the repository with the `no-secrets` policy, which looks among the files the SBOM lists for those named as the files that keep secrets are: private keys, environment files, credentials of tools and services.\n\nThe files are not read, so the group finds the file committed by mistake and not the secret written into a source file. The control also asks for a policy on how the secrets of the project are managed, which is not checked.\n\nThis is the group for an artifact. The SBOM that lists the files is that of the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
+        "min_ampel_version": "v1.6",
+        "controls": [
+            {
+                "framework": "OSPS",
+                "class": "BR",
+                "id": "07"
+            }
+        ]
+    },
+    "chain": [
+        {
+            "predicate": {
+                "type": "https://slsa.dev/provenance/v1",
+                "runtime": "cel@v1",
+                "selector": "cel.bind(commits, predicate.data.buildDefinition.resolvedDependencies.filter(d, has(d.digest) && has(d.digest.gitCommit)).map(d, 'sha1:' + d.digest.gitCommit), commits.size() > 0 ? [commits[0]] : [])"
+            },
+            "alternatives": [
+                {
+                    "predicate": {
+                        "type": "https://spdx.dev/Document/v3",
+                        "runtime": "cel@v1",
+                        "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() > 0 ? [commits[0]] : [])"
+                    }
+                },
+                {
+                    "predicate": {
+                        "type": "https://spdx.dev/Document",
+                        "runtime": "cel@v1",
+                        "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() > 0 ? [commits[0]] : [])"
+                    }
+                },
+                {
+                    "predicate": {
+                        "type": "https://cyclonedx.org/bom",
+                        "runtime": "cel@v1",
+                        "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() > 0 ? [commits[0]] : [])"
+                    }
+                }
+            ]
+        }
+    ],
+    "blocks": [
+        {
+            "policies": [
+                {
+                    "source": {
+                        "location": {
+                            "uri": "$/preview/project/no-secrets.json"
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

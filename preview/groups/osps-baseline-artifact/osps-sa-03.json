@@ -1,7 +1,23 @@
 {
   "blocks": [
     {
+      "meta": {
+        "assertMode": "OR"
+      },
       "policies": [
+        {
+          "context": {
+            "types": {
+              "value": "RISK_ASSESSMENT,SECURITY_THREAT_MODEL,SECURITY_ADVERSARY_MODEL,SECURITY_PENTEST_REPORT"
+            }
+          },
+          "id": "sbom-has-security-assessment",
+          "source": {
+            "location": {
+              "uri": "$/preview/sbom/sbom-has-reference.json"
+            }
+          }
+        },
         {
           "source": {
             "location": {
@@ -53,14 +69,14 @@
         "id": "03"
       }
     ],
-    "description": "The project MUST assess the security posture of all software assets in the project.\n\nChecked through the project's Security Insights data with the `security-insights/assessments` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
+    "description": "The project MUST assess the security posture of all software assets in the project.\n\nThe group takes either of two documents, and one is enough:\n\n- the project's SBOM points to a security assessment, with the `sbom-has-reference` policy: an external reference of type `RISK_ASSESSMENT`, `SECURITY_THREAT_MODEL`, `SECURITY_ADVERSARY_MODEL` or `SECURITY_PENTEST_REPORT` on the component the SBOM describes, or\n- its Security Insights file lists its security assessments, with the `security-insights/assessments` policy.\n\nThe control asks for a security assessment and, at the highest maturity level, for a threat model too. The group does not tell the two apart: any of them is enough. Neither policy reads the assessment or how old it is.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Security Assessment Maintained",
     "origin": {
       "digest": {
-        "sha256": "3125e4eea903dcb73b84e566df0e0ad4f0b0f21e1b4b32a8b568cde09b495302",
-        "sha512": "3b2d8dd600f9678dc93b6968a6caa1eedfdf9a9a83b49ce429554758c9c75114c38ac69b0fb5a613c1c323cd9f4e59f97a7b5ec0c4d52ee7f55105d501504a74"
+        "sha256": "1ffc471d7494164ee9ba94025b3546ad772f64f3c3d704833b01ac04ff3496cc",
+        "sha512": "69f03dc9a0e5547a36c418c2438ee476f0d81701cf43711169a9e67a8b1df20e7255871c6aef120d8bf2e5d55ab981e15ba17cc149f5028729b421aa6483a0a6"
       },
       "name": "OSPS-SA-03"
     }
