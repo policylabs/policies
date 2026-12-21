@@ -109,14 +109,14 @@
         {
             "source": {
                 "location": {
-                    "uri": "$/groups/osps-baseline/osps-do-04.hjson"
+                    "uri": "$/preview/groups/osps-baseline/osps-do-04.hjson"
                 }
             }
         },
         {
             "source": {
                 "location": {
-                    "uri": "$/groups/osps-baseline/osps-do-05.hjson"
+                    "uri": "$/preview/groups/osps-baseline/osps-do-05.hjson"
                 }
             }
         },

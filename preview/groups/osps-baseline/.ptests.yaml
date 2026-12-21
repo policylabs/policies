@@ -610,3 +610,53 @@ tests:
     subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
     attestations:
       - ../../../testdata/security-insights/complete.intoto.json
+
+  # DO-04 and DO-05: the SBOM points to the end of life notice, or there is
+  # an OpenEoX document.
+  - name: do-04-passes-with-an-eol-notice-in-the-sbom
+    policy: osps-do-04.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/reference-spdx3-eol-notice.intoto.json
+
+  - name: do-04-passes-with-an-openeox-document
+    policy: osps-do-04.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/openeox/core.intoto.json
+
+  - name: do-04-fails-with-an-sbom-that-has-no-eol-notice
+    policy: osps-do-04.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/reference-spdx3-risk-assessment.intoto.json
+
+  - name: do-05-passes-with-an-eol-notice-in-the-sbom
+    policy: osps-do-05.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/reference-spdx3-eol-notice.intoto.json
+
+  - name: do-05-passes-with-an-openeox-document
+    policy: osps-do-05.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/openeox/core.intoto.json
+
+  - name: do-05-fails-with-an-sbom-that-has-no-eol-notice
+    policy: osps-do-05.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/reference-spdx3-risk-assessment.intoto.json

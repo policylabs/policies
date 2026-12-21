@@ -1,0 +1,52 @@
+{
+  "blocks": [
+    {
+      "meta": {
+        "assertMode": "OR"
+      },
+      "policies": [
+        {
+          "context": {
+            "types": {
+              "value": "EOL_NOTICE"
+            }
+          },
+          "id": "sbom-has-eol-notice",
+          "source": {
+            "location": {
+              "uri": "$/preview/sbom/sbom-has-reference.json"
+            }
+          }
+        },
+        {
+          "source": {
+            "location": {
+              "uri": "$/openeox/has-openeox.json"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "id": "OSPS-DO-05",
+  "meta": {
+    "controls": [
+      {
+        "class": "DO",
+        "framework": "OSPS",
+        "id": "05"
+      }
+    ],
+    "description": "The project documentation MUST provide a descriptive statement when releases or versions will no longer receive security updates.\n\nThe group takes either of two documents, and one is enough:\n\n- the project's SBOM points to its end of life notice, with the `sbom-has-reference` policy: an external reference of type `EOL_NOTICE` on the component the SBOM describes, or\n- an attested [OpenEoX](https://openeox.org) document about it, with the `openeox/has-openeox` policy.\n\nSPDX 3 has a reference type for the end of life notice and CycloneDX has none, so a CycloneDX SBOM does not meet the first. Neither policy reads the dates, only that the statement is there.\n\nThis is the next version of the group: the one in the main tree takes the OpenEoX document only.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Security Update Scope and Duration",
+    "origin": {
+      "digest": {
+        "sha256": "47b6295e7920dedbefd9ed5925c159b94b147e7197712ee21f3eb4a7dc310255",
+        "sha512": "c00f07597650a936bd2ca08744f08047873285d18e3cf2050883dcc1f0d2c7b6d48665e9c535592334717dbd7baec334a1704f38d072fab215a31411015c69fc"
+      },
+      "name": "OSPS-DO-05"
+    }
+  }
+}
