@@ -18,8 +18,22 @@
         {
           "predicate": {
             "runtime": "cel@v1",
-            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://spdx.dev/Document/v3"
+          }
+        },
+        {
+          "predicate": {
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
             "type": "https://spdx.dev/Document"
+          }
+        },
+        {
+          "predicate": {
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://cyclonedx.org/bom"
           }
         }
       ],
@@ -39,14 +53,14 @@
         "id": "01"
       }
     ],
-    "description": "The project's version control system MUST require multi-factor authentication for collaborators modifying the project repository settings or accessing sensitive data.\n\nChecked through the repository's SLSA source provenance with the `slsa-source/ghorg` policy, which establishes that the repository is hosted in a GitHub organization.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "description": "The project's version control system MUST require multi-factor authentication for collaborators modifying the project repository settings or accessing sensitive data.\n\nChecked through the repository's SLSA source provenance with the `slsa-source/ghorg` policy, which establishes that the repository is hosted in a GitHub organization.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Use MFA for Sensitive Actions",
     "origin": {
       "digest": {
-        "sha256": "cd43efe3affd5a9e280a96f4e9cc7abee6accfb7d2e31dada8e5d47885dbc614",
-        "sha512": "d096c51c741cf5c8567652a3c962b479640faca791c73458881909cd3eefdda128ddc30dbe9ca1204c98eb0b00502fd1d27df292f3222c92fdd1e997b9469a48"
+        "sha256": "5a684797d1e6cbc5ed17916fcf064cd501d69d44e0ec4366bf2cdd2cfa597574",
+        "sha512": "bd73e45a73e5523715bf45288f47344eb04fd912e782677332d5640c162ffcc2a57f07c918c6f7f74fc833eb242f3e84b18a9f1834425ecb3e9c2c9091b63dca"
       },
       "name": "OSPS-AC-01"
     }

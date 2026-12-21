@@ -18,8 +18,22 @@
         {
           "predicate": {
             "runtime": "cel@v1",
-            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://spdx.dev/Document/v3"
+          }
+        },
+        {
+          "predicate": {
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
             "type": "https://spdx.dev/Document"
+          }
+        },
+        {
+          "predicate": {
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://cyclonedx.org/bom"
           }
         }
       ],
@@ -39,14 +53,14 @@
         "id": "04"
       }
     ],
-    "description": "The project's permissions in CI/CD pipelines MUST follow the principle of least privilege.\n\nChecked through the attested OpenSSF Scorecard results with the `scorecard/token-permissions` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "description": "The project's permissions in CI/CD pipelines MUST follow the principle of least privilege.\n\nChecked through the attested OpenSSF Scorecard results with the `scorecard/token-permissions` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Least Privilege for CI/CD Pipelines",
     "origin": {
       "digest": {
-        "sha256": "a51cbfbe1844d2533751020c808d23f42cf0e14c4f7944f36363b67f46d915e6",
-        "sha512": "2321bf41ba0d37a63940d0882fb2afab11b216cda5b61e14eeec4fc6cdafdcf5d6fcb3ecd090a51a57013736d390e75668c5a8535fbac87209ff13e94e981ae6"
+        "sha256": "fb069e100074498ad462b0afc78e0f091973ea0ef4c6029d27258c64e3c0d583",
+        "sha512": "c09d6870457b18fd58969dbf29a9fc9940040b16fe2c04e4fd707ab25ddd45f5fc8327acadf9ea9f91ba0ef043c9de257fe105cfedd4f1abc872875cc965a84f"
       },
       "name": "OSPS-AC-04"
     }

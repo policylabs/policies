@@ -18,8 +18,22 @@
         {
           "predicate": {
             "runtime": "cel@v1",
-            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://spdx.dev/Document/v3"
+          }
+        },
+        {
+          "predicate": {
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
             "type": "https://spdx.dev/Document"
+          }
+        },
+        {
+          "predicate": {
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://cyclonedx.org/bom"
           }
         }
       ],
@@ -39,14 +53,14 @@
         "id": "04"
       }
     ],
-    "description": "The project documentation MUST include a descriptive statement about the scope and duration of support for each release.\n\nChecked with the `openeox/has-openeox` policy, which requires an OpenEoX statement describing the release's end of support.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "description": "The project documentation MUST include a descriptive statement about the scope and duration of support for each release.\n\nChecked with the `openeox/has-openeox` policy, which requires an OpenEoX statement describing the release's end of support.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Support Scope and Duration",
     "origin": {
       "digest": {
-        "sha256": "cd2b65b2328cd4ba699fb97ba4e96d161afacc3b826b8e7e7fd9ec18a3712ad4",
-        "sha512": "6a38a4d959ce2192524e2741a06a0fbb6d8b55007d16226c6819e979c4b3f5b9cc21498917bd575f6cc708555fe660ac23394d22a8e4334c6e4ca26bf8872849"
+        "sha256": "0282bb3c730524e66071cbb2e0e93fdf9551873c0dc982389b96d42cf7f023ba",
+        "sha512": "4f945f0fb0353f560d7d4edc39d230b51b1b8102d687c0978cb532e48a6c04c1f3b94442cea9964bac23f063b21e438f9c70cd52c28ea792c7321c507a6c91ac"
       },
       "name": "OSPS-DO-04"
     }

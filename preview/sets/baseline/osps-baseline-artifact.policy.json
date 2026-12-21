@@ -262,7 +262,7 @@
   ],
   "id": "OSPS-ARTIFACT",
   "meta": {
-    "description": "Evaluates **an artifact** against the [Open Source Project Security Baseline](https://baseline.openssf.org), one policy group per control, each mapped to its OSPS control identifier. It is the Baseline set for a binary, an image or a release file, named by its digest, where the [OSPS Baseline set](../../../sets/baseline/) is verified on a commit.\n\nMost of what the Baseline asks is attested about the source. Those groups get from the artifact to the commit it was built from, through its [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance) or, when it has none, its SPDX SBOM, and check the commit: see the [groups for an artifact](../../groups/osps-baseline-artifact/).\n\nThe controls whose evidence is about the artifact itself are checked on it with the groups of the commit set, as they are: its SBOM (BR-02, BR-03, LE-02, QA-02), its build provenance (BR-06) and its vulnerability reports (VM-04, VM-05).",
+    "description": "Evaluates **an artifact** against the [Open Source Project Security Baseline](https://baseline.openssf.org), one policy group per control, each mapped to its OSPS control identifier. It is the Baseline set for a binary, an image or a release file, named by its digest, where the [OSPS Baseline set](../../../sets/baseline/) is verified on a commit.\n\nMost of what the Baseline asks is attested about the source. Those groups get from the artifact to the commit it was built from, through its [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance) or, when it has none, its SBOM, and check the commit: see the [groups for an artifact](../../groups/osps-baseline-artifact/).\n\nThe controls whose evidence is about the artifact itself are checked on it with the groups of the commit set, as they are: its SBOM (BR-02, BR-03, LE-02, QA-02), its build provenance (BR-06) and its vulnerability reports (VM-04, VM-05).",
     "enforce": "ON",
     "frameworks": [
       {
@@ -274,8 +274,8 @@
     "name": "OpenSSF Security Baseline for an Artifact",
     "origin": {
       "digest": {
-        "sha256": "895e0d40ab3c5073fc77ad1710930b598dd0ba71d7268baf6dce38c32cada250",
-        "sha512": "62077b958031e2acc563faa3d1adbeec04e5d950994b41ed0459d6f2f5cd35a1a0e2ab6cfcac86bdc61784451e9b094663c14450f2ef5cb0808d3d6732a03f36"
+        "sha256": "310767d83a109d959af9f06e2187572a9243264ea5d722171daa295ed4b5f838",
+        "sha512": "8bfa1a2017a43bf577055a0641c108bfe53062438d9894382a4137558c8bcbbffb46d779200d4cbf76475cf48065332c4c8387cd3c7ab9d01158e9ab156234bd"
       },
       "name": "OSPS-ARTIFACT"
     }

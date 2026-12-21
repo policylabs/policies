@@ -18,8 +18,22 @@
         {
           "predicate": {
             "runtime": "cel@v1",
-            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://spdx.dev/Document/v3"
+          }
+        },
+        {
+          "predicate": {
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
             "type": "https://spdx.dev/Document"
+          }
+        },
+        {
+          "predicate": {
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://cyclonedx.org/bom"
           }
         }
       ],
@@ -39,14 +53,14 @@
         "id": "04"
       }
     ],
-    "description": "Any additional subproject code repositories produced by the project and compiled into a release MUST enforce the same security requirements as the primary repository.\n\nChecked through the project's Security Insights data with the `security-insights/has-subprojects` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "description": "Any additional subproject code repositories produced by the project and compiled into a release MUST enforce the same security requirements as the primary repository.\n\nChecked through the project's Security Insights data with the `security-insights/has-subprojects` policy.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Security Requirements on All Codebases",
     "origin": {
       "digest": {
-        "sha256": "516b5ea430e593dfe8a60f7b7394f39748a928c06865fe1a6e1cbcbf5fbadc32",
-        "sha512": "77c3b287b32e79a5ab8308370914c6118a69ce0d9d8e8b16c5d2f5244c063cad6fc5f243deccc8dab2b97d2f9f8193f7abefbb6e494321af9b983c658cc20be3"
+        "sha256": "2f1bcd8ef1aec6c46b065f2161b742a216bcc22301663dde4f7860e75fc6586c",
+        "sha512": "8479897ef99b519616cfb334143727eaab4e249441954b8c948ea890fd6259c7a62d3cfd94cfff5cf0b30ad21dfa3286b7d9185259945206741a5b9b3b58284e"
       },
       "name": "OSPS-QA-04"
     }

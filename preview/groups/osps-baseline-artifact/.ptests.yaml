@@ -1,7 +1,9 @@
 # The Baseline groups for an artifact: they get from the artifact to the
 # commit it was built from, through its SLSA build provenance or, when it
 # has none, its SBOM, and then check the commit as the commit groups do.
-# The chain link with its alternative needs AMPEL v1.6.
+# The SBOMs are read through protobom, so SPDX 2, SPDX 3 and CycloneDX
+# documents are followed alike. The chain link with its alternatives needs
+# AMPEL v1.6.
 #
 # The floor is the first pre-release after v1.5.0 and not v1.6, so that the
 # pseudo-version this repository builds against qualifies and the cases run
@@ -15,10 +17,15 @@
 #                                 example/project the scorecard fixtures
 #                                 are about
 #   build-provenance-no-commit  - one that names no commit
-#   sbom                        - its SPDX SBOM: the package it describes
+#   sbom                        - its SBOM in SPDX 2: the package it describes
 #                                 refers to the revision it was built from,
 #                                 and so does a dependency to its own
 #   sbom-no-revision            - one that refers to a tag, not a commit
+#   sbom-spdx3                  - its SBOM in SPDX 3, with the revision as a
+#                                 reference of the vcs type
+#   sbom-cyclonedx              - its SBOM in CycloneDX, the same
+#   sbom-cyclonedx-no-revision  - one in CycloneDX that refers to the
+#                                 repository, at no commit
 tests:
   # Evidence about the commit: one hop, from the artifact to the commit.
   - name: qa-05-passes-from-the-artifact-to-the-commit
@@ -226,4 +233,56 @@ tests:
     attestations:
       - ../../../testdata/artifact/build-provenance.intoto.json
       - ../../../testdata/chain/source-provenance.intoto.json
+      - ../../../testdata/chain/branch-rules-protected.intoto.json
+
+  # The SBOMs in the other formats: both hops through them.
+  - name: qa-01-passes-through-the-two-sboms-in-spdx3
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/sbom-spdx3.intoto.json
+      - ../../../testdata/chain/sbom-spdx3.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  - name: qa-01-passes-through-the-two-sboms-in-cyclonedx
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/sbom-cyclonedx.intoto.json
+      - ../../../testdata/chain/sbom-cyclonedx.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  - name: qa-01-passes-through-sboms-in-different-formats
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/sbom-cyclonedx.intoto.json
+      - ../../../testdata/chain/sbom-spdx3.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  # The repository is not the commit.
+  - name: qa-01-fails-when-the-cyclonedx-sbom-names-no-revision
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/sbom-cyclonedx-no-revision.intoto.json
+      - ../../../testdata/chain/sbom-cyclonedx.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  - name: ac-03-passes-from-the-artifact-to-the-branch-in-spdx3
+    policy: osps-ac-03.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/sbom-spdx3.intoto.json
+      - ../../../testdata/chain/sbom-spdx3.intoto.json
       - ../../../testdata/chain/branch-rules-protected.intoto.json

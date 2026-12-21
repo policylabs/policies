@@ -11,8 +11,10 @@ built from, and then checks the commit as the commit group does:
 
 1. through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance),
    which names the commit among what the build resolved, or
-2. when the artifact has no build provenance, through its SPDX SBOM, as the
-   reference to the revision of the package the SBOM describes.
+2. when the artifact has no build provenance, through its SBOM, as the
+   reference to the revision of the component the SBOM describes. The SBOM
+   is read through [protobom](https://github.com/protobom/protobom), so one in
+   SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 A build provenance that names no commit does not fall back to the SBOM: the
 SBOM is only read when there is no provenance.
