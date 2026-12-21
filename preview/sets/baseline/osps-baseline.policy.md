@@ -153,7 +153,7 @@ The project's version control system MUST require multi-factor authentication fo
 GitHub requires two-factor authentication of those who contribute code, so the control is met by a repository that is on GitHub. The group establishes that it is in one of two ways, and either is enough:
 
 - the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool) is of a repository on GitHub, with the `slsa-source/ghorg` policy, or
-- its SPDX SBOM names a repository on GitHub as the source of what it describes, with the `sbom/sbom-source-on-github` policy.
+- its SBOM, in SPDX or CycloneDX, names a repository on GitHub as the source of what it describes, with the `sbom-source-on-github` policy.
 
 This is the next version of the group: the one in the main tree reads the source provenance only.
 
@@ -219,13 +219,15 @@ outputs.org.name.indexOf('github.com') == 0
 
 #### Source on GitHub
 
-Checks that **the code the SBOM describes is on GitHub**, by reading the reference to its repository in an SPDX SBOM.
+Checks that **the code the SBOM describes is on GitHub**, by reading the reference to its repository in the SBOM.
 
-The policy looks at the package the SBOM describes and passes when it has an external reference to a git repository on `github.com`, written as `git+https://github.com/owner/repo`, with or without the revision after an `@`. It is what [unpack](https://github.com/carabiner-dev/unpack) writes when it extracts the SBOM of a repository.
+The policy looks at the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one has a reference to a version control repository on `github.com`: an external reference of the version control type, or one written for a version control tool, as `git+https://github.com/owner/repo`, with or without the revision after an `@`. The repositories found are listed in the `repositories` output.
+
+The SBOM is read through [protobom](https://github.com/protobom/protobom), so SPDX 2, SPDX 3 and CycloneDX documents are handled alike. This is the next version of the policy: the one in the main tree reads SPDX 2 documents only.
 
 It answers the same question as `slsa-source/ghorg` does from the SLSA source provenance, for a commit that has an SBOM and no source provenance.
 
-It fails when the repository is on another host, when the SBOM names no repository and when there is no SPDX SBOM of the commit. The references of the dependencies are not read.
+It fails when the repository is on another host, when the SBOM names no repository and when there is no SBOM. The references of the dependencies are not read.
 
 ##### Overview
 
@@ -243,16 +245,21 @@ It fails when the repository is on another host, when the SBOM names no reposito
 
 **Attestation types:**
 - `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
+- `https://cyclonedx.org/bom`
 
 **Evaluation:**
 ```cel
-predicates.exists(p, has(p.data.packages) && has(p.data.relationships) && p.data.packages.filter(k, k.SPDXID in p.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).exists(k, has(k.externalRefs) && k.externalRefs.exists(e, e.referenceLocator.matches('^git\\+https://github\\.com/[^/@]+/[^/@]+'))))
+outputs.repositories.exists(u, u.matches('^(git[+])?(https|ssh)://(git@)?github[.]com/[^/@]+/[^/@]+'))
 ```
+
+**Outputs:**
+- `repositories`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
 
 **On pass:** The SBOM names a repository on GitHub as the source of what it describes.
 
 **On fail:** The SBOM does not name a repository on GitHub as the source of what it describes.
-**Guidance:** Generate the SPDX SBOM of the repository with a reference to it, as unpack does, and publish it in an attestation whose subject is the commit. The policies that rely on GitHub need the repository to be on github.com.
+**Guidance:** Generate the SBOM of the repository with a reference to it, as unpack does, and publish it in an attestation whose subject is the commit. The policies that rely on GitHub need the repository to be on github.com.
 
 
 ## Restrict Collaborator Permissions

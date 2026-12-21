@@ -12,6 +12,15 @@
 #   spdx3-project             - an SPDX 3 SBOM whose root package has an
 #                               issue tracker, a security policy and a chat
 #
+# sbom-source-on-github looks for a repository on GitHub in the references
+# of the top-level component. Fixtures in ../../testdata/chain, SBOMs of a
+# commit of example-org/widget:
+#   sbom, sbom-spdx3, sbom-cyclonedx - in each format, naming the repository
+#   sbom-other-host                  - the repository on another host, with
+#                                      a dependency on GitHub
+#   sbom-no-repository,              - no reference to a repository on the
+#   sbom-cyclonedx-no-repository       project
+#
 # The floor is the first pre-release after v1.5.0 and not v1.6, so that the
 # pseudo-version this repository builds against qualifies and the cases run
 # on HEAD before v1.6 is tagged. Make it v1.6 once it is.
@@ -117,3 +126,60 @@ tests:
     context:
       - name: types
         value: "BUG_TRACKER"
+
+  - name: source-on-github-passes-with-an-spdx2-sbom
+    policy: sbom-source-on-github.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom.intoto.json
+
+  - name: source-on-github-passes-with-an-spdx3-sbom
+    policy: sbom-source-on-github.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom-spdx3.intoto.json
+
+  - name: source-on-github-passes-with-a-cyclonedx-sbom
+    policy: sbom-source-on-github.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom-cyclonedx.intoto.json
+
+  # A dependency of the project is on GitHub: its reference is not read.
+  - name: source-on-github-fails-for-another-host
+    policy: sbom-source-on-github.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom-other-host.intoto.json
+
+  - name: source-on-github-fails-when-the-sbom-names-no-repository
+    policy: sbom-source-on-github.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom-no-repository.intoto.json
+
+  - name: source-on-github-fails-when-a-cyclonedx-sbom-names-no-repository
+    policy: sbom-source-on-github.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom-cyclonedx-no-repository.intoto.json
+
+  - name: source-on-github-fails-without-an-sbom
+    policy: sbom-source-on-github.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/source-provenance.intoto.json
