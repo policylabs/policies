@@ -65,7 +65,7 @@ require (
 	github.com/carabiner-dev/jsonl v0.2.2 // indirect
 	github.com/carabiner-dev/openeox v1.0.0 // indirect
 	github.com/carabiner-dev/osv v0.1.2 // indirect
-	github.com/carabiner-dev/policyctl v0.1.6-0.20261221200912-66c8767ba08a // indirect
+	github.com/carabiner-dev/policyctl v0.1.6-0.20261221205151-134f84cfbce9 // indirect
 	github.com/carabiner-dev/sbomfs v0.2.1 // indirect
 	github.com/carabiner-dev/spdx3 v0.1.0 // indirect
 	github.com/carabiner-dev/stash v0.0.0-20261217203330-23ed3c23c0ca // indirect
@@ -192,7 +192,7 @@ require (
 	github.com/policylabs/attestation v0.3.2-0.20261211003600-09477f96d2af // indirect
 	github.com/policylabs/collector v0.5.1 // indirect
 	github.com/policylabs/compliance v0.1.2-0.20261218214942-e9ec01463880 // indirect
-	github.com/policylabs/policy v0.7.2-0.20261221200246-3af50d702135 // indirect
+	github.com/policylabs/policy v0.7.2-0.20261221203842-7d062e45fcad // indirect
 	github.com/policylabs/predicates v0.6.3-0.20261218212752-bb7d0e511116 // indirect
 	github.com/policylabs/signer v0.8.1 // indirect
 	github.com/protobom/cel v0.1.7-0.20261215064929-8cdafd79c061 // indirect

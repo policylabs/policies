@@ -138,8 +138,8 @@ github.com/carabiner-dev/openeox v1.0.0 h1:iVfs9jgu2s2Jrb95bJK5FWMx55qF3aHBk9RhU
 github.com/carabiner-dev/openeox v1.0.0/go.mod h1:+6i8M7PhtWk2jRtUC1anZnhmOr5cXKMLGYjwFcqPDa0=
 github.com/carabiner-dev/osv v0.1.2 h1:W5nZOGuygnqzB7YbGon6ab3iFHxFZZgzS3m7GEvYnfc=
 github.com/carabiner-dev/osv v0.1.2/go.mod h1:06cHx1aOdlb53feQxjBIRt3NSFfQKg1b1hrHHj/57QQ=
-github.com/carabiner-dev/policyctl v0.1.6-0.20261221200912-66c8767ba08a h1:wmYNo+Au+lGOsaBGS3sFQSiVoOyeWU/sHFIy7t91HbQ=
-github.com/carabiner-dev/policyctl v0.1.6-0.20261221200912-66c8767ba08a/go.mod h1:6clhlc1FYa2RJQ2xKNfspoHSjCdaqOCL0CFvMGrKdIQ=
+github.com/carabiner-dev/policyctl v0.1.6-0.20261221205151-134f84cfbce9 h1:VAkeQBHz9xfBWtYMouNKn2hOP8yRDuPfa53xg9xlC38=
+github.com/carabiner-dev/policyctl v0.1.6-0.20261221205151-134f84cfbce9/go.mod h1:jS6fpDZvhZr9XzefBaCo76xxCJ471AIHZrhMlZ9YWpw=
 github.com/carabiner-dev/sbomfs v0.2.1 h1:pYLLo/ybjeU80Lg7ROelkr/uzzPR+hIe38B56+GlJf8=
 github.com/carabiner-dev/sbomfs v0.2.1/go.mod h1:OcxNhU6kkNY/RVZuRXcqkY3bHGJYWZfCkbyaa5TNTUY=
 github.com/carabiner-dev/spdx3 v0.1.0 h1:Q6nMLXV0BhtqDQuwRDOaJDZR670TK4jdOvZqvTW/ctY=
@@ -519,8 +519,8 @@ github.com/policylabs/collector v0.5.1 h1:JvHAZrP6lnC26gcOU8ZcvXAGyMLTzrFVrqyIJ6
 github.com/policylabs/collector v0.5.1/go.mod h1:5U8sbM4mFcykzPRcqEIlPgKIUOzs1iMUnDmkuCjQkZE=
 github.com/policylabs/compliance v0.1.2-0.20261218214942-e9ec01463880 h1:0OGeWYdD7MhjxtWnSnrYZQdo17bor50jbJqzAdL3+Qc=
 github.com/policylabs/compliance v0.1.2-0.20261218214942-e9ec01463880/go.mod h1:+MlnPYRYQ8x4NA5VM/qyMWnaD8KqvTMtwWPnnNPF7Ao=
-github.com/policylabs/policy v0.7.2-0.20261221200246-3af50d702135 h1:nkMlzwitfOJzhTMbFFBHrTxwLTMHiLpv3pPQmrG2Fmc=
-github.com/policylabs/policy v0.7.2-0.20261221200246-3af50d702135/go.mod h1:w4zI3wSG3jMRRMh5bhmCMTGPpiEoIc9dhHhYTUNFGtA=
+github.com/policylabs/policy v0.7.2-0.20261221203842-7d062e45fcad h1:ERCB1lOnW9UA4zDvhovaGuXP3+4h4JyA/l+XZHl7nQ4=
+github.com/policylabs/policy v0.7.2-0.20261221203842-7d062e45fcad/go.mod h1:w4zI3wSG3jMRRMh5bhmCMTGPpiEoIc9dhHhYTUNFGtA=
 github.com/policylabs/predicates v0.6.3-0.20261218212752-bb7d0e511116 h1:ijd+mmEDuYWh+xRr0pYq/eKtF8S0OrXXCqtuwO5gYYU=
 github.com/policylabs/predicates v0.6.3-0.20261218212752-bb7d0e511116/go.mod h1:udOXyIGZK0sbki63wKfWZQyXyznBmp7a3T5iktXc1Fo=
 github.com/policylabs/signer v0.8.1 h1:ipkQiPjcPHXdmH9y+yvFG4lvm3/4Iffi7UhjG0h6eMU=
