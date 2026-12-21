@@ -1,0 +1,377 @@
+# Tests for the next versions of the policies about a project.
+#
+# encrypted-channels reads the SBOM through protobom. The cases are those of
+# the main tree, on the same fixtures, and those of an SBOM in SPDX 3, which
+# the policy of the main tree does not read:
+#   ../../testdata/project/sbom-spdx3-encrypted      - every URL over https
+#   ../../testdata/project/sbom-spdx3-home-http      - the home page over http
+#   ../../testdata/project/sbom-spdx3-repository-git - the repository over
+#                                                      the git protocol
+#
+# The floor is the first pre-release after v1.5.0 and not v1.6, so that the
+# pseudo-version this repository builds against qualifies and the cases run
+# on HEAD before v1.6 is tagged. Make it v1.6 once it is.
+tests:
+  # Either document is enough.
+  - name: encrypted-channels-passes-with-an-sbom-alone
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom.intoto.json
+
+  - name: encrypted-channels-passes-with-security-insights-alone
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-encrypted.intoto.json
+
+  - name: encrypted-channels-passes-with-both
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom.intoto.json
+      - ../../testdata/project/si-encrypted.intoto.json
+
+  # Nothing to read.
+  - name: encrypted-channels-fails-with-neither
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/source-provenance.intoto.json
+
+  # What is there is checked.
+  - name: encrypted-channels-fails-with-a-bad-sbom-alone
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/sbom/channels-home-http.intoto.json
+
+  - name: encrypted-channels-fails-with-bad-security-insights-alone
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-homepage-http.intoto.json
+
+  # One document does not make up for the other.
+  - name: encrypted-channels-fails-with-a-good-sbom-and-bad-security-insights
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom.intoto.json
+      - ../../testdata/project/si-distribution-point-ftp.intoto.json
+
+  - name: encrypted-channels-fails-with-a-bad-sbom-and-good-security-insights
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/sbom/channels-repository-git.intoto.json
+      - ../../testdata/project/si-encrypted.intoto.json
+
+  # A document with no URL of the project.
+  - name: encrypted-channels-passes-with-security-insights-that-list-no-url
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-bare.intoto.json
+
+  # The steward, the license text and the evidence of an assessment are not the project's.
+  - name: encrypted-channels-passes-with-the-pages-of-others-over-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-others-http.intoto.json
+
+  - name: encrypted-channels-fails-on-a-kind-of-urls-it-does-not-know
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/chain/sbom.intoto.json
+      - ../../testdata/project/si-encrypted.intoto.json
+    context:
+      - name: urls
+        value: everything
+
+  # The home page is a channel.
+  - name: encrypted-channels-fails-on-all-with-security-insights-homepage-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-homepage-http.intoto.json
+
+  - name: encrypted-channels-fails-on-channels-with-security-insights-homepage-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-homepage-http.intoto.json
+    context:
+      - name: urls
+        value: channels
+
+  - name: encrypted-channels-passes-on-distribution-with-security-insights-homepage-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-homepage-http.intoto.json
+    context:
+      - name: urls
+        value: distribution
+
+  # So is a documentation link.
+  - name: encrypted-channels-fails-on-all-with-security-insights-documentation-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-documentation-http.intoto.json
+
+  - name: encrypted-channels-fails-on-channels-with-security-insights-documentation-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-documentation-http.intoto.json
+    context:
+      - name: urls
+        value: channels
+
+  - name: encrypted-channels-passes-on-distribution-with-security-insights-documentation-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-documentation-http.intoto.json
+    context:
+      - name: urls
+        value: distribution
+
+  # A distribution point is where the project is distributed from.
+  - name: encrypted-channels-fails-on-all-with-security-insights-distribution-point-ftp
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-distribution-point-ftp.intoto.json
+
+  - name: encrypted-channels-passes-on-channels-with-security-insights-distribution-point-ftp
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-distribution-point-ftp.intoto.json
+    context:
+      - name: urls
+        value: channels
+
+  - name: encrypted-channels-fails-on-distribution-with-security-insights-distribution-point-ftp
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-distribution-point-ftp.intoto.json
+    context:
+      - name: urls
+        value: distribution
+
+  # So is a repository of the project.
+  - name: encrypted-channels-fails-on-all-with-security-insights-repository-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-repository-http.intoto.json
+
+  - name: encrypted-channels-passes-on-channels-with-security-insights-repository-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-repository-http.intoto.json
+    context:
+      - name: urls
+        value: channels
+
+  - name: encrypted-channels-fails-on-distribution-with-security-insights-repository-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-repository-http.intoto.json
+    context:
+      - name: urls
+        value: distribution
+
+  # And where the attestations of its releases are.
+  - name: encrypted-channels-fails-on-all-with-security-insights-attestations-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-attestations-http.intoto.json
+
+  - name: encrypted-channels-passes-on-channels-with-security-insights-attestations-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-attestations-http.intoto.json
+    context:
+      - name: urls
+        value: channels
+
+  - name: encrypted-channels-fails-on-distribution-with-security-insights-attestations-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/si-attestations-http.intoto.json
+    context:
+      - name: urls
+        value: distribution
+
+  # In the SBOM, the home page is a channel.
+  - name: encrypted-channels-fails-on-all-with-sbom-home-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/sbom/channels-home-http.intoto.json
+
+  - name: encrypted-channels-fails-on-channels-with-sbom-home-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/sbom/channels-home-http.intoto.json
+    context:
+      - name: urls
+        value: channels
+
+  - name: encrypted-channels-passes-on-distribution-with-sbom-home-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/sbom/channels-home-http.intoto.json
+    context:
+      - name: urls
+        value: distribution
+
+  # And the download location is where it is distributed from.
+  - name: encrypted-channels-fails-on-all-with-sbom-download-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/sbom/channels-download-http.intoto.json
+
+  - name: encrypted-channels-passes-on-channels-with-sbom-download-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/sbom/channels-download-http.intoto.json
+    context:
+      - name: urls
+        value: channels
+
+  - name: encrypted-channels-fails-on-distribution-with-sbom-download-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/sbom/channels-download-http.intoto.json
+    context:
+      - name: urls
+        value: distribution
+
+  - name: encrypted-channels-passes-with-an-spdx3-sbom
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/sbom-spdx3-encrypted.intoto.json
+
+  - name: encrypted-channels-fails-with-an-spdx3-home-page-over-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/sbom-spdx3-home-http.intoto.json
+
+  - name: encrypted-channels-passes-on-distribution-with-an-spdx3-home-page-over-http
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/sbom-spdx3-home-http.intoto.json
+    context:
+      - name: urls
+        value: distribution
+
+  - name: encrypted-channels-fails-with-an-spdx3-repository-over-git
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/sbom-spdx3-repository-git.intoto.json
+
+  - name: encrypted-channels-passes-on-channels-with-an-spdx3-repository-over-git
+    policy: encrypted-channels.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/sbom-spdx3-repository-git.intoto.json
+    context:
+      - name: urls
+        value: channels
