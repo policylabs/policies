@@ -660,3 +660,38 @@ tests:
     subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
     attestations:
       - ../../../testdata/sbom/reference-spdx3-risk-assessment.intoto.json
+
+  # DO-01: the SBOM points to the documentation, or Security Insights links
+  # to the guide.
+  - name: do-01-passes-with-documentation-in-the-sbom
+    policy: osps-do-01.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/reference-cyclonedx-documentation.intoto.json
+
+  - name: do-01-passes-with-security-insights
+    policy: osps-do-01.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/security-insights/complete.intoto.json
+
+  # A website is not the documentation.
+  - name: do-01-fails-with-a-website-alone
+    policy: osps-do-01.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/reference-cyclonedx-website-only.intoto.json
+
+  - name: do-01-fails-with-security-insights-that-links-to-no-guide
+    policy: osps-do-01.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/security-insights/bare.intoto.json
