@@ -1,0 +1,59 @@
+{
+  "blocks": [
+    {
+      "meta": {
+        "assertMode": "OR"
+      },
+      "policies": [
+        {
+          "context": {
+            "types": {
+              "value": "RELEASE_NOTES,RELEASE_HISTORY"
+            }
+          },
+          "id": "sbom-has-release-notes",
+          "source": {
+            "location": {
+              "uri": "$/preview/sbom/sbom-has-reference.json"
+            }
+          }
+        },
+        {
+          "source": {
+            "location": {
+              "uri": "$/sbom/sbom-contains-changelog.json"
+            }
+          }
+        },
+        {
+          "source": {
+            "location": {
+              "uri": "$/security-insights/changelog.json"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "id": "OSPS-BR-04",
+  "meta": {
+    "controls": [
+      {
+        "class": "BR",
+        "framework": "OSPS",
+        "id": "04"
+      }
+    ],
+    "description": "All releases MUST provide a descriptive log of functional and security modifications.\n\nThe group takes any of three things, and one is enough:\n\n- the project's SBOM points to its release notes, with the `sbom-has-reference` policy: an external reference of type `RELEASE_NOTES` or `RELEASE_HISTORY` on the component the SBOM describes,\n- the SBOM lists a changelog among the files of the repository, with the `sbom/sbom-contains-changelog` policy, or\n- the project's Security Insights file says where the changelog is, with the `security-insights/changelog` policy.\n\nNone of them reads the log, so what it describes is not checked.\n\nThis is the next version of the group: the one in the main tree looks for the file only.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Change Log With Release",
+    "origin": {
+      "digest": {
+        "sha256": "36ee19be7177407913069dc7d556b16d3c71c32ff24a9a602b4e6f6c60b256d9",
+        "sha512": "8ce597874e9f014ba80f76a7d12c948af26987e452a8a54273b83faf82596438173dc09955eb5069366fa3820586c12cf8659f7f1aebb21dbb07aa90d3ae49fd"
+      },
+      "name": "OSPS-BR-04"
+    }
+  }
+}

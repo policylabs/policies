@@ -1,0 +1,51 @@
+{
+    "id": "OSPS-BR-04",
+    "meta": {
+        "name": "Change Log With Release",
+        "description": "All releases MUST provide a descriptive log of functional and security modifications.\n\nThe group takes any of three things, and one is enough:\n\n- the project's SBOM points to its release notes, with the `sbom-has-reference` policy: an external reference of type `RELEASE_NOTES` or `RELEASE_HISTORY` on the component the SBOM describes,\n- the SBOM lists a changelog among the files of the repository, with the `sbom/sbom-contains-changelog` policy, or\n- the project's Security Insights file says where the changelog is, with the `security-insights/changelog` policy.\n\nNone of them reads the log, so what it describes is not checked.\n\nThis is the next version of the group: the one in the main tree looks for the file only.",
+        "min_ampel_version": "v1.6",
+        "controls": [
+            {
+                "framework": "OSPS",
+                "class": "BR",
+                "id": "04"
+            }
+        ]
+    },
+    "blocks": [
+        {
+            "meta": {
+                "assert_mode": "OR"
+            },
+            "policies": [
+                {
+                    "id": "sbom-has-release-notes",
+                    "source": {
+                        "location": {
+                            "uri": "$/preview/sbom/sbom-has-reference.json"
+                        }
+                    },
+                    "context": {
+                        "types": {
+                            "value": "RELEASE_NOTES,RELEASE_HISTORY"
+                        }
+                    }
+                },
+                {
+                    "source": {
+                        "location": {
+                            "uri": "$/sbom/sbom-contains-changelog.json"
+                        }
+                    }
+                },
+                {
+                    "source": {
+                        "location": {
+                            "uri": "$/security-insights/changelog.json"
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}
