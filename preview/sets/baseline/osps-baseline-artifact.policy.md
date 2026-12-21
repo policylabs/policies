@@ -2,7 +2,7 @@
 
 Evaluates **an artifact** against the [Open Source Project Security Baseline](https://baseline.openssf.org), one policy group per control, each mapped to its OSPS control identifier. It is the Baseline set for a binary, an image or a release file, named by its digest, where the [OSPS Baseline set](../../../sets/baseline/) is verified on a commit.
 
-Most of what the Baseline asks is attested about the source. Those groups get from the artifact to the commit it was built from, through its [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance) or, when it has none, its SPDX SBOM, and check the commit: see the [groups for an artifact](../../groups/osps-baseline-artifact/).
+Most of what the Baseline asks is attested about the source. Those groups get from the artifact to the commit it was built from, through its [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance) or, when it has none, its SBOM, and check the commit: see the [groups for an artifact](../../groups/osps-baseline-artifact/).
 
 The controls whose evidence is about the artifact itself are checked on it with the groups of the commit set, as they are: its SBOM (BR-02, BR-03, LE-02, QA-02), its build provenance (BR-06) and its vulnerability reports (VM-04, VM-05).
 
@@ -149,7 +149,7 @@ The project's version control system MUST require multi-factor authentication fo
 
 Checked through the repository's SLSA source provenance with the `slsa-source/ghorg` policy, which establishes that the repository is hosted in a GitHub organization.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -217,9 +217,9 @@ The project's version control system MUST restrict collaborator permissions to t
 
 Checked through the attested GitHub organization data with the `snappy/org-exists` policy.
 
-The evidence is about the organization, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.
+The evidence is about the organization, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in the same way.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -282,9 +282,9 @@ The project's version control system MUST prevent unintentional modification of 
 
 Checked through the attested branch protection rules with the `snappy/branch-branch-protection` policy, which requires force pushes to be blocked and deletion to be restricted on the branch.
 
-The evidence is about the `main` branch, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.
+The evidence is about the `main` branch, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in the same way.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -386,7 +386,7 @@ The project's permissions in CI/CD pipelines MUST follow the principle of least 
 
 Checked through the attested OpenSSF Scorecard results with the `scorecard/token-permissions` policy.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -463,7 +463,7 @@ The project's build and release pipelines MUST NOT permit untrusted input that a
 
 Checked through the attested OpenSSF Scorecard results with the `scorecard/dangerous-workflow` policy.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -786,7 +786,7 @@ All releases MUST provide a descriptive log of functional and security modificat
 
 Checked through the release SBOM with the `sbom/sbom-contains-changelog` policy, which looks for a changelog among the project's files.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -863,7 +863,7 @@ All build and release pipelines MUST use standardized tooling where available to
 
 Checked through the release SBOM with the `sbom/sbom-contains-lockfile` policy, which looks for a language dependency lockfile among the project's files.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -1072,7 +1072,7 @@ The project documentation MUST provide user guides for all basic functionality.
 
 Checked through the project's Security Insights data with the `security-insights/has-documentation` policy.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -1154,7 +1154,7 @@ The project documentation MUST include a guide for reporting defects.
 
 Checked through the project's Security Insights data with the `security-insights/vulnerability-reporting` policy.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -1244,7 +1244,7 @@ The project documentation MUST provide instructions to verify the integrity and 
 
 Checked through the project's Security Insights data with the `security-insights/signature-verify` policy.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -1311,7 +1311,7 @@ The project documentation MUST include a descriptive statement about the scope a
 
 Checked with the `openeox/has-openeox` policy, which requires an OpenEoX statement describing the release's end of support.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -1374,7 +1374,7 @@ The project documentation MUST provide a descriptive statement when releases or 
 
 Checked with the `openeox/has-openeox` policy, which requires an OpenEoX statement describing the release's end of support.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -1437,7 +1437,7 @@ The project documentation MUST include a description of how the project selects,
 
 Checked through the project's Security Insights data with the `security-insights/dependency-policy` policy.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -1502,7 +1502,7 @@ The project documentation MUST include the roles and responsibilities for member
 
 Checked through the project's Security Insights data with the `security-insights/roles` policy, which requires the project administrators to be listed.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -1569,9 +1569,9 @@ The project MUST have one or more mechanisms for public discussions about propos
 
 Checked through the attested repository data with the `snappy/repo-issues` policy, which requires issues to be enabled.
 
-The evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.
+The evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in the same way.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -1653,7 +1653,7 @@ The project documentation MUST include an explanation of the contribution proces
 
 Checked through the release SBOM with the `sbom/sbom-contains-contributing-md` policy, which looks for a `CONTRIBUTING.md` file.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -1857,7 +1857,7 @@ All licenses for the project's source code MUST be maintained in a standard loca
 
 Checked through the release SBOM with the `sbom/sbom-contains-license-file` policy, which looks for a license file among the project's files.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -1934,9 +1934,9 @@ The project's source code and change history MUST be publicly readable and have 
 
 Checked through the attested repository data with the `snappy/repo-public-git` policy.
 
-The evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.
+The evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in the same way.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -2107,9 +2107,9 @@ Automated status checks for commits MUST pass or be manually bypassed prior to m
 
 Checked through the attested branch protection rules with the `snappy/branch-status-checks` policy.
 
-The evidence is about the `main` branch, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.
+The evidence is about the `main` branch, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in the same way.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -2174,7 +2174,7 @@ Any additional subproject code repositories produced by the project and compiled
 
 Checked through the project's Security Insights data with the `security-insights/has-subprojects` policy.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -2241,7 +2241,7 @@ The version control system MUST NOT contain generated executable artifacts.
 
 Checked through the attested OpenSSF Scorecard results with the `scorecard/binary-artifacts` policy.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -2316,7 +2316,7 @@ The project's CI/CD pipelines MUST run at least one automated test suite to ensu
 
 Checked with the `test-results/tests-pass` policy, which requires an attested test run with all tests passing.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -2404,7 +2404,7 @@ The version control system MUST require at least one non-author approval of chan
 
 Checked through the attested OpenSSF Scorecard results with the `scorecard/code-review` policy.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -2596,7 +2596,7 @@ The project MUST assess the security posture of all software assets in the proje
 
 Checked through the project's Security Insights data with the `security-insights/assessments` policy.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -2661,7 +2661,7 @@ The project documentation MUST include a policy for coordinated vulnerability di
 
 Checked through the release SBOM with the `sbom/sbom-contains-security-md` policy, which looks for a `SECURITY.md` file.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -2736,7 +2736,7 @@ The project MUST publish contacts and process for reporting vulnerabilities.
 
 Checked through the project's Security Insights data with the `security-insights/vulnerability-reporting-contact` policy.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 
@@ -3078,7 +3078,7 @@ The project MUST publish and enforce an application security testing policy, wit
 
 Checked through the attested OpenSSF Scorecard results with the `scorecard/sast` policy.
 
-This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.
+This is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.
 
 ### Overview
 

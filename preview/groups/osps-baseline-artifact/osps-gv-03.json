@@ -18,8 +18,22 @@
         {
           "predicate": {
             "runtime": "cel@v1",
-            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://spdx.dev/Document/v3"
+          }
+        },
+        {
+          "predicate": {
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
             "type": "https://spdx.dev/Document"
+          }
+        },
+        {
+          "predicate": {
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://cyclonedx.org/bom"
           }
         }
       ],
@@ -39,14 +53,14 @@
         "id": "03"
       }
     ],
-    "description": "The project documentation MUST include an explanation of the contribution process.\n\nChecked through the release SBOM with the `sbom/sbom-contains-contributing-md` policy, which looks for a `CONTRIBUTING.md` file.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "description": "The project documentation MUST include an explanation of the contribution process.\n\nChecked through the release SBOM with the `sbom/sbom-contains-contributing-md` policy, which looks for a `CONTRIBUTING.md` file.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Contribution Guide Published",
     "origin": {
       "digest": {
-        "sha256": "755706b9ddc397a613c9c79aa53db90c102d36dd80becffb0d29b50fca406445",
-        "sha512": "9dfef6f47c4fe69b03a31cce44ffdee0a668705827691f82810ba08f60d283e7dcfe1d9cb7da4705e39a7642127685718c9890256cb038273e2d303f21cf09dc"
+        "sha256": "66881ca5108533af16a40699ebd20c7bad16cb678e518c332bf7d5a75937a042",
+        "sha512": "c5306d55ba0ea2fa4cb96e4febcc1f0521fe2ec540245b4a5390e41079d2e197c363ff12f89d0f4b7bc77e90585920b531a3173005d6d0c2d8a428e837324ef0"
       },
       "name": "OSPS-GV-03"
     }

@@ -9,8 +9,22 @@
                 {
                   "predicate": {
                     "runtime": "cel@v1",
-                    "selector": "github.repoDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator)",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.repoDescriptorFromURI(urls[0])] : [])",
+                    "type": "https://spdx.dev/Document/v3"
+                  }
+                },
+                {
+                  "predicate": {
+                    "runtime": "cel@v1",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.repoDescriptorFromURI(urls[0])] : [])",
                     "type": "https://spdx.dev/Document"
+                  }
+                },
+                {
+                  "predicate": {
+                    "runtime": "cel@v1",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.repoDescriptorFromURI(urls[0])] : [])",
+                    "type": "https://cyclonedx.org/bom"
                   }
                 }
               ],
@@ -36,8 +50,22 @@
         {
           "predicate": {
             "runtime": "cel@v1",
-            "selector": "cel.bind(commits, predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement)).map(p, has(p.externalRefs) ? p.externalRefs : []).flatten().filter(e, e.referenceLocator.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.referenceLocator.substring(e.referenceLocator.lastIndexOf('@') + 1)), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://spdx.dev/Document/v3"
+          }
+        },
+        {
+          "predicate": {
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
             "type": "https://spdx.dev/Document"
+          }
+        },
+        {
+          "predicate": {
+            "runtime": "cel@v1",
+            "selector": "cel.bind(commits, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url.matches('^git\\\\+https://.+@[a-f0-9]{40}$')).map(e, 'sha1:' + e.url.substring(e.url.lastIndexOf('@') + 1))).flatten(), commits.size() \u003e 0 ? [commits[0]] : [])",
+            "type": "https://cyclonedx.org/bom"
           }
         }
       ],
@@ -57,14 +85,14 @@
         "id": "02"
       }
     ],
-    "description": "The project MUST have one or more mechanisms for public discussions about proposed changes and usage obstacles.\n\nChecked through the attested repository data with the `snappy/repo-issues` policy, which requires issues to be enabled.\n\nThe evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SPDX SBOM instead, as the reference to the revision of the package the SBOM describes.",
+    "description": "The project MUST have one or more mechanisms for public discussions about proposed changes and usage obstacles.\n\nChecked through the attested repository data with the `snappy/repo-issues` policy, which requires issues to be enabled.\n\nThe evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in the same way.\n\nThis is the group for an artifact. Its evidence is about the commit the artifact was built from, so the group first gets from the artifact to that commit: through the artifact's [SLSA build provenance](https://slsa.dev/spec/v1.2/build-provenance), which names the commit among what the build resolved. When the artifact has no build provenance, it reads the commit from its SBOM instead, as the reference to the revision of the component the SBOM describes. The SBOM is read through protobom, so one in SPDX 2, SPDX 3 or CycloneDX is followed alike.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Public Discussion Mechanisms",
     "origin": {
       "digest": {
-        "sha256": "d206fb45e8318ec2c9643be841d38d070d01e01c693f5fbc29400aded3703310",
-        "sha512": "e8a9a65ca0040b9c89699d9b3b3451500589c2c2593ff81f39a6753e04d846c31b73ba5af43576b9d9f13517c7d363d1902966428aa083259b07880ff9c1d76a"
+        "sha256": "ec18759223ba75c6e90b7d1d1327fe87ffb71a4aa40202ef9c90cdc3c342883f",
+        "sha512": "48cb282cf8b4ec59ac9a92d620140468e25a97601fdfa267b1c15c5d2e570d0fdf43bf43124f2e6d8a4ab9d7778aa1fdcd05b08e5eb6d874532c350bc80a0b1a"
       },
       "name": "OSPS-GV-02"
     }
