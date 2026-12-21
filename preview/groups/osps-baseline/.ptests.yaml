@@ -256,3 +256,38 @@ tests:
     attestations:
       - ../../../testdata/chain/sbom.intoto.json
       - ../../../testdata/project/si-distribution-point-ftp.intoto.json
+
+  # BR-06 is met by the provenance of the release or by its SBOM as a signed
+  # manifest. The signed SBOM is the bundle of ../../../testdata/sbom, of a
+  # commit of policylabs/dashboard.
+  - name: br-06-passes-with-a-signed-sbom-that-has-the-hash
+    policy: osps-br-06.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:474b82d2545c36e87fc5a5390ff18f7ec7067587"
+    attestations:
+      - ../../../testdata/sbom/manifest-signed.bundle.json
+
+  - name: br-06-passes-with-the-provenance
+    policy: osps-br-06.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:9a3f5c1e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a"
+    attestations:
+      - ../../../testdata/artifact/build-provenance.intoto.json
+
+  - name: br-06-fails-with-an-unsigned-sbom
+    policy: osps-br-06.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/sbom/manifest-unsigned.intoto.json
+
+  - name: br-06-fails-with-neither
+    policy: osps-br-06.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/repo-public.intoto.json

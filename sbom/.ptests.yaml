@@ -620,3 +620,42 @@ tests:
     context:
       - name: urls
         value: distribution
+
+  # sbom-signed-manifest: the SBOM attestation is signed and the SBOM has
+  # the hash of what it describes. Fixtures manifest-* in ../testdata/sbom:
+  #   signed.bundle      - a sigstore bundle with the SBOM of a commit of
+  #                        policylabs/dashboard, as its workflow signed it.
+  #                        A signature cannot be made up for a fixture.
+  #   unsigned           - a statement with an SBOM that has the hash, not
+  #                        signed
+  #   unsigned-no-hashes - the same, without the hash
+  #
+  # No fixture is signed and lacks the hash, for the same reason: a signed
+  # SBOM cannot be changed.
+  - name: signed-manifest-passes-with-a-signed-sbom-that-has-the-hash
+    policy: sbom-signed-manifest.hjson
+    expect: PASS
+    subject: "sha1:474b82d2545c36e87fc5a5390ff18f7ec7067587"
+    attestations:
+      - ../testdata/sbom/manifest-signed.bundle.json
+
+  - name: signed-manifest-fails-with-an-unsigned-sbom
+    policy: sbom-signed-manifest.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/manifest-unsigned.intoto.json
+
+  - name: signed-manifest-fails-with-an-unsigned-sbom-without-the-hash
+    policy: sbom-signed-manifest.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/sbom/manifest-unsigned-no-hashes.intoto.json
+
+  - name: signed-manifest-fails-without-an-sbom
+    policy: sbom-signed-manifest.hjson
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../testdata/chain/source-provenance.intoto.json
