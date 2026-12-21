@@ -55,11 +55,23 @@ docs: $(POLICY_DOCS) $(POLICY_INDEXES) ## Generate the documentation of every po
 # Each index lists the sources of its directory and is refreshed whenever
 # one of them changes. Text outside the index markers of an existing
 # README.md is preserved, so titles and introductions can be hand written.
+# The sources are named in the recipe and not taken from the prerequisites,
+# as an index may have more prerequisites than the sources it lists.
 define INDEX_RULE
 $(1)README.md: $(foreach s,$(POLICY_SOURCES),$(if $(filter $(1),$(dir $(s))),$(s)))
-	$$(POLICYCTL) doc index --title "$(patsubst %/,%,$(1))" -o $$@ $$^
+	$$(POLICYCTL) doc index --title "$(patsubst %/,%,$(1))" -o $$@ $(foreach s,$(POLICY_SOURCES),$(if $(filter $(1),$(dir $(s))),$(s)))
 endef
 $(foreach d,$(POLICY_DIRS),$(eval $(call INDEX_RULE,$(d))))
+
+# A set or a group is made of what it references. Its compiled twin has the
+# policies it references assembled into it, its document describes them and
+# the index of its directory counts them, so each is out of date when one of
+# them changes, not only when its own source does. Make cannot follow a
+# reference, so whatever has one is rebuilt when any source changes.
+REFERRING := $(shell grep -lE '\buri"?[[:space:]]*:' $(POLICY_SOURCES) 2>/dev/null)
+$(addsuffix .md,$(basename $(REFERRING))): $(POLICY_SOURCES)
+$(addsuffix .json,$(basename $(filter %.hjson,$(REFERRING)))): $(POLICY_SOURCES)
+$(addsuffix README.md,$(sort $(dir $(REFERRING)))): $(POLICY_SOURCES)
 
 # The index catalogs the policy materials of the repository for the
 # applications that search it. It is printed unless INDEX_FLAGS says
