@@ -1,0 +1,52 @@
+{
+  "blocks": [
+    {
+      "meta": {
+        "assertMode": "OR"
+      },
+      "policies": [
+        {
+          "context": {
+            "types": {
+              "value": "DOCUMENTATION"
+            }
+          },
+          "id": "sbom-has-documentation",
+          "source": {
+            "location": {
+              "uri": "$/preview/sbom/sbom-has-reference.json"
+            }
+          }
+        },
+        {
+          "source": {
+            "location": {
+              "uri": "$/security-insights/has-documentation.json"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "id": "OSPS-DO-01",
+  "meta": {
+    "controls": [
+      {
+        "class": "DO",
+        "framework": "OSPS",
+        "id": "01"
+      }
+    ],
+    "description": "The project documentation MUST provide user guides for all basic functionality.\n\nThe group takes either of two documents, and one is enough:\n\n- the project's SBOM points to its documentation, with the `sbom-has-reference` policy: an external reference of type `DOCUMENTATION` on the component the SBOM describes, or\n- its Security Insights file links to the detailed guide of the project, with the `security-insights/has-documentation` policy.\n\nNeither follows the link, so what the documentation covers is not checked.\n\nThis is the next version of the group: the one in the main tree reads the Security Insights file only.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "User Guides Published",
+    "origin": {
+      "digest": {
+        "sha256": "370155b49f5b1df8631889905fe8194421ac2695e19ae833ddc24b3aa9894f7f",
+        "sha512": "b361f292cc5341c37d6ced6db2c7906c6abbb7788e681abe6d851ff4068ec407106f18d075ed31ceb59a1cfb1e41d54fe99594185a96897588db5b0e028a022a"
+      },
+      "name": "OSPS-DO-01"
+    }
+  }
+}

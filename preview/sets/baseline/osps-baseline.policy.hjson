@@ -88,7 +88,7 @@
         {
             "source": {
                 "location": {
-                    "uri": "$/groups/osps-baseline/osps-do-01.hjson"
+                    "uri": "$/preview/groups/osps-baseline/osps-do-01.hjson"
                 }
             }
         },
