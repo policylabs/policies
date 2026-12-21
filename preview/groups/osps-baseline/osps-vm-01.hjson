@@ -1,0 +1,44 @@
+{
+    "id": "OSPS-VM-01",
+    "meta": {
+        "name": "Coordinated Vulnerability Disclosure Policy",
+        "description": "The project documentation MUST include a policy for coordinated vulnerability disclosure, with a clear timeframe for response.\n\nThe group reads the project's SBOM in either of two ways, and one is enough:\n\n- the SBOM points to the security policy, with the `sbom-has-reference` policy: an external reference of type `SECURITY_POLICY` on the component the SBOM describes, or\n- the SBOM lists the security policy among the files of the repository, with the `sbom/sbom-contains-security-md` policy, which looks for a `SECURITY.md` file.\n\nNeither reads the policy, so the timeframe for response is not checked.\n\nThis is the next version of the group: the one in the main tree looks for the file only.",
+        "min_ampel_version": "v1.6",
+        "controls": [
+            {
+                "framework": "OSPS",
+                "class": "VM",
+                "id": "01"
+            }
+        ]
+    },
+    "blocks": [
+        {
+            "meta": {
+                "assert_mode": "OR"
+            },
+            "policies": [
+                {
+                    "id": "sbom-has-security-policy",
+                    "source": {
+                        "location": {
+                            "uri": "$/preview/sbom/sbom-has-reference.json"
+                        }
+                    },
+                    "context": {
+                        "types": {
+                            "value": "SECURITY_POLICY"
+                        }
+                    }
+                },
+                {
+                    "source": {
+                        "location": {
+                            "uri": "$/sbom/sbom-contains-security-md.json"
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

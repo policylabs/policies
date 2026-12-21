@@ -1,0 +1,52 @@
+{
+  "blocks": [
+    {
+      "meta": {
+        "assertMode": "OR"
+      },
+      "policies": [
+        {
+          "context": {
+            "types": {
+              "value": "SECURITY_CONTACT"
+            }
+          },
+          "id": "sbom-has-security-contact",
+          "source": {
+            "location": {
+              "uri": "$/preview/sbom/sbom-has-reference.json"
+            }
+          }
+        },
+        {
+          "source": {
+            "location": {
+              "uri": "$/security-insights/vulnerability-reporting-contact.json"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "id": "OSPS-VM-02",
+  "meta": {
+    "controls": [
+      {
+        "class": "VM",
+        "framework": "OSPS",
+        "id": "02"
+      }
+    ],
+    "description": "The project MUST publish contacts and process for reporting vulnerabilities.\n\nThe group takes either of two documents, and one is enough:\n\n- the project's SBOM points to its security contact, with the `sbom-has-reference` policy: an external reference of type `SECURITY_CONTACT` on the component the SBOM describes, or\n- its Security Insights file names who to report a vulnerability to, with the `security-insights/vulnerability-reporting-contact` policy.\n\nCycloneDX has a reference type for the security contact and SPDX has none, so an SPDX SBOM does not meet the first.\n\nThis is the next version of the group: the one in the main tree reads the Security Insights file only.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Vulnerability Reporting Contacts",
+    "origin": {
+      "digest": {
+        "sha256": "17823a2b8d4a966235a8587481196325c72f8ccffa6fd3308866a5b650c8022e",
+        "sha512": "627729ff8d1f15ea7417ba4fa09fd83a5d5b6a777483aff9d26cb70c3650beb911c7b9f08975e72599b9a003fb6220412e6b5aaa8b0ee6204e0fda53722827f1"
+      },
+      "name": "OSPS-VM-02"
+    }
+  }
+}

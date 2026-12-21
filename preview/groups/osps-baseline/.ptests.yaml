@@ -450,3 +450,79 @@ tests:
     subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
     attestations:
       - ../../../testdata/project/sbom-spdx3-home-http.intoto.json
+
+  # VM-01: the SBOM points to the security policy, or lists its file.
+  - name: vm-01-passes-with-a-security-policy-in-the-sbom
+    policy: osps-vm-01.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"
+    attestations:
+      - ../../../testdata/sbom/reference-spdx3-project.intoto.json
+
+  - name: vm-01-passes-with-the-security-policy-file
+    policy: osps-vm-01.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/docs-at-top.intoto.json
+
+  # A contact is not a policy.
+  - name: vm-01-fails-with-a-security-contact-alone
+    policy: osps-vm-01.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/reference-cyclonedx-project.intoto.json
+
+  - name: vm-01-fails-with-an-sbom-that-has-neither
+    policy: osps-vm-01.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/reference-cyclonedx-website-only.intoto.json
+
+  # VM-02: the SBOM points to the security contact, or Security Insights names it.
+  - name: vm-02-passes-with-a-security-contact-in-the-sbom
+    policy: osps-vm-02.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/reference-cyclonedx-project.intoto.json
+
+  - name: vm-02-passes-with-security-insights
+    policy: osps-vm-02.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/security-insights/complete.intoto.json
+
+  # A policy is not a contact.
+  - name: vm-02-fails-with-a-security-policy-alone
+    policy: osps-vm-02.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"
+    attestations:
+      - ../../../testdata/sbom/reference-spdx3-project.intoto.json
+
+  - name: vm-02-fails-with-an-sbom-that-has-no-contact
+    policy: osps-vm-02.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/reference-cyclonedx-website-only.intoto.json
+
+  - name: vm-02-fails-with-security-insights-that-names-no-contact
+    policy: osps-vm-02.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/security-insights/bare.intoto.json

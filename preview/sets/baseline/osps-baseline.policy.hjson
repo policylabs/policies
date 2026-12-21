@@ -242,14 +242,14 @@
         {
             "source": {
                 "location": {
-                    "uri": "$/groups/osps-baseline/osps-vm-01.hjson"
+                    "uri": "$/preview/groups/osps-baseline/osps-vm-01.hjson"
                 }
             }
         },
         {
             "source": {
                 "location": {
-                    "uri": "$/groups/osps-baseline/osps-vm-02.hjson"
+                    "uri": "$/preview/groups/osps-baseline/osps-vm-02.hjson"
                 }
             }
         },
