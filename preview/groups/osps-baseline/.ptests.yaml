@@ -568,3 +568,45 @@ tests:
     subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
     attestations:
       - ../../../testdata/security-insights/bare.intoto.json
+
+  # BR-04: the SBOM points to the release notes or lists a changelog, or
+  # Security Insights says where it is.
+  - name: br-04-passes-with-release-notes-in-the-sbom
+    policy: osps-br-04.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/reference-cyclonedx-project.intoto.json
+
+  - name: br-04-passes-with-the-changelog-file
+    policy: osps-br-04.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/docs-at-top.intoto.json
+
+  - name: br-04-passes-with-security-insights
+    policy: osps-br-04.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/security-insights/with-changelog.intoto.json
+
+  - name: br-04-fails-with-an-sbom-that-has-neither
+    policy: osps-br-04.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/reference-cyclonedx-website-only.intoto.json
+
+  - name: br-04-fails-with-security-insights-that-names-no-changelog
+    policy: osps-br-04.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/security-insights/complete.intoto.json

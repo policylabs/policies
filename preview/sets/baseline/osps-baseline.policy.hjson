@@ -64,7 +64,7 @@
         {
             "source": {
                 "location": {
-                    "uri": "$/groups/osps-baseline/osps-br-04.hjson"
+                    "uri": "$/preview/groups/osps-baseline/osps-br-04.hjson"
                 }
             }
         },
