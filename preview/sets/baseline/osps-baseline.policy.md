@@ -125,11 +125,13 @@ flowchart TD
     G31 --> G31_B0["⚡ Block 1"]
     G31_B0 --> G31_B0_P0["🛡️ Security Assessments Listed"]
     S --> G32["📂 OSPS-VM-01"]
-    G32 --> G32_B0["⚡ Block 1"]
-    G32_B0 --> G32_B0_P0["🛡️ Security Policy in SBOM"]
+    G32 --> G32_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G32_B0 --> G32_B0_P0["🛡️ Project Reference in SBOM"]
+    G32_B0 --> G32_B0_P1["🛡️ Security Policy in SBOM"]
     S --> G33["📂 OSPS-VM-02"]
-    G33 --> G33_B0["⚡ Block 1"]
-    G33_B0 --> G33_B0_P0["🛡️ Vulnerability Reporting Contact"]
+    G33 --> G33_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G33_B0 --> G33_B0_P0["🛡️ Project Reference in SBOM"]
+    G33_B0 --> G33_B0_P1["🛡️ Vulnerability Reporting Contact"]
     S --> G34["📂 OSPS-VM-04"]
     G34 --> G34_M{"ANY block passing suffices"}
     G34_M --> G34_B0["⚡ Block 1"]
@@ -2780,7 +2782,14 @@ size(outputs.assessments) > 0
 
 The project documentation MUST include a policy for coordinated vulnerability disclosure, with a clear timeframe for response.
 
-Checked through the release SBOM with the `sbom/sbom-contains-security-md` policy, which looks for a `SECURITY.md` file.
+The group reads the project's SBOM in either of two ways, and one is enough:
+
+- the SBOM points to the security policy, with the `sbom-has-reference` policy: an external reference of type `SECURITY_POLICY` on the component the SBOM describes, or
+- the SBOM lists the security policy among the files of the repository, with the `sbom/sbom-contains-security-md` policy, which looks for a `SECURITY.md` file.
+
+Neither reads the policy, so the timeframe for response is not checked.
+
+This is the next version of the group: the one in the main tree looks for the file only.
 
 ### Overview
 
@@ -2796,11 +2805,65 @@ Checked through the release SBOM with the `sbom/sbom-contains-security-md` polic
 ```mermaid
 flowchart TD
     G["📂 OSPS-VM-01"]
-    G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ Security Policy in SBOM"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G_B0 --> G_B0_P0["🛡️ Project Reference in SBOM"]
+    G_B0 --> G_B0_P1["🛡️ Security Policy in SBOM"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
+
+#### Project Reference in SBOM
+
+Checks that **the SBOM points to a resource of the project**: an external reference of a given type, as its issue tracker, its security policy or its release notes.
+
+SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
+
+**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+
+**Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
+
+**What it shows.** That the project points somewhere, not what is there: the URL is not fetched. The references of the dependencies are not read.
+
+It fails when no top-level component has a reference of the types asked for, and when there is no SBOM.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `sbom-has-security-policy` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `types` |  | no |  |
+
+##### Tenets
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
+- `https://cyclonedx.org/bom`
+
+**Evaluation:**
+```cel
+size(outputs.types) > 0 && size(outputs.found) > 0
+```
+
+**Outputs:**
+- `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
+- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+
+**On pass:** The SBOM has a reference of the type asked for in the component it describes.
+
+**On fail:** The SBOM has no reference of the type asked for in the component it describes.
+**Guidance:** Generate the SBOM with an external reference of that type on the component it describes, in CycloneDX or SPDX 3: its issue tracker, its security policy or whichever resource the check is for.
 
 #### Security Policy in SBOM
 
@@ -2853,7 +2916,14 @@ size(outputs["files"]) > 0
 
 The project MUST publish contacts and process for reporting vulnerabilities.
 
-Checked through the project's Security Insights data with the `security-insights/vulnerability-reporting-contact` policy.
+The group takes either of two documents, and one is enough:
+
+- the project's SBOM points to its security contact, with the `sbom-has-reference` policy: an external reference of type `SECURITY_CONTACT` on the component the SBOM describes, or
+- its Security Insights file names who to report a vulnerability to, with the `security-insights/vulnerability-reporting-contact` policy.
+
+CycloneDX has a reference type for the security contact and SPDX has none, so an SPDX SBOM does not meet the first.
+
+This is the next version of the group: the one in the main tree reads the Security Insights file only.
 
 ### Overview
 
@@ -2869,11 +2939,65 @@ Checked through the project's Security Insights data with the `security-insights
 ```mermaid
 flowchart TD
     G["📂 OSPS-VM-02"]
-    G --> G_B0["⚡ Block 1"]
-    G_B0 --> G_B0_P0["🛡️ Vulnerability Reporting Contact"]
+    G --> G_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G_B0 --> G_B0_P0["🛡️ Project Reference in SBOM"]
+    G_B0 --> G_B0_P1["🛡️ Vulnerability Reporting Contact"]
 ```
 
-### Block: `block-1` (assert: AND)
+### Block: `block-1` (assert: OR)
+
+#### Project Reference in SBOM
+
+Checks that **the SBOM points to a resource of the project**: an external reference of a given type, as its issue tracker, its security policy or its release notes.
+
+SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
+
+**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+
+**Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
+
+**What it shows.** That the project points somewhere, not what is there: the URL is not fetched. The references of the dependencies are not read.
+
+It fails when no top-level component has a reference of the types asked for, and when there is no SBOM.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `sbom-has-security-contact` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `types` |  | no |  |
+
+##### Tenets
+
+###### Tenet: `01`
+
+**Attestation types:**
+- `https://spdx.dev/Document`
+- `https://spdx.dev/Document/v3`
+- `https://cyclonedx.org/bom`
+
+**Evaluation:**
+```cel
+size(outputs.types) > 0 && size(outputs.found) > 0
+```
+
+**Outputs:**
+- `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
+- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+
+**On pass:** The SBOM has a reference of the type asked for in the component it describes.
+
+**On fail:** The SBOM has no reference of the type asked for in the component it describes.
+**Guidance:** Generate the SBOM with an external reference of that type on the component it describes, in CycloneDX or SPDX 3: its issue tracker, its security policy or whichever resource the check is for.
 
 #### Vulnerability Reporting Contact
 
