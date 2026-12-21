@@ -1,0 +1,84 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "pkg:github/example-org/widget@5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d",
+      "digest": {
+        "sha1": "5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d",
+        "gitCommit": "5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+      }
+    }
+  ],
+  "predicateType": "https://spdx.dev/Document",
+  "predicate": {
+    "spdxVersion": "SPDX-2.3",
+    "dataLicense": "CC0-1.0",
+    "SPDXID": "SPDXRef-DOCUMENT",
+    "name": "example-org/widget",
+    "documentNamespace": "https://example.com/spdx/widget-5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d",
+    "creationInfo": {
+      "created": "2026-01-15T10:00:00Z",
+      "creators": [
+        "Tool: unpack"
+      ]
+    },
+    "packages": [
+      {
+        "name": "example-org/widget",
+        "SPDXID": "SPDXRef-Package-widget",
+        "versionInfo": "5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d",
+        "downloadLocation": "git+https://github.com/example-org/widget@5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d",
+        "filesAnalyzed": false,
+        "externalRefs": [
+          {
+            "referenceCategory": "OTHER",
+            "referenceType": "OTHER",
+            "referenceLocator": "git+https://github.com/example-org/widget@5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+          },
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceType": "purl",
+            "referenceLocator": "pkg:github/example-org/widget@5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+          },
+          {
+            "referenceCategory": "OTHER",
+            "referenceType": "OTHER",
+            "referenceLocator": "git+ssh://git@github.com/example-org/widget@5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+          }
+        ],
+        "homepage": "https://widget.example.org"
+      },
+      {
+        "name": "github.com/other-org/library",
+        "SPDXID": "SPDXRef-Package-library",
+        "versionInfo": "v1.2.3",
+        "downloadLocation": "NOASSERTION",
+        "filesAnalyzed": false,
+        "externalRefs": [
+          {
+            "referenceCategory": "OTHER",
+            "referenceType": "OTHER",
+            "referenceLocator": "git+https://github.com/other-org/library@v1.2.3"
+          },
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceType": "purl",
+            "referenceLocator": "pkg:golang/github.com/other-org/library@v1.2.3"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "spdxElementId": "SPDXRef-DOCUMENT",
+        "relationshipType": "DESCRIBES",
+        "relatedSpdxElement": "SPDXRef-Package-widget"
+      },
+      {
+        "spdxElementId": "SPDXRef-Package-widget",
+        "relationshipType": "DEPENDS_ON",
+        "relatedSpdxElement": "SPDXRef-Package-library"
+      }
+    ]
+  }
+}
