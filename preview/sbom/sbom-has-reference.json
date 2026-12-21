@@ -1,0 +1,52 @@
+{
+  "context": {
+    "types": {
+      "description": "The types of external reference to look for, separated by commas or spaces: any of them is enough. Named as protobom does, for example ISSUE_TRACKER,MAILING_LIST.",
+      "required": true,
+      "type": "string"
+    }
+  },
+  "id": "sbom-has-reference",
+  "meta": {
+    "assertMode": "AND",
+    "description": "Checks that **the SBOM points to a resource of the project**: an external reference of a given type, as its issue tracker, its security policy or its release notes.\n\nSBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.\n\n**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.\n\n**Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.\n\n**What it shows.** That the project points somewhere, not what is there: the URL is not fetched. The references of the dependencies are not read.\n\nIt fails when no top-level component has a reference of the types asked for, and when there is no SBOM.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Project Reference in SBOM",
+    "origin": {
+      "digest": {
+        "sha256": "05b4fecb4b6c1810fb1316c21e74dbcc177fcd1795361aa4932bab1733775a96",
+        "sha512": "7acd3a40c5731ed5cd395fd131bb45c34068cc365b0de3ddd71fdba95a4327c6d952c99c237e009b23cdd93a49f8368c0a9357255317d3af91f8c1dc24fe615c"
+      },
+      "name": "sbom-has-reference"
+    }
+  },
+  "tenets": [
+    {
+      "assessment": {
+        "message": "The SBOM has a reference of the type asked for in the component it describes."
+      },
+      "code": "size(outputs.types) \u003e 0 \u0026\u0026 size(outputs.found) \u003e 0",
+      "error": {
+        "guidance": "Generate the SBOM with an external reference of that type on the component it describes, in CycloneDX or SPDX 3: its issue tracker, its security policy or whichever resource the check is for.",
+        "message": "The SBOM has no reference of the type asked for in the component it describes."
+      },
+      "id": "01",
+      "outputs": {
+        "found": {
+          "code": "size(sboms) \u003e 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, e.url != '' \u0026\u0026 string(e.type) in context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').filter(t, t != '')).map(e, string(e.type) + ' ' + e.url)).flatten() : []"
+        },
+        "types": {
+          "code": "context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').filter(t, t != '')"
+        }
+      },
+      "predicates": {
+        "types": [
+          "https://spdx.dev/Document",
+          "https://spdx.dev/Document/v3",
+          "https://cyclonedx.org/bom"
+        ]
+      }
+    }
+  ]
+}

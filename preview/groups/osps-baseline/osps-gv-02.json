@@ -1,6 +1,9 @@
 {
   "blocks": [
     {
+      "meta": {
+        "assertMode": "OR"
+      },
       "policies": [
         {
           "chain": [
@@ -26,6 +29,19 @@
               "uri": "$/snappy/repo-issues.json"
             }
           }
+        },
+        {
+          "context": {
+            "types": {
+              "value": "ISSUE_TRACKER,MAILING_LIST,CHAT,SOCIAL,SUPPORT"
+            }
+          },
+          "id": "sbom-has-discussion-channel",
+          "source": {
+            "location": {
+              "uri": "$/preview/sbom/sbom-has-reference.json"
+            }
+          }
         }
       ]
     }
@@ -39,14 +55,14 @@
         "id": "02"
       }
     ],
-    "description": "The project MUST have one or more mechanisms for public discussions about proposed changes and usage obstacles.\n\nChecked through the attested repository data with the `snappy/repo-issues` policy, which requires issues to be enabled.\n\nThe evidence is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.",
+    "description": "The project MUST have one or more mechanisms for public discussions about proposed changes and usage obstacles.\n\nThe group takes either of two things, and one is enough:\n\n- the attested repository data shows issues are enabled, with the `snappy/repo-issues` policy, or\n- the project's SBOM points to a place for discussion, with the `sbom-has-reference` policy: an external reference to an issue tracker, a mailing list, a chat, a social channel or a support page on the component the SBOM describes.\n\nThe repository data is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Public Discussion Mechanisms",
     "origin": {
       "digest": {
-        "sha256": "050102974176ee4b35bc95e17b18ba129ee7e58ad265a922bce47ceff9f19be3",
-        "sha512": "0cf544f4879cca398b1eb695ec6c4d7726cf284312c314b426abd22159ab0d984c6db76d2eaf50bd43c1fbbffb3694bacbe81eb889112c4b9a072bcaad3958f4"
+        "sha256": "e714af8710de1fb007d33bb1d754aa358ecff0c577d1885f717afcfafa7965c8",
+        "sha512": "f15087c0486d69d97d24cb005327ffbefce83e2cf06354e5d9b4fd00a186b4548303742799397dc42cf9feb2ec19621ea05171c93f437140dfee989a19a8dfe4"
       },
       "name": "OSPS-GV-02"
     }

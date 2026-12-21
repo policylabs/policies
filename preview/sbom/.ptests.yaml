@@ -1,0 +1,119 @@
+# Tests for the next versions of the SBOM policies.
+#
+# sbom-has-reference looks for an external reference of given types in the
+# top-level component of the SBOM. Fixtures reference-* in
+# ../../testdata/sbom:
+#   cyclonedx-project         - a CycloneDX SBOM whose component has an issue
+#                               tracker, a mailing list, a security contact,
+#                               release notes and a website
+#   cyclonedx-website-only    - only a website
+#   cyclonedx-dependency-only - an issue tracker on a dependency, none on
+#                               the project
+#   spdx3-project             - an SPDX 3 SBOM whose root package has an
+#                               issue tracker, a security policy and a chat
+#
+# The floor is the first pre-release after v1.5.0 and not v1.6, so that the
+# pseudo-version this repository builds against qualifies and the cases run
+# on HEAD before v1.6 is tagged. Make it v1.6 once it is.
+tests:
+  - name: has-reference-passes-with-the-type-in-cyclonedx
+    policy: sbom-has-reference.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/sbom/reference-cyclonedx-project.intoto.json
+    context:
+      - name: types
+        value: "ISSUE_TRACKER"
+
+  - name: has-reference-passes-with-the-type-in-spdx3
+    policy: sbom-has-reference.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"
+    attestations:
+      - ../../testdata/sbom/reference-spdx3-project.intoto.json
+    context:
+      - name: types
+        value: "ISSUE_TRACKER"
+
+  # Case does not matter and a dash is an underscore.
+  - name: has-reference-passes-with-the-type-as-cyclonedx-writes-it
+    policy: sbom-has-reference.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/sbom/reference-cyclonedx-project.intoto.json
+    context:
+      - name: types
+        value: "issue-tracker"
+
+  # Any of the types is enough: the component has a mailing list and no chat.
+  - name: has-reference-passes-with-any-of-several-types
+    policy: sbom-has-reference.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/sbom/reference-cyclonedx-project.intoto.json
+    context:
+      - name: types
+        value: "CHAT,MAILING_LIST"
+
+  - name: has-reference-passes-with-types-separated-by-spaces
+    policy: sbom-has-reference.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"
+    attestations:
+      - ../../testdata/sbom/reference-spdx3-project.intoto.json
+    context:
+      - name: types
+        value: "mailing-list  chat"
+
+  - name: has-reference-fails-without-a-reference-of-the-type
+    policy: sbom-has-reference.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/sbom/reference-cyclonedx-project.intoto.json
+    context:
+      - name: types
+        value: "SECURITY_POLICY"
+
+  - name: has-reference-fails-with-another-type-only
+    policy: sbom-has-reference.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/sbom/reference-cyclonedx-website-only.intoto.json
+    context:
+      - name: types
+        value: "ISSUE_TRACKER,MAILING_LIST,CHAT"
+
+  # Only the top-level component is read.
+  - name: has-reference-fails-with-the-reference-on-a-dependency
+    policy: sbom-has-reference.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/sbom/reference-cyclonedx-dependency-only.intoto.json
+    context:
+      - name: types
+        value: "ISSUE_TRACKER"
+
+  - name: has-reference-fails-with-a-type-that-does-not-exist
+    policy: sbom-has-reference.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/sbom/reference-cyclonedx-project.intoto.json
+    context:
+      - name: types
+        value: "BUG_TRACKER"
