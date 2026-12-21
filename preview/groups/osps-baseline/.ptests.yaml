@@ -695,3 +695,19 @@ tests:
     subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
     attestations:
       - ../../../testdata/security-insights/bare.intoto.json
+
+  - name: br-07-passes-with-no-secret-files
+    policy: osps-br-07.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/sbom/docs-at-top.intoto.json
+
+  - name: br-07-fails-with-an-env-file
+    policy: osps-br-07.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../../testdata/project/secrets-env.intoto.json

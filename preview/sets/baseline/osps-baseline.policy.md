@@ -14,7 +14,7 @@ To evaluate an artifact and not a commit, see the [set for an artifact](osps-bas
 | **ID** | `OSPS` |
 | **Enforce** | ON |
 | **Policies** | 0 |
-| **Groups** | 37 |
+| **Groups** | 38 |
 
 ## Structure
 
@@ -58,100 +58,103 @@ flowchart TD
     G9 --> G9_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G9_B0 --> G9_B0_P0["🛡️ SLSA Provenance Available"]
     G9_B0 --> G9_B0_P1["🛡️ SBOM as a Signed Manifest"]
-    S --> G10["📂 OSPS-DO-01"]
-    G10 --> G10_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
-    G10_B0 --> G10_B0_P0["🛡️ Project Reference in SBOM"]
-    G10_B0 --> G10_B0_P1["🛡️ Documentation Linked"]
-    S --> G11["📂 OSPS-DO-02"]
+    S --> G10["📂 OSPS-BR-07"]
+    G10 --> G10_B0["⚡ Block 1"]
+    G10_B0 --> G10_B0_P0["🛡️ No Secrets in the Repository"]
+    S --> G11["📂 OSPS-DO-01"]
     G11 --> G11_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G11_B0 --> G11_B0_P0["🛡️ Project Reference in SBOM"]
-    G11_B0 --> G11_B0_P1["🛡️ Vulnerability Reports Accepted"]
-    S --> G12["📂 OSPS-DO-03"]
-    G12 --> G12_B0["⚡ Block 1"]
-    G12_B0 --> G12_B0_P0["🛡️ Signature Verification Instructions"]
-    S --> G13["📂 OSPS-DO-04"]
-    G13 --> G13_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
-    G13_B0 --> G13_B0_P0["🛡️ Project Reference in SBOM"]
-    G13_B0 --> G13_B0_P1["🛡️ OpenEoX Data Available"]
-    S --> G14["📂 OSPS-DO-05"]
+    G11_B0 --> G11_B0_P1["🛡️ Documentation Linked"]
+    S --> G12["📂 OSPS-DO-02"]
+    G12 --> G12_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G12_B0 --> G12_B0_P0["🛡️ Project Reference in SBOM"]
+    G12_B0 --> G12_B0_P1["🛡️ Vulnerability Reports Accepted"]
+    S --> G13["📂 OSPS-DO-03"]
+    G13 --> G13_B0["⚡ Block 1"]
+    G13_B0 --> G13_B0_P0["🛡️ Signature Verification Instructions"]
+    S --> G14["📂 OSPS-DO-04"]
     G14 --> G14_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G14_B0 --> G14_B0_P0["🛡️ Project Reference in SBOM"]
     G14_B0 --> G14_B0_P1["🛡️ OpenEoX Data Available"]
-    S --> G15["📂 OSPS-DO-06"]
-    G15 --> G15_B0["⚡ Block 1"]
-    G15_B0 --> G15_B0_P0["🛡️ Dependency Policy Linked"]
-    S --> G16["📂 OSPS-GV-01"]
+    S --> G15["📂 OSPS-DO-05"]
+    G15 --> G15_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G15_B0 --> G15_B0_P0["🛡️ Project Reference in SBOM"]
+    G15_B0 --> G15_B0_P1["🛡️ OpenEoX Data Available"]
+    S --> G16["📂 OSPS-DO-06"]
     G16 --> G16_B0["⚡ Block 1"]
-    G16_B0 --> G16_B0_P0["🛡️ Administrators Listed"]
-    S --> G17["📂 OSPS-GV-02"]
-    G17 --> G17_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
-    G17_B0 --> G17_B0_P0["🛡️ Issues Enabled"]
-    G17_B0 --> G17_B0_P1["🛡️ Project Reference in SBOM"]
-    S --> G18["📂 OSPS-GV-03"]
-    G18 --> G18_B0["⚡ Block 1"]
-    G18_B0 --> G18_B0_P0["🛡️ Contributing Guide in SBOM"]
-    S --> G19["📂 OSPS-GV-04"]
+    G16_B0 --> G16_B0_P0["🛡️ Dependency Policy Linked"]
+    S --> G17["📂 OSPS-GV-01"]
+    G17 --> G17_B0["⚡ Block 1"]
+    G17_B0 --> G17_B0_P0["🛡️ Administrators Listed"]
+    S --> G18["📂 OSPS-GV-02"]
+    G18 --> G18_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G18_B0 --> G18_B0_P0["🛡️ Issues Enabled"]
+    G18_B0 --> G18_B0_P1["🛡️ Project Reference in SBOM"]
+    S --> G19["📂 OSPS-GV-03"]
     G19 --> G19_B0["⚡ Block 1"]
-    G19_B0 --> G19_B0_P0["🛡️ Not Implemented"]
-    S --> G20["📂 OSPS-LE-02"]
+    G19_B0 --> G19_B0_P0["🛡️ Contributing Guide in SBOM"]
+    S --> G20["📂 OSPS-GV-04"]
     G20 --> G20_B0["⚡ Block 1"]
-    G20_B0 --> G20_B0_P0["🛡️ Open Source Licenses"]
-    S --> G21["📂 OSPS-LE-03"]
+    G20_B0 --> G20_B0_P0["🛡️ Not Implemented"]
+    S --> G21["📂 OSPS-LE-02"]
     G21 --> G21_B0["⚡ Block 1"]
-    G21_B0 --> G21_B0_P0["🛡️ License File in SBOM"]
-    S --> G22["📂 OSPS-QA-01"]
+    G21_B0 --> G21_B0_P0["🛡️ Open Source Licenses"]
+    S --> G22["📂 OSPS-LE-03"]
     G22 --> G22_B0["⚡ Block 1"]
-    G22_B0 --> G22_B0_P0["🛡️ Public Git Repository"]
-    S --> G23["📂 OSPS-QA-02"]
+    G22_B0 --> G22_B0_P0["🛡️ License File in SBOM"]
+    S --> G23["📂 OSPS-QA-01"]
     G23 --> G23_B0["⚡ Block 1"]
-    G23_B0 --> G23_B0_P0["🛡️ SBOM Available"]
-    S --> G24["📂 OSPS-QA-03"]
+    G23_B0 --> G23_B0_P0["🛡️ Public Git Repository"]
+    S --> G24["📂 OSPS-QA-02"]
     G24 --> G24_B0["⚡ Block 1"]
-    G24_B0 --> G24_B0_P0["🛡️ Status Checks Required"]
-    S --> G25["📂 OSPS-QA-04"]
+    G24_B0 --> G24_B0_P0["🛡️ SBOM Available"]
+    S --> G25["📂 OSPS-QA-03"]
     G25 --> G25_B0["⚡ Block 1"]
-    G25_B0 --> G25_B0_P0["🛡️ Subprojects Declared"]
-    S --> G26["📂 OSPS-QA-05"]
+    G25_B0 --> G25_B0_P0["🛡️ Status Checks Required"]
+    S --> G26["📂 OSPS-QA-04"]
     G26 --> G26_B0["⚡ Block 1"]
-    G26_B0 --> G26_B0_P0["🛡️ No Binary Artifacts"]
-    S --> G27["📂 OSPS-QA-06"]
+    G26_B0 --> G26_B0_P0["🛡️ Subprojects Declared"]
+    S --> G27["📂 OSPS-QA-05"]
     G27 --> G27_B0["⚡ Block 1"]
-    G27_B0 --> G27_B0_P0["🛡️ Tests Pass"]
-    S --> G28["📂 OSPS-QA-07"]
+    G27_B0 --> G27_B0_P0["🛡️ No Binary Artifacts"]
+    S --> G28["📂 OSPS-QA-06"]
     G28 --> G28_B0["⚡ Block 1"]
-    G28_B0 --> G28_B0_P0["🛡️ Code Review Required"]
-    S --> G29["📂 OSPS-SA-01"]
+    G28_B0 --> G28_B0_P0["🛡️ Tests Pass"]
+    S --> G29["📂 OSPS-QA-07"]
     G29 --> G29_B0["⚡ Block 1"]
-    G29_B0 --> G29_B0_P0["🛡️ Not Implemented"]
-    S --> G30["📂 OSPS-SA-02"]
+    G29_B0 --> G29_B0_P0["🛡️ Code Review Required"]
+    S --> G30["📂 OSPS-SA-01"]
     G30 --> G30_B0["⚡ Block 1"]
     G30_B0 --> G30_B0_P0["🛡️ Not Implemented"]
-    S --> G31["📂 OSPS-SA-03"]
-    G31 --> G31_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
-    G31_B0 --> G31_B0_P0["🛡️ Project Reference in SBOM"]
-    G31_B0 --> G31_B0_P1["🛡️ Security Assessments Listed"]
-    S --> G32["📂 OSPS-VM-01"]
+    S --> G31["📂 OSPS-SA-02"]
+    G31 --> G31_B0["⚡ Block 1"]
+    G31_B0 --> G31_B0_P0["🛡️ Not Implemented"]
+    S --> G32["📂 OSPS-SA-03"]
     G32 --> G32_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G32_B0 --> G32_B0_P0["🛡️ Project Reference in SBOM"]
-    G32_B0 --> G32_B0_P1["🛡️ Security Policy in SBOM"]
-    S --> G33["📂 OSPS-VM-02"]
+    G32_B0 --> G32_B0_P1["🛡️ Security Assessments Listed"]
+    S --> G33["📂 OSPS-VM-01"]
     G33 --> G33_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
     G33_B0 --> G33_B0_P0["🛡️ Project Reference in SBOM"]
-    G33_B0 --> G33_B0_P1["🛡️ Vulnerability Reporting Contact"]
-    S --> G34["📂 OSPS-VM-04"]
-    G34 --> G34_M{"ANY block passing suffices"}
-    G34_M --> G34_B0["⚡ Block 1"]
-    G34_B0 --> G34_B0_P0["🛡️ Vulnerabilities Published and Vexed"]
-    G34_M --> G34_B1["⚡ Block 2"]
-    G34_B1 --> G34_B1_P0["🛡️ No Grype Vulnerabilities"]
-    G34_M --> G34_B2["⚡ Block 3"]
-    G34_B2 --> G34_B2_P0["🛡️ No Trivy Vulnerabilities"]
-    S --> G35["📂 OSPS-VM-05"]
-    G35 --> G35_B0["⚡ Block 1"]
-    G35_B0 --> G35_B0_P0["🛡️ No Exploitable Vulnerabilities"]
-    S --> G36["📂 OSPS-VM-06"]
+    G33_B0 --> G33_B0_P1["🛡️ Security Policy in SBOM"]
+    S --> G34["📂 OSPS-VM-02"]
+    G34 --> G34_B0{"⚡ Block 1<br/>ANY policy passing suffices"}
+    G34_B0 --> G34_B0_P0["🛡️ Project Reference in SBOM"]
+    G34_B0 --> G34_B0_P1["🛡️ Vulnerability Reporting Contact"]
+    S --> G35["📂 OSPS-VM-04"]
+    G35 --> G35_M{"ANY block passing suffices"}
+    G35_M --> G35_B0["⚡ Block 1"]
+    G35_B0 --> G35_B0_P0["🛡️ Vulnerabilities Published and Vexed"]
+    G35_M --> G35_B1["⚡ Block 2"]
+    G35_B1 --> G35_B1_P0["🛡️ No Grype Vulnerabilities"]
+    G35_M --> G35_B2["⚡ Block 3"]
+    G35_B2 --> G35_B2_P0["🛡️ No Trivy Vulnerabilities"]
+    S --> G36["📂 OSPS-VM-05"]
     G36 --> G36_B0["⚡ Block 1"]
-    G36_B0 --> G36_B0_P0["🛡️ SAST Tooling in Use"]
+    G36_B0 --> G36_B0_P0["🛡️ No Exploitable Vulnerabilities"]
+    S --> G37["📂 OSPS-VM-06"]
+    G37 --> G37_B0["⚡ Block 1"]
+    G37_B0 --> G37_B0_P0["🛡️ SAST Tooling in Use"]
 ```
 
 ## Use MFA for Sensitive Actions
@@ -1208,6 +1211,96 @@ outputs.assets > 0 && size(outputs.missing) == 0
 
 **On fail:** A top-level component of the SBOM has no hash, or the SBOM has none.
 **Guidance:** Generate the SBOM with the hash of each asset it describes: the checksums of an SPDX package, the hashes of a CycloneDX component. The components at fault are in the `missing` output.
+
+
+## Secure Secrets and Credentials
+
+The project MUST prevent the unintentional storage of unencrypted sensitive data, such as secrets and credentials, in the version control system.
+
+Checked through the SBOM of the repository with the `no-secrets` policy, which looks among the files the SBOM lists for those named as the files that keep secrets are: private keys, environment files, credentials of tools and services.
+
+The files are not read, so the group finds the file committed by mistake and not the secret written into a source file. The control also asks for a policy on how the secrets of the project are managed, which is not checked.
+
+The group is new in preview: the main tree has none for this control.
+
+### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | PolicyGroup |
+| **ID** | `OSPS-BR-07` |
+| **Blocks** | 1 |
+| **Enforce** | ON |
+
+### Structure
+
+```mermaid
+flowchart TD
+    G["📂 OSPS-BR-07"]
+    G --> G_B0["⚡ Block 1"]
+    G_B0 --> G_B0_P0["🛡️ No Secrets in the Repository"]
+```
+
+### Block: `block-1` (assert: AND)
+
+#### No Secrets in the Repository
+
+Checks that **the repository of the project holds no file that is known to keep secrets**: private keys, credentials, tokens and the like.
+
+The policy belongs to those about a project: it states one fact and is to read it from every document that can tell. For now there is one, the SBOM. A scan of the repository for secrets is the next.
+
+## The SBOM
+
+The SBOM of a repository lists its files. The policy reads them through [protobom](https://github.com/protobom/protobom), so SPDX 2, SPDX 3 and CycloneDX documents are handled alike, and fails when a file is named as those that keep secrets are:
+
+| Kind | Names |
+|---|---|
+| Environment files | `.env` and `.env.*`, as `.env.local` or `.env.production`. Not the examples: `.env.example`, `.env.sample`, `.env.template`, `.env.dist`, `.env.defaults` |
+| SSH private keys | `id_rsa`, `id_dsa`, `id_ecdsa`, `id_ed25519` |
+| Keys and key stores | `*.key`, `*.p12`, `*.pfx`, `*.jks`, `*.keystore`, `*.ppk`, `*.kdbx` |
+| Credentials of tools | `.pypirc`, `.netrc`, `.git-credentials`, `.htpasswd`, `.dockercfg`, `.docker/config.json`, `.aws/credentials`, `kubeconfig`, `.kube/config` |
+| Credentials of services | `credentials.json`, `client_secret*.json`, `service-account*.json`, `secret.yaml`, `secrets.yaml` and the same in JSON and TOML |
+| Terraform state | `*.tfstate`, `*.tfstate.backup` |
+
+The names are matched in any directory and in any case.
+
+**The files are not read.** The policy tells from the name alone, so it finds the file that was committed by mistake and not the token pasted into a source file. A file named so that holds no secret fails it too: a key used as a test fixture, for example. The context value `ignore` takes those out.
+
+The SBOM has to list files. One that lists none says nothing about the repository, and fails.
+
+##### Overview
+
+| Property | Value |
+|----------|-------|
+| **Type** | Policy |
+| **ID** | `project-no-secrets` |
+| **Assert mode** | AND |
+| **Tenets** | 1 |
+| **Enforce** | ON |
+
+##### Context Values
+
+| Name | Type | Required | Default |
+|------|------|----------|---------|
+| `ignore` | string | no | `` |
+
+##### Tenets
+
+###### Tenet: `01-sbom`
+
+**Evaluation:**
+```cel
+outputs.files > 0 && size(outputs.secrets) == 0
+```
+
+**Outputs:**
+- `files`: `size(sboms.map(s, s.get_node_list().get_nodes().filter(n, string(n.type) == '...`
+- `secrets`: `sboms.map(s, s.get_node_list().get_nodes().filter(n, string(n.type) == 'FILE'...`
+
+**On pass:** The SBOM lists the files of the repository, and none is named as the files that keep secrets are.
+
+**On fail:** The SBOM lists a file named as those that keep secrets are, or it lists no files.
+**Guidance:** Take the file out of the repository and its history, and replace the secret it held: once pushed, it is to be taken as disclosed. Add the name to .gitignore. If the file holds no secret, name its path in the ignore context value. If the SBOM lists no files, generate it from the repository.
 
 
 ## User Guides Published

@@ -8,6 +8,17 @@
 #   ../../testdata/project/sbom-spdx3-repository-git - the repository over
 #                                                      the git protocol
 #
+# no-secrets looks for files named as those that keep secrets are, among the
+# files the SBOM lists. Fixtures in ../../testdata/project, SBOMs of a commit:
+#   secrets-env            - a .env file, beside its example
+#   secrets-private-key    - an SSH private key, beside its public key
+#   secrets-many           - several, in directories and in another case
+#   secrets-lookalikes     - names that look alike and keep no secret
+#   secrets-fixture-key    - a key among the test data
+#   secrets-spdx3-env,     - the same in the other formats
+#   secrets-cyclonedx-key
+# and ../../testdata/sbom/docs-at-top, which lists no such file.
+#
 # The floor is the first pre-release after v1.5.0 and not v1.6, so that the
 # pseudo-version this repository builds against qualifies and the cases run
 # on HEAD before v1.6 is tagged. Make it v1.6 once it is.
@@ -375,3 +386,107 @@ tests:
     context:
       - name: urls
         value: channels
+
+  # no-secrets
+  - name: no-secrets-passes-with-no-such-file
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/sbom/docs-at-top.intoto.json
+
+  - name: no-secrets-passes-with-names-that-look-alike
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/project/secrets-lookalikes.intoto.json
+
+  - name: no-secrets-fails-with-an-env-file
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/project/secrets-env.intoto.json
+
+  - name: no-secrets-fails-with-a-private-key
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/project/secrets-private-key.intoto.json
+
+  - name: no-secrets-fails-with-several
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/project/secrets-many.intoto.json
+
+  - name: no-secrets-fails-with-a-key-among-the-test-data
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/project/secrets-fixture-key.intoto.json
+
+  - name: no-secrets-passes-with-the-test-data-ignored
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/project/secrets-fixture-key.intoto.json
+    context:
+      - name: ignore
+        value: "^testdata/"
+
+  - name: no-secrets-fails-when-another-path-is-ignored
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/project/secrets-env.intoto.json
+    context:
+      - name: ignore
+        value: "^testdata/"
+
+  - name: no-secrets-fails-in-spdx3
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/secrets-spdx3-env.intoto.json
+
+  - name: no-secrets-fails-in-cyclonedx
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../testdata/project/secrets-cyclonedx-key.intoto.json
+
+  # An SBOM with no files says nothing about the repository.
+  - name: no-secrets-fails-with-an-sbom-that-lists-no-files
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/sbom/reference-cyclonedx-project.intoto.json
+
+  - name: no-secrets-fails-without-an-sbom
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/security-insights/complete.intoto.json
