@@ -25,10 +25,10 @@
             "id": "01-sbom",
             "outputs": {
                 "components": {
-                    "code": "dyn(sboms).map(s, size(s.get_node_list().get_root_nodes()))"
+                    "code": "sboms.map(s, size(s.get_node_list().get_root_nodes()))"
                 },
                 "unencrypted": {
-                    "code": "dyn(sboms).map(s, s.get_node_list().get_root_nodes().map(n, ((context.urls != 'distribution') ? [n.url_home] + n.external_references.filter(e, !(string(e.type) in ['VCS', 'DOWNLOAD', 'DISTRIBUTION_INTAKE'] || e.url.matches('(?i)^(git|hg|svn|bzr|cvs)(\\\\+[a-z]+)?://'))).map(e, e.url) : []) + ((context.urls != 'channels') ? [n.url_download] + n.external_references.filter(e, (string(e.type) in ['VCS', 'DOWNLOAD', 'DISTRIBUTION_INTAKE'] || e.url.matches('(?i)^(git|hg|svn|bzr|cvs)(\\\\+[a-z]+)?://'))).map(e, e.url) : [])).flatten()).flatten().filter(u, u.matches('^[A-Za-z][A-Za-z0-9+.-]*://') && !u.matches('(?i)^([a-z0-9.-]+\\\\+)?(https|ssh|sftp|ftps)://'))"
+                    "code": "sboms.map(s, s.get_node_list().get_root_nodes().map(n, ((context.urls != 'distribution') ? [n.url_home] + n.external_references.filter(e, !(string(e.type) in ['VCS', 'DOWNLOAD', 'DISTRIBUTION_INTAKE'] || e.url.matches('(?i)^(git|hg|svn|bzr|cvs)(\\\\+[a-z]+)?://'))).map(e, e.url) : []) + ((context.urls != 'channels') ? [n.url_download] + n.external_references.filter(e, (string(e.type) in ['VCS', 'DOWNLOAD', 'DISTRIBUTION_INTAKE'] || e.url.matches('(?i)^(git|hg|svn|bzr|cvs)(\\\\+[a-z]+)?://'))).map(e, e.url) : [])).flatten()).flatten().filter(u, u.matches('^[A-Za-z][A-Za-z0-9+.-]*://') && !u.matches('(?i)^([a-z0-9.-]+\\\\+)?(https|ssh|sftp|ftps)://'))"
                 }
             },
             "code": "context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c, c > 0) && size(outputs.unencrypted) == 0",
