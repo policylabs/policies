@@ -7,7 +7,7 @@ The group takes either of two things, and one is enough:
 - the attested repository data shows issues are enabled, with the `snappy/repo-issues` policy, or
 - the project's SBOM points to a place for discussion, with the `sbom-has-reference` policy: an external reference to an issue tracker, a mailing list, a chat, a social channel or a support page on the component the SBOM describes.
 
-The repository data is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.
+The repository data is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in SPDX or CycloneDX: the reference to the version control repository of the component the SBOM describes.
 
 ## Overview
 

@@ -2,7 +2,8 @@
 # have evidence about the organization, the repository or the branch, not
 # about the commit they are verified on, and get from the commit to it
 # through the repository its SLSA source provenance names or, when it has
-# none, the one its SBOM names.
+# none, the one its SBOM names. The SBOM is read through protobom, so it can
+# be in SPDX 2, SPDX 3 or CycloneDX.
 #
 # In the main tree each of these groups has its policy twice, once for each
 # way. Here it has it once, with a chain link that has the SBOM as an
@@ -16,6 +17,10 @@
 # Fixtures (in ../../../testdata/chain), about a commit of example-org/widget:
 #   sbom               - its SPDX SBOM: the package it describes refers to
 #                        the repository, and so does a dependency to its own
+#   sbom-spdx3,        - the same in SPDX 3 and in CycloneDX, where the
+#   sbom-cyclonedx       reference is of the version control type
+#   sbom-cyclonedx-no-repository - a CycloneDX SBOM whose component has no
+#                        reference to a repository: only a dependency does
 #   source-provenance  - its SLSA source provenance
 #   repo-*, org,       - the snapshots of ../../../testdata/snappy, about the
 #   branch-rules-*       repository, the organization and the main branch
@@ -337,3 +342,78 @@ tests:
     subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
     attestations:
       - ../../../testdata/sbom/reference-cyclonedx-website-only.intoto.json
+
+  # The chain reads the SBOM through protobom: the same link finds the
+  # repository in each format.
+
+  - name: qa-01-passes-chaining-through-an-spdx3-sbom
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/sbom-spdx3.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  - name: qa-01-passes-chaining-through-a-cyclonedx-sbom
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/sbom-cyclonedx.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  - name: qa-01-fails-when-the-sbom-names-no-repository
+    policy: osps-qa-01.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/sbom-cyclonedx-no-repository.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  - name: ac-02-passes-chaining-through-an-spdx3-sbom
+    policy: osps-ac-02.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/sbom-spdx3.intoto.json
+      - ../../../testdata/chain/org.intoto.json
+
+  - name: ac-02-passes-chaining-through-a-cyclonedx-sbom
+    policy: osps-ac-02.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/sbom-cyclonedx.intoto.json
+      - ../../../testdata/chain/org.intoto.json
+
+  - name: ac-03-passes-chaining-through-an-spdx3-sbom
+    policy: osps-ac-03.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/sbom-spdx3.intoto.json
+      - ../../../testdata/chain/branch-rules-protected.intoto.json
+
+  - name: gv-02-passes-chaining-through-an-spdx3-sbom
+    policy: osps-gv-02.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/sbom-spdx3.intoto.json
+      - ../../../testdata/chain/repo-public.intoto.json
+
+  - name: qa-03-passes-chaining-through-a-cyclonedx-sbom
+    policy: osps-qa-03.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "sha1:5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+    attestations:
+      - ../../../testdata/chain/sbom-cyclonedx.intoto.json
+      - ../../../testdata/chain/branch-rules-protected.intoto.json

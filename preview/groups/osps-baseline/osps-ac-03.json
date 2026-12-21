@@ -9,8 +9,22 @@
                 {
                   "predicate": {
                     "runtime": "cel@v1",
-                    "selector": "github.branchDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator, 'main')",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.branchDescriptorFromURI(urls[0], 'main')] : [])",
+                    "type": "https://spdx.dev/Document/v3"
+                  }
+                },
+                {
+                  "predicate": {
+                    "runtime": "cel@v1",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.branchDescriptorFromURI(urls[0], 'main')] : [])",
                     "type": "https://spdx.dev/Document"
+                  }
+                },
+                {
+                  "predicate": {
+                    "runtime": "cel@v1",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.branchDescriptorFromURI(urls[0], 'main')] : [])",
+                    "type": "https://cyclonedx.org/bom"
                   }
                 }
               ],
@@ -39,14 +53,14 @@
         "id": "03"
       }
     ],
-    "description": "The project's version control system MUST prevent unintentional modification of the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-branch-protection` policy, which requires force pushes to be blocked and deletion to be restricted on the branch.\n\nThe evidence is about the `main` branch, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.",
+    "description": "The project's version control system MUST prevent unintentional modification of the primary branch.\n\nChecked through the attested branch protection rules with the `snappy/branch-branch-protection` policy, which requires force pushes to be blocked and deletion to be restricted on the branch.\n\nThe evidence is about the `main` branch, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in SPDX or CycloneDX: the reference to the version control repository of the component the SBOM describes.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Protect the Primary Branch",
     "origin": {
       "digest": {
-        "sha256": "ff509cf9d122d7231568341d5d619c160c158b2f1e8cd690d718d66e82755ea1",
-        "sha512": "ca9c484aa93bbc4a12aaa0b80ec7a766a3f4762d4e3f3669e408bbf590634460a04ac03fb102158084a7e8d9d38516882757859e93034bf3e7644dd86d959b17"
+        "sha256": "119edcbe972813b6e8a1edd958ccef99c3cd97e4dac5f6a06834fe67d552d4e8",
+        "sha512": "e495b4fbfc0d4b7464904bd97bfec235790a49fe2eb3ad40a9488b74dd786be6f36fc1b8b38887b354fa00787485936deb23969beb90fed6c0484c1dd502c783"
       },
       "name": "OSPS-AC-03"
     }

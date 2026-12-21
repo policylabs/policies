@@ -12,8 +12,22 @@
                 {
                   "predicate": {
                     "runtime": "cel@v1",
-                    "selector": "github.repoDescriptorFromURI(predicate.data.packages.filter(p, p.SPDXID in predicate.data.relationships.filter(r, r.relationshipType == 'DESCRIBES').map(r, r.relatedSpdxElement))[0].externalRefs.filter(e, e.referenceLocator.startsWith('git+https://'))[0].referenceLocator)",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.repoDescriptorFromURI(urls[0])] : [])",
+                    "type": "https://spdx.dev/Document/v3"
+                  }
+                },
+                {
+                  "predicate": {
+                    "runtime": "cel@v1",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.repoDescriptorFromURI(urls[0])] : [])",
                     "type": "https://spdx.dev/Document"
+                  }
+                },
+                {
+                  "predicate": {
+                    "runtime": "cel@v1",
+                    "selector": "cel.bind(urls, sboms[0].get_node_list().get_root_nodes().map(n, n.external_references.filter(e, string(e.type) == 'VCS' || e.url.startsWith('git+')).map(e, e.url)).flatten(), urls.size() \u003e 0 ? [github.repoDescriptorFromURI(urls[0])] : [])",
+                    "type": "https://cyclonedx.org/bom"
                   }
                 }
               ],
@@ -55,14 +69,14 @@
         "id": "02"
       }
     ],
-    "description": "The project MUST have one or more mechanisms for public discussions about proposed changes and usage obstacles.\n\nThe group takes either of two things, and one is enough:\n\n- the attested repository data shows issues are enabled, with the `snappy/repo-issues` policy, or\n- the project's SBOM points to a place for discussion, with the `sbom-has-reference` policy: an external reference to an issue tracker, a mailing list, a chat, a social channel or a support page on the component the SBOM describes.\n\nThe repository data is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SPDX SBOM instead, as the reference to the repository of the package the SBOM describes.",
+    "description": "The project MUST have one or more mechanisms for public discussions about proposed changes and usage obstacles.\n\nThe group takes either of two things, and one is enough:\n\n- the attested repository data shows issues are enabled, with the `snappy/repo-issues` policy, or\n- the project's SBOM points to a place for discussion, with the `sbom-has-reference` policy: an external reference to an issue tracker, a mailing list, a chat, a social channel or a support page on the component the SBOM describes.\n\nThe repository data is about the repository, not the commit. The group gets from the commit to it through the repository named in the commit's [SLSA source provenance](https://github.com/slsa-framework/source-tool). When the commit has no source provenance, it reads the repository from its SBOM instead, in SPDX or CycloneDX: the reference to the version control repository of the component the SBOM describes.",
     "enforce": "ON",
     "minAmpelVersion": "v1.6",
     "name": "Public Discussion Mechanisms",
     "origin": {
       "digest": {
-        "sha256": "e714af8710de1fb007d33bb1d754aa358ecff0c577d1885f717afcfafa7965c8",
-        "sha512": "f15087c0486d69d97d24cb005327ffbefce83e2cf06354e5d9b4fd00a186b4548303742799397dc42cf9feb2ec19621ea05171c93f437140dfee989a19a8dfe4"
+        "sha256": "47ed720df907b9cc70f4111a29da54cce9991b3367d88624eb7939e2372f6a54",
+        "sha512": "072c099dc7d7d6e3e26a4df74cb7fd32f410da2c3d1f7a373dbd571e4cfdc9b370815555bb48c2633824b03b239760c4afc01599238c29c298e33170a5093476"
       },
       "name": "OSPS-GV-02"
     }
