@@ -1,0 +1,45 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "pkg:github/example-org/widget@5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d",
+      "digest": {
+        "sha1": "5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d",
+        "gitCommit": "5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+      }
+    }
+  ],
+  "predicateType": "https://github.com/ossf/security-insights-spec",
+  "predicate": {
+    "header": {
+      "schema-version": "2.0.0",
+      "last-updated": "2026-01-02",
+      "last-reviewed": "2026-01-02"
+    },
+    "project": {
+      "name": "Widget",
+      "administrators": [
+        {
+          "name": "Alex Example",
+          "primary": true
+        }
+      ],
+      "repositories": [
+        {
+          "name": "widget",
+          "url": "https://github.com/example-org/widget",
+          "comment": "The main repository."
+        }
+      ],
+      "vulnerability-reporting": {
+        "reports-accepted": true,
+        "bug-bounty-available": false,
+        "contact": {
+          "name": "Widget Security",
+          "primary": true,
+          "email": "security@example.com"
+        }
+      }
+    }
+  }
+}

@@ -605,12 +605,12 @@ size(outputs.versions) > 0 && outputs.versions.all(s, s != "")
 
 When the project lists a URI as an official project channel, that URI MUST be exclusively delivered using encrypted channels. When it lists a URI as an official distribution channel, that channel MUST be protected from adversary-in-the-middle attacks using cryptographically authenticated channels.
 
-Checked through the project's SBOM with the `sbom/sbom-encrypted-channels` policy, once for each of the two: it reads the URLs the SBOM lists for the project and fails when one is not reached over `https`, `ssh` or another encrypted channel.
+Checked with the `project/encrypted-channels` policy, once for each of the two. It reads the URLs the project lists for itself in its SBOM and in its [Security Insights](https://github.com/ossf/security-insights) file, and fails when one is not reached over `https`, `ssh` or another encrypted channel. Either document is enough, and what is there is checked: with both, an unencrypted URL in either fails the group.
 
-- **Project channels:** the home page and the external references.
-- **Distribution channels:** the download location and the references to the version control repository.
+- **Project channels:** the home page, the documentation links and the other references.
+- **Distribution channels:** where the project is downloaded and cloned from: its download location, its repositories and the distribution points of its releases.
 
-Only the URLs of the project are read, not those of its dependencies. A project whose SBOM lists no URL of a kind meets that part: the framework asks this of the channels a project lists.
+Only the URLs of the project are read, not those of its dependencies or the pages of others it links to. A document that lists no URL of a kind meets that part: the framework asks this of the channels a project lists.
 
 ### Overview
 
@@ -637,28 +637,31 @@ flowchart TD
 
 #### Encrypted Project Channels
 
-Checks that **the URLs the project lists for itself are reached over an encrypted channel**, by reading them from its SBOM.
+Checks that **the URLs a project lists for itself are reached over an encrypted channel**, in the documents that describe it: its SBOM and its [Security Insights](https://github.com/ossf/security-insights) file.
 
-The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of: the packages an [SPDX](https://spdx.dev) 2 document describes, or the component in the metadata of a [CycloneDX](https://cyclonedx.org) one. Their URLs are of two kinds, and the context value `urls` says which are checked:
+**Either document is enough, and what is there is checked.** The policy reads whichever of the two is attested about the subject. With both, an unencrypted URL in either fails it: a clean SBOM does not make up for a Security Insights file that lists one. With neither there is nothing to read, and it fails.
 
-- `distribution`: **where the project is distributed from.** The download location and the references to its version control repository. In SPDX, the external references written for a version control tool, as `git+https://`; in CycloneDX, those of type `vcs`, `distribution` and `distribution-intake`.
-- `channels`: **its other channels.** The home page and every other external reference.
-- `all`, the default: both.
+The URLs are of two kinds, and the context value `urls` says which are checked:
 
-A URL passes when its scheme is `https`, `ssh`, `sftp` or `ftps`, alone or behind a tool as in `git+https://` and `git+ssh://`. Any other scheme fails: `http`, `ftp`, `git`, `svn` and the like, and a tool over them, as `git+http://`. The URLs at fault are listed in the `unencrypted` output.
+| | `distribution`: where the project is distributed from | `channels`: its other channels |
+|---|---|---|
+| **SBOM** (SPDX 2, CycloneDX), in its top-level component | The download location and the references to its version control repository: in SPDX those written for a version control tool, as `git+https://`; in CycloneDX those of type `vcs`, `distribution` and `distribution-intake` | The home page and every other external reference |
+| **Security Insights** | The URL of the repository and of the repositories of the project, the distribution points of its releases and the location of their attestations | The home page, the roadmap, the funding page, the vulnerability reporting policy and bug bounty program, the documentation links of the project and of the repository, the changelog, and where the file itself is published |
 
-Only URLs are read. A package URL, a CPE, an address written as `git@host:path` and a location that is not stated are left alone, so an SBOM that lists no URL of the kind checked passes. The URLs of the dependencies are not read.
+`all`, the default, checks both kinds.
 
-The policy fails when a URL of those checked is not encrypted, when the SBOM has no top-level component and when there is no SBOM.
+A URL passes when its scheme is `https`, `ssh`, `sftp` or `ftps`, alone or behind a tool as in `git+https://` and `git+ssh://`. Any other scheme fails: `http`, `ftp`, `git`, `svn` and the like, and a tool over them, as `git+http://`. The URLs at fault are listed in the `unencrypted` output of each check.
+
+**What is not read.** Anything that is not a URL: a package URL, a CPE, an email, an address written as `git@host:path`. The URLs of the dependencies in the SBOM. In the Security Insights file, the pages of others the project links to: its steward's, the text of its license and the evidence of its assessments. A document that lists no URL of the kind checked passes.
 
 ##### Overview
 
 | Property | Value |
 |----------|-------|
 | **Type** | Policy |
-| **ID** | `sbom-encrypted-channels` |
+| **ID** | `project-encrypted-channels` |
 | **Assert mode** | AND |
-| **Tenets** | 1 |
+| **Tenets** | 2 |
 | **Enforce** | ON |
 
 ##### Context Values
@@ -669,53 +672,67 @@ The policy fails when a URL of those checked is not encrypted, when the SBOM has
 
 ##### Tenets
 
-###### Tenet: `01`
-
-**Attestation types:**
-- `https://spdx.dev/Document`
-- `https://cyclonedx.org/bom`
+###### Tenet: `01-sbom`
 
 **Evaluation:**
 ```cel
-context.urls in ['all', 'channels', 'distribution'] && size(outputs.components) > 0 && outputs.components.all(c, c > 0) && size(outputs.unencrypted) == 0
+context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c, c > 0) && size(outputs.unencrypted) == 0
 ```
 
 **Outputs:**
-- `components`: `predicates.map(p, (has(p.data.packages) && has(p.data.relationships) ? size(p...`
-- `unencrypted`: `predicates.map(p, (has(p.data.packages) && has(p.data.relationships) ? p.data...`
+- `components`: `predicates.filter(p, has(p.data.spdxVersion) || has(p.data.bomFormat)).map(p,...`
+- `unencrypted`: `predicates.filter(p, has(p.data.spdxVersion) || has(p.data.bomFormat)).map(p,...`
 
-**On pass:** The URLs the SBOM lists for the project use an encrypted channel.
+**On pass:** The SBOM lists no URL for the project that is not reached over an encrypted channel, or there is no SBOM to read.
 
 **On fail:** The SBOM lists a URL for the project that is not reached over an encrypted channel, or it has no top-level component.
 **Guidance:** Give the URLs of the project as https:// URLs, and its repository as an https:// or ssh:// one (git+https://, git+ssh://), and generate the SBOM again.
+
+###### Tenet: `02-security-insights`
+
+**Evaluation:**
+```cel
+context.urls in ['all', 'channels', 'distribution'] && size(outputs.unencrypted) == 0
+```
+
+**Outputs:**
+- `unencrypted`: `predicates.filter(p, has(p.data.header)).map(p, ((context.urls != 'distributi...`
+
+**On pass:** The Security Insights file lists no URL for the project that is not reached over an encrypted channel, or there is no file to read.
+
+**On fail:** The Security Insights file lists a URL for the project that is not reached over an encrypted channel.
+**Guidance:** Change the links in security-insights.yml to https:// URLs, and the distribution points of the releases to locations served over https or ssh.
 
 
 ### Block: `distribution-channels` (assert: AND)
 
 #### Encrypted Project Channels
 
-Checks that **the URLs the project lists for itself are reached over an encrypted channel**, by reading them from its SBOM.
+Checks that **the URLs a project lists for itself are reached over an encrypted channel**, in the documents that describe it: its SBOM and its [Security Insights](https://github.com/ossf/security-insights) file.
 
-The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of: the packages an [SPDX](https://spdx.dev) 2 document describes, or the component in the metadata of a [CycloneDX](https://cyclonedx.org) one. Their URLs are of two kinds, and the context value `urls` says which are checked:
+**Either document is enough, and what is there is checked.** The policy reads whichever of the two is attested about the subject. With both, an unencrypted URL in either fails it: a clean SBOM does not make up for a Security Insights file that lists one. With neither there is nothing to read, and it fails.
 
-- `distribution`: **where the project is distributed from.** The download location and the references to its version control repository. In SPDX, the external references written for a version control tool, as `git+https://`; in CycloneDX, those of type `vcs`, `distribution` and `distribution-intake`.
-- `channels`: **its other channels.** The home page and every other external reference.
-- `all`, the default: both.
+The URLs are of two kinds, and the context value `urls` says which are checked:
 
-A URL passes when its scheme is `https`, `ssh`, `sftp` or `ftps`, alone or behind a tool as in `git+https://` and `git+ssh://`. Any other scheme fails: `http`, `ftp`, `git`, `svn` and the like, and a tool over them, as `git+http://`. The URLs at fault are listed in the `unencrypted` output.
+| | `distribution`: where the project is distributed from | `channels`: its other channels |
+|---|---|---|
+| **SBOM** (SPDX 2, CycloneDX), in its top-level component | The download location and the references to its version control repository: in SPDX those written for a version control tool, as `git+https://`; in CycloneDX those of type `vcs`, `distribution` and `distribution-intake` | The home page and every other external reference |
+| **Security Insights** | The URL of the repository and of the repositories of the project, the distribution points of its releases and the location of their attestations | The home page, the roadmap, the funding page, the vulnerability reporting policy and bug bounty program, the documentation links of the project and of the repository, the changelog, and where the file itself is published |
 
-Only URLs are read. A package URL, a CPE, an address written as `git@host:path` and a location that is not stated are left alone, so an SBOM that lists no URL of the kind checked passes. The URLs of the dependencies are not read.
+`all`, the default, checks both kinds.
 
-The policy fails when a URL of those checked is not encrypted, when the SBOM has no top-level component and when there is no SBOM.
+A URL passes when its scheme is `https`, `ssh`, `sftp` or `ftps`, alone or behind a tool as in `git+https://` and `git+ssh://`. Any other scheme fails: `http`, `ftp`, `git`, `svn` and the like, and a tool over them, as `git+http://`. The URLs at fault are listed in the `unencrypted` output of each check.
+
+**What is not read.** Anything that is not a URL: a package URL, a CPE, an email, an address written as `git@host:path`. The URLs of the dependencies in the SBOM. In the Security Insights file, the pages of others the project links to: its steward's, the text of its license and the evidence of its assessments. A document that lists no URL of the kind checked passes.
 
 ##### Overview
 
 | Property | Value |
 |----------|-------|
 | **Type** | Policy |
-| **ID** | `sbom-encrypted-distribution` |
+| **ID** | `project-encrypted-distribution` |
 | **Assert mode** | AND |
-| **Tenets** | 1 |
+| **Tenets** | 2 |
 | **Enforce** | ON |
 
 ##### Context Values
@@ -726,25 +743,36 @@ The policy fails when a URL of those checked is not encrypted, when the SBOM has
 
 ##### Tenets
 
-###### Tenet: `01`
-
-**Attestation types:**
-- `https://spdx.dev/Document`
-- `https://cyclonedx.org/bom`
+###### Tenet: `01-sbom`
 
 **Evaluation:**
 ```cel
-context.urls in ['all', 'channels', 'distribution'] && size(outputs.components) > 0 && outputs.components.all(c, c > 0) && size(outputs.unencrypted) == 0
+context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c, c > 0) && size(outputs.unencrypted) == 0
 ```
 
 **Outputs:**
-- `components`: `predicates.map(p, (has(p.data.packages) && has(p.data.relationships) ? size(p...`
-- `unencrypted`: `predicates.map(p, (has(p.data.packages) && has(p.data.relationships) ? p.data...`
+- `components`: `predicates.filter(p, has(p.data.spdxVersion) || has(p.data.bomFormat)).map(p,...`
+- `unencrypted`: `predicates.filter(p, has(p.data.spdxVersion) || has(p.data.bomFormat)).map(p,...`
 
-**On pass:** The URLs the SBOM lists for the project use an encrypted channel.
+**On pass:** The SBOM lists no URL for the project that is not reached over an encrypted channel, or there is no SBOM to read.
 
 **On fail:** The SBOM lists a URL for the project that is not reached over an encrypted channel, or it has no top-level component.
 **Guidance:** Give the URLs of the project as https:// URLs, and its repository as an https:// or ssh:// one (git+https://, git+ssh://), and generate the SBOM again.
+
+###### Tenet: `02-security-insights`
+
+**Evaluation:**
+```cel
+context.urls in ['all', 'channels', 'distribution'] && size(outputs.unencrypted) == 0
+```
+
+**Outputs:**
+- `unencrypted`: `predicates.filter(p, has(p.data.header)).map(p, ((context.urls != 'distributi...`
+
+**On pass:** The Security Insights file lists no URL for the project that is not reached over an encrypted channel, or there is no file to read.
+
+**On fail:** The Security Insights file lists a URL for the project that is not reached over an encrypted channel.
+**Guidance:** Change the links in security-insights.yml to https:// URLs, and the distribution points of the releases to locations served over https or ssh.
 
 
 ## Change Log With Release

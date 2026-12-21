@@ -2,7 +2,7 @@
     "id": "OSPS-BR-03",
     "meta": {
         "name": "Use Encrypted Channels for Development & Release Activity",
-        "description": "When the project lists a URI as an official project channel, that URI MUST be exclusively delivered using encrypted channels. When it lists a URI as an official distribution channel, that channel MUST be protected from adversary-in-the-middle attacks using cryptographically authenticated channels.\n\nChecked through the project's SBOM with the `sbom/sbom-encrypted-channels` policy, once for each of the two: it reads the URLs the SBOM lists for the project and fails when one is not reached over `https`, `ssh` or another encrypted channel.\n\n- **Project channels:** the home page and the external references.\n- **Distribution channels:** the download location and the references to the version control repository.\n\nOnly the URLs of the project are read, not those of its dependencies. A project whose SBOM lists no URL of a kind meets that part: the framework asks this of the channels a project lists.",
+        "description": "When the project lists a URI as an official project channel, that URI MUST be exclusively delivered using encrypted channels. When it lists a URI as an official distribution channel, that channel MUST be protected from adversary-in-the-middle attacks using cryptographically authenticated channels.\n\nChecked with the `project/encrypted-channels` policy, once for each of the two. It reads the URLs the project lists for itself in its SBOM and in its [Security Insights](https://github.com/ossf/security-insights) file, and fails when one is not reached over `https`, `ssh` or another encrypted channel. Either document is enough, and what is there is checked: with both, an unencrypted URL in either fails the group.\n\n- **Project channels:** the home page, the documentation links and the other references.\n- **Distribution channels:** where the project is downloaded and cloned from: its download location, its repositories and the distribution points of its releases.\n\nOnly the URLs of the project are read, not those of its dependencies or the pages of others it links to. A document that lists no URL of a kind meets that part: the framework asks this of the channels a project lists.",
         "min_ampel_version": "v1.6",
         "controls": [
             {
@@ -20,10 +20,10 @@
             },
             "policies": [
                 {
-                    "id": "sbom-encrypted-channels",
+                    "id": "project-encrypted-channels",
                     "source": {
                         "location": {
-                            "uri": "$/sbom/sbom-encrypted-channels.json"
+                            "uri": "$/project/encrypted-channels.json"
                         }
                     },
                     "context": {
@@ -41,10 +41,10 @@
             },
             "policies": [
                 {
-                    "id": "sbom-encrypted-distribution",
+                    "id": "project-encrypted-distribution",
                     "source": {
                         "location": {
-                            "uri": "$/sbom/sbom-encrypted-channels.json"
+                            "uri": "$/project/encrypted-channels.json"
                         }
                     },
                     "context": {

@@ -1,0 +1,102 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "pkg:github/example-org/widget@5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d",
+      "digest": {
+        "sha1": "5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d",
+        "gitCommit": "5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d"
+      }
+    }
+  ],
+  "predicateType": "https://github.com/ossf/security-insights-spec",
+  "predicate": {
+    "header": {
+      "schema-version": "2.0.0",
+      "last-updated": "2026-01-02",
+      "last-reviewed": "2026-01-02",
+      "url": "https://github.com/example-org/widget/blob/main/security-insights.yml"
+    },
+    "project": {
+      "name": "Widget",
+      "administrators": [
+        {
+          "name": "Alex Example",
+          "primary": true
+        }
+      ],
+      "repositories": [
+        {
+          "name": "widget",
+          "url": "https://github.com/example-org/widget",
+          "comment": "The main repository."
+        }
+      ],
+      "vulnerability-reporting": {
+        "reports-accepted": true,
+        "bug-bounty-available": false,
+        "contact": {
+          "name": "Widget Security",
+          "primary": true,
+          "email": "security@example.com"
+        },
+        "policy": "https://github.com/example-org/widget/security/policy"
+      },
+      "documentation": {
+        "detailed-guide": "https://example.com/widget/docs",
+        "signature-verification": "https://example.com/widget/docs/verify"
+      },
+      "homepage": "https://widget.example.org",
+      "roadmap": "https://widget.example.org/roadmap",
+      "steward": {
+        "uri": "http://foundation.example.org",
+        "comment": "Hosts the project."
+      }
+    },
+    "repository": {
+      "url": "https://github.com/example-org/widget",
+      "status": "active",
+      "accepts-change-request": true,
+      "accepts-automated-change-request": true,
+      "core-team": [
+        {
+          "name": "Alex Example",
+          "primary": true
+        }
+      ],
+      "license": {
+        "url": "http://www.apache.org/licenses/LICENSE-2.0",
+        "expression": "Apache-2.0"
+      },
+      "documentation": {
+        "dependency-management-policy": "https://example.com/widget/docs/dependencies"
+      },
+      "security": {
+        "assessments": {
+          "self": {
+            "comment": "Reviewed by the maintainers.",
+            "date": "2025-11-03",
+            "evidence": "http://auditor.example.org/widget"
+          }
+        }
+      },
+      "release": {
+        "automated-pipeline": true,
+        "distribution-points": [
+          {
+            "uri": "https://github.com/example-org/widget/releases",
+            "comment": "GitHub releases."
+          }
+        ],
+        "changelog": "https://github.com/example-org/widget/releases/tag/{version}",
+        "attestations": [
+          {
+            "name": "provenance",
+            "location": "https://github.com/example-org/widget/attestations",
+            "predicate-uri": "https://slsa.dev/provenance/v1"
+          }
+        ]
+      }
+    }
+  }
+}
