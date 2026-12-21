@@ -1,0 +1,67 @@
+{
+  "blocks": [
+    {
+      "id": "project-channels",
+      "meta": {
+        "description": "The URIs the project lists as its channels are delivered over encrypted channels (OSPS-BR-03.01)."
+      },
+      "policies": [
+        {
+          "context": {
+            "urls": {
+              "value": "channels"
+            }
+          },
+          "id": "sbom-encrypted-channels",
+          "source": {
+            "location": {
+              "uri": "$/sbom/sbom-encrypted-channels.json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "distribution-channels",
+      "meta": {
+        "description": "The URIs the project is distributed from are cryptographically authenticated channels (OSPS-BR-03.02)."
+      },
+      "policies": [
+        {
+          "context": {
+            "urls": {
+              "value": "distribution"
+            }
+          },
+          "id": "sbom-encrypted-distribution",
+          "source": {
+            "location": {
+              "uri": "$/sbom/sbom-encrypted-channels.json"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "id": "OSPS-BR-03",
+  "meta": {
+    "controls": [
+      {
+        "class": "BR",
+        "framework": "OSPS",
+        "id": "03"
+      }
+    ],
+    "description": "When the project lists a URI as an official project channel, that URI MUST be exclusively delivered using encrypted channels. When it lists a URI as an official distribution channel, that channel MUST be protected from adversary-in-the-middle attacks using cryptographically authenticated channels.\n\nChecked through the project's SBOM with the `sbom/sbom-encrypted-channels` policy, once for each of the two: it reads the URLs the SBOM lists for the project and fails when one is not reached over `https`, `ssh` or another encrypted channel.\n\n- **Project channels:** the home page and the external references.\n- **Distribution channels:** the download location and the references to the version control repository.\n\nOnly the URLs of the project are read, not those of its dependencies. A project whose SBOM lists no URL of a kind meets that part: the framework asks this of the channels a project lists.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Use Encrypted Channels for Development \u0026 Release Activity",
+    "origin": {
+      "digest": {
+        "sha256": "1fce392c8e222306919363d135d03f6d6facf5beb918a60ebbb37192195b7003",
+        "sha512": "9a98dc8eadaf80300391ed171c51d4f610af0b3fb19b882b829ac9e5e7e359cd4c3bb4b9066bb68abecf0c7c555e253618efe3a9ea10ea8ff80983c253ac2797"
+      },
+      "name": "OSPS-BR-03"
+    }
+  }
+}
