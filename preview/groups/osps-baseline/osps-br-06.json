@@ -1,0 +1,46 @@
+{
+  "blocks": [
+    {
+      "meta": {
+        "assertMode": "OR"
+      },
+      "policies": [
+        {
+          "source": {
+            "location": {
+              "uri": "$/slsa/has-attestation.json"
+            }
+          }
+        },
+        {
+          "source": {
+            "location": {
+              "uri": "$/sbom/sbom-signed-manifest.json"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "id": "OSPS-BR-06",
+  "meta": {
+    "controls": [
+      {
+        "class": "BR",
+        "framework": "OSPS",
+        "id": "06"
+      }
+    ],
+    "description": "When an official release is created, that release MUST be signed or accounted for in a signed manifest including each asset's cryptographic hashes.\n\nThe group takes either of two documents, and one is enough:\n\n- the [SLSA provenance](https://slsa.dev/spec/v1.2/build-provenance) of the release, with the `slsa/has-attestation` policy, or\n- its SBOM as the signed manifest, with the `sbom/sbom-signed-manifest` policy: the SBOM attestation is signed and the SBOM has the hash of each asset it describes.\n\nThis is the next version of the group: the one in the main tree takes the provenance only.",
+    "enforce": "ON",
+    "minAmpelVersion": "v1.6",
+    "name": "Signed Releases",
+    "origin": {
+      "digest": {
+        "sha256": "80d67545c517f6e0c737d1072e0c2604e05776fd1a7c82e00ff6cdb132bb7b30",
+        "sha512": "ecc597afce4ad1718affd480c8d04940a0a9de8fcaf932a291dbffe4ca895f4d5e42ca2c048e6f1a1747361e919c5231030594697886ad591b6d87fe87dce3e5"
+      },
+      "name": "OSPS-BR-06"
+    }
+  }
+}
