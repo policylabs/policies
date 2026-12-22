@@ -94,7 +94,7 @@
                         }
                     },
                     "context": {
-                        "types": {
+                        "reference_types": {
                             "value": "ISSUE_TRACKER,MAILING_LIST,CHAT,SOCIAL,SUPPORT"
                         }
                     }

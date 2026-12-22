@@ -27,7 +27,7 @@
                         }
                     },
                     "context": {
-                        "urls": {
+                        "encrypted_channels_urls": {
                             "value": "channels"
                         }
                     }
@@ -48,7 +48,7 @@
                         }
                     },
                     "context": {
-                        "urls": {
+                        "encrypted_channels_urls": {
                             "value": "distribution"
                         }
                     }

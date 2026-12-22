@@ -698,7 +698,7 @@ The SBOM is read through [protobom](https://github.com/protobom/protobom), so SP
 
 **Either document is enough, and what is there is checked.** The policy reads whichever of the two is attested about the subject. With both, an unencrypted URL in either fails it: a clean SBOM does not make up for a Security Insights file that lists one. With neither there is nothing to read, and it fails.
 
-The URLs are of two kinds, and the context value `urls` says which are checked:
+The URLs are of two kinds, and the context value `encrypted_channels_urls` says which are checked:
 
 | | `distribution`: where the project is distributed from | `channels`: its other channels |
 |---|---|---|
@@ -725,7 +725,7 @@ A URL passes when its scheme is `https`, `ssh`, `sftp` or `ftps`, alone or behin
 
 | Name | Type | Required | Default |
 |------|------|----------|---------|
-| `urls` |  | no |  |
+| `encrypted_channels_urls` |  | no |  |
 
 ##### Tenets
 
@@ -733,12 +733,12 @@ A URL passes when its scheme is `https`, `ssh`, `sftp` or `ftps`, alone or behin
 
 **Evaluation:**
 ```cel
-context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c, c > 0) && size(outputs.unencrypted) == 0
+context.encrypted_channels_urls in ['all', 'channels', 'distribution'] && outputs.components.all(c, c > 0) && size(outputs.unencrypted) == 0
 ```
 
 **Outputs:**
 - `components`: `sboms.map(s, size(s.get_node_list().get_root_nodes()))`
-- `unencrypted`: `sboms.map(s, s.get_node_list().get_root_nodes().map(n, ((context.urls != 'dis...`
+- `unencrypted`: `sboms.map(s, s.get_node_list().get_root_nodes().map(n, ((context.encrypted_ch...`
 
 **On pass:** The SBOM lists no URL for the project that is not reached over an encrypted channel, or there is no SBOM to read.
 
@@ -749,11 +749,11 @@ context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c,
 
 **Evaluation:**
 ```cel
-context.urls in ['all', 'channels', 'distribution'] && size(outputs.unencrypted) == 0
+context.encrypted_channels_urls in ['all', 'channels', 'distribution'] && size(outputs.unencrypted) == 0
 ```
 
 **Outputs:**
-- `unencrypted`: `predicates.filter(p, has(p.data.header)).map(p, ((context.urls != 'distributi...`
+- `unencrypted`: `predicates.filter(p, has(p.data.header)).map(p, ((context.encrypted_channels_...`
 
 **On pass:** The Security Insights file lists no URL for the project that is not reached over an encrypted channel, or there is no file to read.
 
@@ -771,7 +771,7 @@ The SBOM is read through [protobom](https://github.com/protobom/protobom), so SP
 
 **Either document is enough, and what is there is checked.** The policy reads whichever of the two is attested about the subject. With both, an unencrypted URL in either fails it: a clean SBOM does not make up for a Security Insights file that lists one. With neither there is nothing to read, and it fails.
 
-The URLs are of two kinds, and the context value `urls` says which are checked:
+The URLs are of two kinds, and the context value `encrypted_channels_urls` says which are checked:
 
 | | `distribution`: where the project is distributed from | `channels`: its other channels |
 |---|---|---|
@@ -798,7 +798,7 @@ A URL passes when its scheme is `https`, `ssh`, `sftp` or `ftps`, alone or behin
 
 | Name | Type | Required | Default |
 |------|------|----------|---------|
-| `urls` |  | no |  |
+| `encrypted_channels_urls` |  | no |  |
 
 ##### Tenets
 
@@ -806,12 +806,12 @@ A URL passes when its scheme is `https`, `ssh`, `sftp` or `ftps`, alone or behin
 
 **Evaluation:**
 ```cel
-context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c, c > 0) && size(outputs.unencrypted) == 0
+context.encrypted_channels_urls in ['all', 'channels', 'distribution'] && outputs.components.all(c, c > 0) && size(outputs.unencrypted) == 0
 ```
 
 **Outputs:**
 - `components`: `sboms.map(s, size(s.get_node_list().get_root_nodes()))`
-- `unencrypted`: `sboms.map(s, s.get_node_list().get_root_nodes().map(n, ((context.urls != 'dis...`
+- `unencrypted`: `sboms.map(s, s.get_node_list().get_root_nodes().map(n, ((context.encrypted_ch...`
 
 **On pass:** The SBOM lists no URL for the project that is not reached over an encrypted channel, or there is no SBOM to read.
 
@@ -822,11 +822,11 @@ context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c,
 
 **Evaluation:**
 ```cel
-context.urls in ['all', 'channels', 'distribution'] && size(outputs.unencrypted) == 0
+context.encrypted_channels_urls in ['all', 'channels', 'distribution'] && size(outputs.unencrypted) == 0
 ```
 
 **Outputs:**
-- `unencrypted`: `predicates.filter(p, has(p.data.header)).map(p, ((context.urls != 'distributi...`
+- `unencrypted`: `predicates.filter(p, has(p.data.header)).map(p, ((context.encrypted_channels_...`
 
 **On pass:** The Security Insights file lists no URL for the project that is not reached over an encrypted channel, or there is no file to read.
 
@@ -876,7 +876,7 @@ Checks that **the SBOM points to a resource of the project**: an external refere
 
 SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
 
-**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+**Which types** is the context value `reference_types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
 
 **Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
 
@@ -898,7 +898,7 @@ It fails when no top-level component has a reference of the types asked for, and
 
 | Name | Type | Required | Default |
 |------|------|----------|---------|
-| `types` |  | no |  |
+| `reference_types` |  | no |  |
 
 ##### Tenets
 
@@ -916,7 +916,7 @@ size(outputs.types) > 0 && size(outputs.found) > 0
 
 **Outputs:**
 - `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
-- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+- `types`: `context.reference_types.upperAscii().replace('-', '_').replace(',', ' ').spli...`
 
 **On pass:** The SBOM has a reference of the type asked for in the component it describes.
 
@@ -1264,7 +1264,21 @@ The SBOM of a repository lists its files. The policy reads them through [protobo
 
 The names are matched in any directory and in any case.
 
-**The files are not read.** The policy tells from the name alone, so it finds the file that was committed by mistake and not the token pasted into a source file. A file named so that holds no secret fails it too: a key used as a test fixture, for example. The context value `ignore` takes those out.
+**The files are not read.** The policy tells from the name alone, so it finds the file that was committed by mistake and not the token pasted into a source file. A file named so that holds no secret fails it too: a key used as a test fixture, for example. The context value `secrets_allowed_files` takes those out: it lists the paths that are not checked.
+
+## The files that are allowed
+
+`secrets_allowed_files` is one or more patterns, separated by spaces or commas:
+
+| Pattern | Allows |
+|---|---|
+| `testdata/**` | everything under `testdata/`, at the top of the repository |
+| `**/testdata/**` | everything under a `testdata/` directory, anywhere |
+| `certs/*.key` | the keys in `certs/`, not those in its subdirectories |
+| `*.test.key` | the files named so, in any directory |
+| `deploy/dev.env` | that one file |
+
+`*` stands for any characters within a name, `**` for any directories and `?` for one character. A pattern with no `/` is matched against the name of the file, wherever it is. The patterns in effect are listed in the `allowed` output, so the report shows what was left out.
 
 The SBOM has to list files. One that lists none says nothing about the repository, and fails.
 
@@ -1282,7 +1296,7 @@ The SBOM has to list files. One that lists none says nothing about the repositor
 
 | Name | Type | Required | Default |
 |------|------|----------|---------|
-| `ignore` | string | no | `` |
+| `secrets_allowed_files` | string | no | `` |
 
 ##### Tenets
 
@@ -1290,17 +1304,18 @@ The SBOM has to list files. One that lists none says nothing about the repositor
 
 **Evaluation:**
 ```cel
-outputs.files > 0 && size(outputs.secrets) == 0
+size(outputs.allowed) >= 0 && outputs.files > 0 && size(outputs.secrets) == 0
 ```
 
 **Outputs:**
+- `allowed`: `context.secrets_allowed_files.replace(',', ' ').split(' ').filter(p, p != '')`
 - `files`: `size(sboms.map(s, s.get_node_list().get_nodes().filter(n, string(n.type) == '...`
-- `secrets`: `sboms.map(s, s.get_node_list().get_nodes().filter(n, string(n.type) == 'FILE'...`
+- `secrets`: `cel.bind(allowed, context.secrets_allowed_files.replace(',', ' ').split(' ')....`
 
 **On pass:** The SBOM lists the files of the repository, and none is named as the files that keep secrets are.
 
 **On fail:** The SBOM lists a file named as those that keep secrets are, or it lists no files.
-**Guidance:** Take the file out of the repository and its history, and replace the secret it held: once pushed, it is to be taken as disclosed. Add the name to .gitignore. If the file holds no secret, name its path in the ignore context value. If the SBOM lists no files, generate it from the repository.
+**Guidance:** Take the file out of the repository and its history, and replace the secret it held: once pushed, it is to be taken as disclosed. Add the name to .gitignore. If the file holds no secret, name its path in the secrets_allowed_files context value. If the SBOM lists no files, generate it from the repository.
 
 
 ## User Guides Published
@@ -1343,7 +1358,7 @@ Checks that **the SBOM points to a resource of the project**: an external refere
 
 SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
 
-**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+**Which types** is the context value `reference_types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
 
 **Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
 
@@ -1365,7 +1380,7 @@ It fails when no top-level component has a reference of the types asked for, and
 
 | Name | Type | Required | Default |
 |------|------|----------|---------|
-| `types` |  | no |  |
+| `reference_types` |  | no |  |
 
 ##### Tenets
 
@@ -1383,7 +1398,7 @@ size(outputs.types) > 0 && size(outputs.found) > 0
 
 **Outputs:**
 - `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
-- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+- `types`: `context.reference_types.upperAscii().replace('-', '_').replace(',', ' ').spli...`
 
 **On pass:** The SBOM has a reference of the type asked for in the component it describes.
 
@@ -1482,7 +1497,7 @@ Checks that **the SBOM points to a resource of the project**: an external refere
 
 SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
 
-**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+**Which types** is the context value `reference_types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
 
 **Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
 
@@ -1504,7 +1519,7 @@ It fails when no top-level component has a reference of the types asked for, and
 
 | Name | Type | Required | Default |
 |------|------|----------|---------|
-| `types` |  | no |  |
+| `reference_types` |  | no |  |
 
 ##### Tenets
 
@@ -1522,7 +1537,7 @@ size(outputs.types) > 0 && size(outputs.found) > 0
 
 **Outputs:**
 - `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
-- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+- `types`: `context.reference_types.upperAscii().replace('-', '_').replace(',', ' ').spli...`
 
 **On pass:** The SBOM has a reference of the type asked for in the component it describes.
 
@@ -1696,7 +1711,7 @@ Checks that **the SBOM points to a resource of the project**: an external refere
 
 SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
 
-**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+**Which types** is the context value `reference_types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
 
 **Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
 
@@ -1718,7 +1733,7 @@ It fails when no top-level component has a reference of the types asked for, and
 
 | Name | Type | Required | Default |
 |------|------|----------|---------|
-| `types` |  | no |  |
+| `reference_types` |  | no |  |
 
 ##### Tenets
 
@@ -1736,7 +1751,7 @@ size(outputs.types) > 0 && size(outputs.found) > 0
 
 **Outputs:**
 - `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
-- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+- `types`: `context.reference_types.upperAscii().replace('-', '_').replace(',', ' ').spli...`
 
 **On pass:** The SBOM has a reference of the type asked for in the component it describes.
 
@@ -1818,7 +1833,7 @@ Checks that **the SBOM points to a resource of the project**: an external refere
 
 SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
 
-**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+**Which types** is the context value `reference_types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
 
 **Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
 
@@ -1840,7 +1855,7 @@ It fails when no top-level component has a reference of the types asked for, and
 
 | Name | Type | Required | Default |
 |------|------|----------|---------|
-| `types` |  | no |  |
+| `reference_types` |  | no |  |
 
 ##### Tenets
 
@@ -1858,7 +1873,7 @@ size(outputs.types) > 0 && size(outputs.found) > 0
 
 **Outputs:**
 - `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
-- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+- `types`: `context.reference_types.upperAscii().replace('-', '_').replace(',', ' ').spli...`
 
 **On pass:** The SBOM has a reference of the type asked for in the component it describes.
 
@@ -2119,7 +2134,7 @@ Checks that **the SBOM points to a resource of the project**: an external refere
 
 SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
 
-**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+**Which types** is the context value `reference_types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
 
 **Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
 
@@ -2141,7 +2156,7 @@ It fails when no top-level component has a reference of the types asked for, and
 
 | Name | Type | Required | Default |
 |------|------|----------|---------|
-| `types` |  | no |  |
+| `reference_types` |  | no |  |
 
 ##### Tenets
 
@@ -2159,7 +2174,7 @@ size(outputs.types) > 0 && size(outputs.found) > 0
 
 **Outputs:**
 - `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
-- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+- `types`: `context.reference_types.upperAscii().replace('-', '_').replace(',', ' ').spli...`
 
 **On pass:** The SBOM has a reference of the type asked for in the component it describes.
 
@@ -3134,7 +3149,7 @@ Checks that **the SBOM points to a resource of the project**: an external refere
 
 SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
 
-**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+**Which types** is the context value `reference_types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
 
 **Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
 
@@ -3156,7 +3171,7 @@ It fails when no top-level component has a reference of the types asked for, and
 
 | Name | Type | Required | Default |
 |------|------|----------|---------|
-| `types` |  | no |  |
+| `reference_types` |  | no |  |
 
 ##### Tenets
 
@@ -3174,7 +3189,7 @@ size(outputs.types) > 0 && size(outputs.found) > 0
 
 **Outputs:**
 - `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
-- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+- `types`: `context.reference_types.upperAscii().replace('-', '_').replace(',', ' ').spli...`
 
 **On pass:** The SBOM has a reference of the type asked for in the component it describes.
 
@@ -3258,7 +3273,7 @@ Checks that **the SBOM points to a resource of the project**: an external refere
 
 SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
 
-**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+**Which types** is the context value `reference_types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
 
 **Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
 
@@ -3280,7 +3295,7 @@ It fails when no top-level component has a reference of the types asked for, and
 
 | Name | Type | Required | Default |
 |------|------|----------|---------|
-| `types` |  | no |  |
+| `reference_types` |  | no |  |
 
 ##### Tenets
 
@@ -3298,7 +3313,7 @@ size(outputs.types) > 0 && size(outputs.found) > 0
 
 **Outputs:**
 - `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
-- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+- `types`: `context.reference_types.upperAscii().replace('-', '_').replace(',', ' ').spli...`
 
 **On pass:** The SBOM has a reference of the type asked for in the component it describes.
 
@@ -3392,7 +3407,7 @@ Checks that **the SBOM points to a resource of the project**: an external refere
 
 SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
 
-**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+**Which types** is the context value `reference_types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
 
 **Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
 
@@ -3414,7 +3429,7 @@ It fails when no top-level component has a reference of the types asked for, and
 
 | Name | Type | Required | Default |
 |------|------|----------|---------|
-| `types` |  | no |  |
+| `reference_types` |  | no |  |
 
 ##### Tenets
 
@@ -3432,7 +3447,7 @@ size(outputs.types) > 0 && size(outputs.found) > 0
 
 **Outputs:**
 - `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
-- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+- `types`: `context.reference_types.upperAscii().replace('-', '_').replace(',', ' ').spli...`
 
 **On pass:** The SBOM has a reference of the type asked for in the component it describes.
 

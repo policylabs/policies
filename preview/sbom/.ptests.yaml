@@ -33,7 +33,7 @@ tests:
     attestations:
       - ../../testdata/sbom/reference-cyclonedx-project.intoto.json
     context:
-      - name: types
+      - name: reference_types
         value: "ISSUE_TRACKER"
 
   - name: has-reference-passes-with-the-type-in-spdx3
@@ -44,7 +44,7 @@ tests:
     attestations:
       - ../../testdata/sbom/reference-spdx3-project.intoto.json
     context:
-      - name: types
+      - name: reference_types
         value: "ISSUE_TRACKER"
 
   # Case does not matter and a dash is an underscore.
@@ -56,7 +56,7 @@ tests:
     attestations:
       - ../../testdata/sbom/reference-cyclonedx-project.intoto.json
     context:
-      - name: types
+      - name: reference_types
         value: "issue-tracker"
 
   # Any of the types is enough: the component has a mailing list and no chat.
@@ -68,7 +68,7 @@ tests:
     attestations:
       - ../../testdata/sbom/reference-cyclonedx-project.intoto.json
     context:
-      - name: types
+      - name: reference_types
         value: "CHAT,MAILING_LIST"
 
   - name: has-reference-passes-with-types-separated-by-spaces
@@ -79,7 +79,7 @@ tests:
     attestations:
       - ../../testdata/sbom/reference-spdx3-project.intoto.json
     context:
-      - name: types
+      - name: reference_types
         value: "mailing-list  chat"
 
   - name: has-reference-fails-without-a-reference-of-the-type
@@ -90,7 +90,7 @@ tests:
     attestations:
       - ../../testdata/sbom/reference-cyclonedx-project.intoto.json
     context:
-      - name: types
+      - name: reference_types
         value: "SECURITY_POLICY"
 
   - name: has-reference-fails-with-another-type-only
@@ -101,7 +101,7 @@ tests:
     attestations:
       - ../../testdata/sbom/reference-cyclonedx-website-only.intoto.json
     context:
-      - name: types
+      - name: reference_types
         value: "ISSUE_TRACKER,MAILING_LIST,CHAT"
 
   # Only the top-level component is read.
@@ -113,7 +113,7 @@ tests:
     attestations:
       - ../../testdata/sbom/reference-cyclonedx-dependency-only.intoto.json
     context:
-      - name: types
+      - name: reference_types
         value: "ISSUE_TRACKER"
 
   - name: has-reference-fails-with-a-type-that-does-not-exist
@@ -124,7 +124,7 @@ tests:
     attestations:
       - ../../testdata/sbom/reference-cyclonedx-project.intoto.json
     context:
-      - name: types
+      - name: reference_types
         value: "BUG_TRACKER"
 
   - name: source-on-github-passes-with-an-spdx2-sbom

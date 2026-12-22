@@ -121,7 +121,7 @@ tests:
       - ../../testdata/chain/sbom.intoto.json
       - ../../testdata/project/si-encrypted.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: everything
 
   # The home page is a channel.
@@ -141,7 +141,7 @@ tests:
     attestations:
       - ../../testdata/project/si-homepage-http.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: channels
 
   - name: encrypted-channels-passes-on-distribution-with-security-insights-homepage-http
@@ -152,7 +152,7 @@ tests:
     attestations:
       - ../../testdata/project/si-homepage-http.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: distribution
 
   # So is a documentation link.
@@ -172,7 +172,7 @@ tests:
     attestations:
       - ../../testdata/project/si-documentation-http.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: channels
 
   - name: encrypted-channels-passes-on-distribution-with-security-insights-documentation-http
@@ -183,7 +183,7 @@ tests:
     attestations:
       - ../../testdata/project/si-documentation-http.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: distribution
 
   # A distribution point is where the project is distributed from.
@@ -203,7 +203,7 @@ tests:
     attestations:
       - ../../testdata/project/si-distribution-point-ftp.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: channels
 
   - name: encrypted-channels-fails-on-distribution-with-security-insights-distribution-point-ftp
@@ -214,7 +214,7 @@ tests:
     attestations:
       - ../../testdata/project/si-distribution-point-ftp.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: distribution
 
   # So is a repository of the project.
@@ -234,7 +234,7 @@ tests:
     attestations:
       - ../../testdata/project/si-repository-http.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: channels
 
   - name: encrypted-channels-fails-on-distribution-with-security-insights-repository-http
@@ -245,7 +245,7 @@ tests:
     attestations:
       - ../../testdata/project/si-repository-http.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: distribution
 
   # And where the attestations of its releases are.
@@ -265,7 +265,7 @@ tests:
     attestations:
       - ../../testdata/project/si-attestations-http.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: channels
 
   - name: encrypted-channels-fails-on-distribution-with-security-insights-attestations-http
@@ -276,7 +276,7 @@ tests:
     attestations:
       - ../../testdata/project/si-attestations-http.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: distribution
 
   # In the SBOM, the home page is a channel.
@@ -296,7 +296,7 @@ tests:
     attestations:
       - ../../testdata/sbom/channels-home-http.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: channels
 
   - name: encrypted-channels-passes-on-distribution-with-sbom-home-http
@@ -307,7 +307,7 @@ tests:
     attestations:
       - ../../testdata/sbom/channels-home-http.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: distribution
 
   # And the download location is where it is distributed from.
@@ -327,7 +327,7 @@ tests:
     attestations:
       - ../../testdata/sbom/channels-download-http.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: channels
 
   - name: encrypted-channels-fails-on-distribution-with-sbom-download-http
@@ -338,7 +338,7 @@ tests:
     attestations:
       - ../../testdata/sbom/channels-download-http.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: distribution
 
   - name: encrypted-channels-passes-with-an-spdx3-sbom
@@ -365,7 +365,7 @@ tests:
     attestations:
       - ../../testdata/project/sbom-spdx3-home-http.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: distribution
 
   - name: encrypted-channels-fails-with-an-spdx3-repository-over-git
@@ -384,7 +384,7 @@ tests:
     attestations:
       - ../../testdata/project/sbom-spdx3-repository-git.intoto.json
     context:
-      - name: urls
+      - name: encrypted_channels_urls
         value: channels
 
   # no-secrets
@@ -436,7 +436,7 @@ tests:
     attestations:
       - ../../testdata/project/secrets-fixture-key.intoto.json
 
-  - name: no-secrets-passes-with-the-test-data-ignored
+  - name: no-secrets-passes-with-the-test-data-allowed
     policy: no-secrets.hjson
     ampel-version: v1.5.1-0
     expect: PASS
@@ -444,10 +444,10 @@ tests:
     attestations:
       - ../../testdata/project/secrets-fixture-key.intoto.json
     context:
-      - name: ignore
-        value: "^testdata/"
+      - name: secrets_allowed_files
+        value: "testdata/**"
 
-  - name: no-secrets-fails-when-another-path-is-ignored
+  - name: no-secrets-fails-when-another-path-is-allowed
     policy: no-secrets.hjson
     ampel-version: v1.5.1-0
     expect: FAIL
@@ -455,8 +455,8 @@ tests:
     attestations:
       - ../../testdata/project/secrets-env.intoto.json
     context:
-      - name: ignore
-        value: "^testdata/"
+      - name: secrets_allowed_files
+        value: "testdata/**"
 
   - name: no-secrets-fails-in-spdx3
     policy: no-secrets.hjson
@@ -490,3 +490,72 @@ tests:
     subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
     attestations:
       - ../../testdata/security-insights/complete.intoto.json
+
+  # The patterns of the allowed files.
+  - name: no-secrets-passes-with-a-name-allowed-anywhere
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/project/secrets-fixture-key.intoto.json
+    context:
+      - name: secrets_allowed_files
+        value: "server.key"
+
+  # One * does not cross a directory: the key is in testdata/tls.
+  - name: no-secrets-fails-with-a-pattern-for-another-directory
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/project/secrets-fixture-key.intoto.json
+    context:
+      - name: secrets_allowed_files
+        value: "testdata/*.key"
+
+  - name: no-secrets-passes-with-a-pattern-for-any-directory
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/project/secrets-fixture-key.intoto.json
+    context:
+      - name: secrets_allowed_files
+        value: "**/tls/*.key"
+
+  - name: no-secrets-passes-with-several-patterns
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: PASS
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/project/secrets-many.intoto.json
+    context:
+      - name: secrets_allowed_files
+        value: "config/** infra/*.tfstate,ci/service-account-*.json Secrets.YAML .aws/credentials"
+
+  - name: no-secrets-fails-with-a-file-no-pattern-allows
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/project/secrets-many.intoto.json
+    context:
+      - name: secrets_allowed_files
+        value: "config/** infra/**"
+
+  # A pattern is the whole name, not a part of it.
+  - name: no-secrets-fails-with-a-pattern-that-is-part-of-a-name
+    policy: no-secrets.hjson
+    ampel-version: v1.5.1-0
+    expect: FAIL
+    subject: "gitCommit:0123456789abcdef0123456789abcdef01234567"
+    attestations:
+      - ../../testdata/project/secrets-env.intoto.json
+    context:
+      - name: secrets_allowed_files
+        value: "env"

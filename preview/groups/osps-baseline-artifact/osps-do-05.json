@@ -7,7 +7,7 @@
       "policies": [
         {
           "context": {
-            "types": {
+            "reference_types": {
               "value": "EOL_NOTICE"
             }
           },
@@ -75,8 +75,8 @@
     "name": "Security Update Scope and Duration",
     "origin": {
       "digest": {
-        "sha256": "dbbf6104419432036bf4ce9094b2989f62cf77822ade1d7247040cf7ba65ed56",
-        "sha512": "1b31a3cd420555cceec5113483d06497ce665d2e2fb086d07d6412f89dd557b1f9c7cffac97a9fba199e7b756ec741ad887584a1cdc37971e976ba2ab4e9e21c"
+        "sha256": "4d03964e79d5cdd654a4fa30a6e49830906264ae702cee21418091e3fde01e18",
+        "sha512": "e5a2ad33cc173162f133ca12be6583f2d4c7b6b0bafd336a1c2247d29ee25445cc6df8481aaf56a31fe2e16ca831ad17256a27b7a565050f1dfd38ad49cf3dff"
       },
       "name": "OSPS-DO-05"
     }

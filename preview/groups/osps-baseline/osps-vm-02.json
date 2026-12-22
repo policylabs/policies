@@ -7,7 +7,7 @@
       "policies": [
         {
           "context": {
-            "types": {
+            "reference_types": {
               "value": "SECURITY_CONTACT"
             }
           },
@@ -43,8 +43,8 @@
     "name": "Vulnerability Reporting Contacts",
     "origin": {
       "digest": {
-        "sha256": "17823a2b8d4a966235a8587481196325c72f8ccffa6fd3308866a5b650c8022e",
-        "sha512": "627729ff8d1f15ea7417ba4fa09fd83a5d5b6a777483aff9d26cb70c3650beb911c7b9f08975e72599b9a003fb6220412e6b5aaa8b0ee6204e0fda53722827f1"
+        "sha256": "e31024a08c0f7b4c4ab8a0b57f522a9e47a656c6e1f3d71f741c372834274c61",
+        "sha512": "782782976e82139f0b587bf5be00a1c26453817e748361d59a6b03c31137bcd8fe85cc828ede2204ed58428a6c5f5f5e6dedc04df782df2141f8474f81b4b4cf"
       },
       "name": "OSPS-VM-02"
     }
