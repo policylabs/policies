@@ -1,7 +1,8 @@
 # The Baseline sets: the next version of the one for a commit, and the one
 # for an artifact. Their groups are tested where they are, under
 # ../../groups and in the main tree. What is checked here is that each set
-# reads its 37 groups from the tree and evaluates them.
+# reads its groups from the tree and evaluates them. How the groups end in
+# a set is checked in ../../../sets_test.go.
 #
 # No set of fixtures has the evidence of every control, so the sets fail as
 # a whole in every case: the second of each has less to go on.
