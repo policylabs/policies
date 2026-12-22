@@ -58,7 +58,7 @@
                         }
                     },
                     "context": {
-                        "types": {
+                        "reference_types": {
                             "value": "SECURITY_POLICY"
                         }
                     }

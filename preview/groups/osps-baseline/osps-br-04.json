@@ -7,7 +7,7 @@
       "policies": [
         {
           "context": {
-            "types": {
+            "reference_types": {
               "value": "RELEASE_NOTES,RELEASE_HISTORY"
             }
           },
@@ -50,8 +50,8 @@
     "name": "Change Log With Release",
     "origin": {
       "digest": {
-        "sha256": "36ee19be7177407913069dc7d556b16d3c71c32ff24a9a602b4e6f6c60b256d9",
-        "sha512": "8ce597874e9f014ba80f76a7d12c948af26987e452a8a54273b83faf82596438173dc09955eb5069366fa3820586c12cf8659f7f1aebb21dbb07aa90d3ae49fd"
+        "sha256": "3814cfbff063642a95abac1ab7a97303d35c8e0124d3e309aa538b678039b4da",
+        "sha512": "49ab6506e7ae204d617862c3f94c51f14abbf46b2e692deb6837efc88b9bd451d53eea294a7742fb41e22e0a4957eb155ebfc5986cfecbadf7515af440ef09b6"
       },
       "name": "OSPS-BR-04"
     }

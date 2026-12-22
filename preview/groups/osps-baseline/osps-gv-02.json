@@ -46,7 +46,7 @@
         },
         {
           "context": {
-            "types": {
+            "reference_types": {
               "value": "ISSUE_TRACKER,MAILING_LIST,CHAT,SOCIAL,SUPPORT"
             }
           },
@@ -75,8 +75,8 @@
     "name": "Public Discussion Mechanisms",
     "origin": {
       "digest": {
-        "sha256": "47ed720df907b9cc70f4111a29da54cce9991b3367d88624eb7939e2372f6a54",
-        "sha512": "072c099dc7d7d6e3e26a4df74cb7fd32f410da2c3d1f7a373dbd571e4cfdc9b370815555bb48c2633824b03b239760c4afc01599238c29c298e33170a5093476"
+        "sha256": "08ae6284e821ffc8e8b12cd264b5c7f1e6178b9e926386610378fa1fbbc76fb2",
+        "sha512": "4dde8ab19eea9c56fd400419ecdf105bd35f82ab8e012bfd2c80fe86e05d96648f420b85a69dbb08a678d949a26186fb79e8626d02bce3f5209ab0fb24c19bba"
       },
       "name": "OSPS-GV-02"
     }

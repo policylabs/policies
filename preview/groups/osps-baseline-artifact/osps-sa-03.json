@@ -7,7 +7,7 @@
       "policies": [
         {
           "context": {
-            "types": {
+            "reference_types": {
               "value": "RISK_ASSESSMENT,SECURITY_THREAT_MODEL,SECURITY_ADVERSARY_MODEL,SECURITY_PENTEST_REPORT"
             }
           },
@@ -75,8 +75,8 @@
     "name": "Security Assessment Maintained",
     "origin": {
       "digest": {
-        "sha256": "1ffc471d7494164ee9ba94025b3546ad772f64f3c3d704833b01ac04ff3496cc",
-        "sha512": "69f03dc9a0e5547a36c418c2438ee476f0d81701cf43711169a9e67a8b1df20e7255871c6aef120d8bf2e5d55ab981e15ba17cc149f5028729b421aa6483a0a6"
+        "sha256": "ae77af14a81f630d6e63d44f6223b592e84b45f3f01ec1daf238af82b6d4666f",
+        "sha512": "6fb27235be159e268998ec88830bfc51079ae53d1bf4f07207513d6fb796957d004672d4ada253073fcc224fe78dfa475e488ec2fae0f781357e8d3a9d0530c7"
       },
       "name": "OSPS-SA-03"
     }

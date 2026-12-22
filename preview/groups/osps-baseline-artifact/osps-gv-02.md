@@ -91,7 +91,7 @@ Checks that **the SBOM points to a resource of the project**: an external refere
 
 SBOM formats let a component say where the things around it are, each reference with a type. The policy reads the top-level components of the SBOM, the project or the artifact the SBOM is of, and passes when one of them has a reference of a type it was asked for, with a URL. The references found are listed in the `found` output.
 
-**Which types** is the context value `types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
+**Which types** is the context value `reference_types`: one or more, separated by commas or spaces, and any of them is enough. They are the names [protobom](https://github.com/protobom/protobom) gives the types of both formats, such as `ISSUE_TRACKER`, `SECURITY_POLICY`, `SECURITY_CONTACT`, `RELEASE_NOTES`, `MAILING_LIST`, `CHAT`, `SUPPORT`, `DOCUMENTATION` or `SECURITY_THREAT_MODEL`. Case does not matter, and a dash is taken as an underscore, so CycloneDX's `issue-tracker` works as written. The value is required: there is no type the policy looks for by default.
 
 **Formats.** CycloneDX and SPDX 3 have these types. SPDX 2 does not, beyond its security advisories: an SPDX 2 SBOM seldom has what the policy looks for.
 
@@ -113,7 +113,7 @@ It fails when no top-level component has a reference of the types asked for, and
 
 | Name | Type | Required | Default |
 |------|------|----------|---------|
-| `types` |  | no |  |
+| `reference_types` |  | no |  |
 
 #### Tenets
 
@@ -131,7 +131,7 @@ size(outputs.types) > 0 && size(outputs.found) > 0
 
 **Outputs:**
 - `found`: `size(sboms) > 0 ? sboms[0].get_node_list().get_root_nodes().map(n, n.external...`
-- `types`: `context.types.upperAscii().replace('-', '_').replace(',', ' ').split(' ').fil...`
+- `types`: `context.reference_types.upperAscii().replace('-', '_').replace(',', ' ').spli...`
 
 **On pass:** The SBOM has a reference of the type asked for in the component it describes.
 

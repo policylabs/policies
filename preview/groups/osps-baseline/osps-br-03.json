@@ -8,7 +8,7 @@
       "policies": [
         {
           "context": {
-            "urls": {
+            "encrypted_channels_urls": {
               "value": "channels"
             }
           },
@@ -29,7 +29,7 @@
       "policies": [
         {
           "context": {
-            "urls": {
+            "encrypted_channels_urls": {
               "value": "distribution"
             }
           },
@@ -58,8 +58,8 @@
     "name": "Use Encrypted Channels for Development \u0026 Release Activity",
     "origin": {
       "digest": {
-        "sha256": "4d57ac0447f51f4c2255ea1d4dbdc909f8c8989c12ebd01b0f7cb8baecae73ea",
-        "sha512": "62385114df091d76aeeb70f1da619adccba264a569fbddc8a354600569c58eda9e718f9c1fc4bc87b1b7ffb6226b63a9a7d0d90d05e7ed72626491ab3636ffbb"
+        "sha256": "149424e54e75815a4f5388e29cf8a3dc8f6e5e286e131730051d2c753c2e6752",
+        "sha512": "6c67c6c7fc2add3af60a55b4bb534bfb7db8bbbac9250d3a46048053231caa12e15030a6540bd9f42ea0bbc4646f1f30c74e983f82023b84113bc3f4da2ed60d"
       },
       "name": "OSPS-BR-03"
     }

@@ -7,7 +7,7 @@
       "policies": [
         {
           "context": {
-            "types": {
+            "reference_types": {
               "value": "ISSUE_TRACKER"
             }
           },
@@ -75,8 +75,8 @@
     "name": "Defect Reporting Mechanism",
     "origin": {
       "digest": {
-        "sha256": "bbc9e4100bb5085c075847c9d8811bb0e1ca5d2e51a2f670a24bea4535c88640",
-        "sha512": "81a31dbebe2bd872891e94d038552650c6c9f14b4581db778f25ccbd84eb93fda0bd57eb27f8c4ea6c2db578b0265f829e32174e64000525555a7f5e12cad340"
+        "sha256": "c237c06e9986974fd79e67c15365e3adfedba66e65ab5cd862d1691413d20243",
+        "sha512": "8caaa8811cf9e12a2e1a50b23d3e9581a8598ebb3c074d396f951c5d04b129a0f29ff260c1d6bf6ea39c170b69905cea7b9a95f07c24920af12d321470f9fd58"
       },
       "name": "OSPS-DO-02"
     }

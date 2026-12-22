@@ -7,7 +7,7 @@
       "policies": [
         {
           "context": {
-            "types": {
+            "reference_types": {
               "value": "SECURITY_POLICY"
             }
           },
@@ -75,8 +75,8 @@
     "name": "Coordinated Vulnerability Disclosure Policy",
     "origin": {
       "digest": {
-        "sha256": "ff67e7d0ca8a5bde0c2f4d5cdf994e7f99a0317d8aff3f892eb20f2c00c6acc4",
-        "sha512": "f15cdc3c4a5b69003b754cd036ea73f1e94a631cf356ac48c5259b47baff233fbd44217020aa35864d884709ba9ae0f37f778c8acc2f33269d50a346b9ed5470"
+        "sha256": "5b3b502b8616687b18dc906df133552acdec7933f306aaedafc9391ab8b9f363",
+        "sha512": "a59c104bd3ccea14962b2e7ed56cb952638f98d2aeab4e39aea2c4892485902aaa8681c4e661e674f07330974a3e5e6dd5562ea12b96a233187b1268dbe9a231"
       },
       "name": "OSPS-VM-01"
     }

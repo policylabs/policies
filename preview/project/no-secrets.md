@@ -19,7 +19,21 @@ The SBOM of a repository lists its files. The policy reads them through [protobo
 
 The names are matched in any directory and in any case.
 
-**The files are not read.** The policy tells from the name alone, so it finds the file that was committed by mistake and not the token pasted into a source file. A file named so that holds no secret fails it too: a key used as a test fixture, for example. The context value `ignore` takes those out.
+**The files are not read.** The policy tells from the name alone, so it finds the file that was committed by mistake and not the token pasted into a source file. A file named so that holds no secret fails it too: a key used as a test fixture, for example. The context value `secrets_allowed_files` takes those out: it lists the paths that are not checked.
+
+## The files that are allowed
+
+`secrets_allowed_files` is one or more patterns, separated by spaces or commas:
+
+| Pattern | Allows |
+|---|---|
+| `testdata/**` | everything under `testdata/`, at the top of the repository |
+| `**/testdata/**` | everything under a `testdata/` directory, anywhere |
+| `certs/*.key` | the keys in `certs/`, not those in its subdirectories |
+| `*.test.key` | the files named so, in any directory |
+| `deploy/dev.env` | that one file |
+
+`*` stands for any characters within a name, `**` for any directories and `?` for one character. A pattern with no `/` is matched against the name of the file, wherever it is. The patterns in effect are listed in the `allowed` output, so the report shows what was left out.
 
 The SBOM has to list files. One that lists none says nothing about the repository, and fails.
 
@@ -37,7 +51,7 @@ The SBOM has to list files. One that lists none says nothing about the repositor
 
 | Name | Type | Required | Default |
 |------|------|----------|---------|
-| `ignore` | string | no | `` |
+| `secrets_allowed_files` | string | no | `` |
 
 ## Structure
 
@@ -47,7 +61,7 @@ flowchart TD
         A0["📄 https://cyclonedx.org/bom"]
         A1["📄 https://spdx.dev/Document"]
         A2["📄 https://spdx.dev/Document/v3"]
-        C0["⚙️ ignore: string = #quot;#quot;"]
+        C0["⚙️ secrets_allowed_files: string = #quot;#quot;"]
     end
     P["🛡️ No Secrets in the Repository"]
     inputs --> P
@@ -60,15 +74,16 @@ flowchart TD
 
 **Evaluation:**
 ```cel
-outputs.files > 0 && size(outputs.secrets) == 0
+size(outputs.allowed) >= 0 && outputs.files > 0 && size(outputs.secrets) == 0
 ```
 
 **Outputs:**
+- `allowed`: `context.secrets_allowed_files.replace(',', ' ').split(' ').filter(p, p != '')`
 - `files`: `size(sboms.map(s, s.get_node_list().get_nodes().filter(n, string(n.type) == '...`
-- `secrets`: `sboms.map(s, s.get_node_list().get_nodes().filter(n, string(n.type) == 'FILE'...`
+- `secrets`: `cel.bind(allowed, context.secrets_allowed_files.replace(',', ' ').split(' ')....`
 
 **On pass:** The SBOM lists the files of the repository, and none is named as the files that keep secrets are.
 
 **On fail:** The SBOM lists a file named as those that keep secrets are, or it lists no files.
-**Guidance:** Take the file out of the repository and its history, and replace the secret it held: once pushed, it is to be taken as disclosed. Add the name to .gitignore. If the file holds no secret, name its path in the ignore context value. If the SBOM lists no files, generate it from the repository.
+**Guidance:** Take the file out of the repository and its history, and replace the secret it held: once pushed, it is to be taken as disclosed. Add the name to .gitignore. If the file holds no secret, name its path in the secrets_allowed_files context value. If the SBOM lists no files, generate it from the repository.
 

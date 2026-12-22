@@ -40,7 +40,7 @@ The SBOM is read through [protobom](https://github.com/protobom/protobom), so SP
 
 **Either document is enough, and what is there is checked.** The policy reads whichever of the two is attested about the subject. With both, an unencrypted URL in either fails it: a clean SBOM does not make up for a Security Insights file that lists one. With neither there is nothing to read, and it fails.
 
-The URLs are of two kinds, and the context value `urls` says which are checked:
+The URLs are of two kinds, and the context value `encrypted_channels_urls` says which are checked:
 
 | | `distribution`: where the project is distributed from | `channels`: its other channels |
 |---|---|---|
@@ -67,7 +67,7 @@ A URL passes when its scheme is `https`, `ssh`, `sftp` or `ftps`, alone or behin
 
 | Name | Type | Required | Default |
 |------|------|----------|---------|
-| `urls` |  | no |  |
+| `encrypted_channels_urls` |  | no |  |
 
 #### Tenets
 
@@ -75,12 +75,12 @@ A URL passes when its scheme is `https`, `ssh`, `sftp` or `ftps`, alone or behin
 
 **Evaluation:**
 ```cel
-context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c, c > 0) && size(outputs.unencrypted) == 0
+context.encrypted_channels_urls in ['all', 'channels', 'distribution'] && outputs.components.all(c, c > 0) && size(outputs.unencrypted) == 0
 ```
 
 **Outputs:**
 - `components`: `sboms.map(s, size(s.get_node_list().get_root_nodes()))`
-- `unencrypted`: `sboms.map(s, s.get_node_list().get_root_nodes().map(n, ((context.urls != 'dis...`
+- `unencrypted`: `sboms.map(s, s.get_node_list().get_root_nodes().map(n, ((context.encrypted_ch...`
 
 **On pass:** The SBOM lists no URL for the project that is not reached over an encrypted channel, or there is no SBOM to read.
 
@@ -91,11 +91,11 @@ context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c,
 
 **Evaluation:**
 ```cel
-context.urls in ['all', 'channels', 'distribution'] && size(outputs.unencrypted) == 0
+context.encrypted_channels_urls in ['all', 'channels', 'distribution'] && size(outputs.unencrypted) == 0
 ```
 
 **Outputs:**
-- `unencrypted`: `predicates.filter(p, has(p.data.header)).map(p, ((context.urls != 'distributi...`
+- `unencrypted`: `predicates.filter(p, has(p.data.header)).map(p, ((context.encrypted_channels_...`
 
 **On pass:** The Security Insights file lists no URL for the project that is not reached over an encrypted channel, or there is no file to read.
 
@@ -113,7 +113,7 @@ The SBOM is read through [protobom](https://github.com/protobom/protobom), so SP
 
 **Either document is enough, and what is there is checked.** The policy reads whichever of the two is attested about the subject. With both, an unencrypted URL in either fails it: a clean SBOM does not make up for a Security Insights file that lists one. With neither there is nothing to read, and it fails.
 
-The URLs are of two kinds, and the context value `urls` says which are checked:
+The URLs are of two kinds, and the context value `encrypted_channels_urls` says which are checked:
 
 | | `distribution`: where the project is distributed from | `channels`: its other channels |
 |---|---|---|
@@ -140,7 +140,7 @@ A URL passes when its scheme is `https`, `ssh`, `sftp` or `ftps`, alone or behin
 
 | Name | Type | Required | Default |
 |------|------|----------|---------|
-| `urls` |  | no |  |
+| `encrypted_channels_urls` |  | no |  |
 
 #### Tenets
 
@@ -148,12 +148,12 @@ A URL passes when its scheme is `https`, `ssh`, `sftp` or `ftps`, alone or behin
 
 **Evaluation:**
 ```cel
-context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c, c > 0) && size(outputs.unencrypted) == 0
+context.encrypted_channels_urls in ['all', 'channels', 'distribution'] && outputs.components.all(c, c > 0) && size(outputs.unencrypted) == 0
 ```
 
 **Outputs:**
 - `components`: `sboms.map(s, size(s.get_node_list().get_root_nodes()))`
-- `unencrypted`: `sboms.map(s, s.get_node_list().get_root_nodes().map(n, ((context.urls != 'dis...`
+- `unencrypted`: `sboms.map(s, s.get_node_list().get_root_nodes().map(n, ((context.encrypted_ch...`
 
 **On pass:** The SBOM lists no URL for the project that is not reached over an encrypted channel, or there is no SBOM to read.
 
@@ -164,11 +164,11 @@ context.urls in ['all', 'channels', 'distribution'] && outputs.components.all(c,
 
 **Evaluation:**
 ```cel
-context.urls in ['all', 'channels', 'distribution'] && size(outputs.unencrypted) == 0
+context.encrypted_channels_urls in ['all', 'channels', 'distribution'] && size(outputs.unencrypted) == 0
 ```
 
 **Outputs:**
-- `unencrypted`: `predicates.filter(p, has(p.data.header)).map(p, ((context.urls != 'distributi...`
+- `unencrypted`: `predicates.filter(p, has(p.data.header)).map(p, ((context.encrypted_channels_...`
 
 **On pass:** The Security Insights file lists no URL for the project that is not reached over an encrypted channel, or there is no file to read.
 

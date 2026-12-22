@@ -7,7 +7,7 @@
       "policies": [
         {
           "context": {
-            "types": {
+            "reference_types": {
               "value": "EOL_NOTICE"
             }
           },
@@ -75,8 +75,8 @@
     "name": "Support Scope and Duration",
     "origin": {
       "digest": {
-        "sha256": "afee40fa7ecaba75ce4c2bb28192f5ec7430c0cff519803f687b442996a5fbbe",
-        "sha512": "9ee83a6f9a2c136599f53f941929558509403805a297ff3c4a0d2353c7f709741c3c3bda0cc2c0dfef922b6326f7ac654127e097303d33a6f78c9a12900cc5d8"
+        "sha256": "ecf426f391abd830a0985796a43a08b3ad97387bd9a65240637a8c6469ed93c5",
+        "sha512": "802270dce4eca95d47ff75800162004626e1b9923fa33d27194286d92ed97eb6ddf273b391e85cd6c8f50cc5ee16ed64a28dff836906d354a90583eaee5cc6b6"
       },
       "name": "OSPS-DO-04"
     }

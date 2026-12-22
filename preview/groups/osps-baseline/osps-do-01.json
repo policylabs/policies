@@ -7,7 +7,7 @@
       "policies": [
         {
           "context": {
-            "types": {
+            "reference_types": {
               "value": "DOCUMENTATION"
             }
           },
@@ -43,8 +43,8 @@
     "name": "User Guides Published",
     "origin": {
       "digest": {
-        "sha256": "370155b49f5b1df8631889905fe8194421ac2695e19ae833ddc24b3aa9894f7f",
-        "sha512": "b361f292cc5341c37d6ced6db2c7906c6abbb7788e681abe6d851ff4068ec407106f18d075ed31ceb59a1cfb1e41d54fe99594185a96897588db5b0e028a022a"
+        "sha256": "f7ddfd85a25ec3e761ab92e1577653e4436db92a1988e781d590d8a78749e031",
+        "sha512": "8165ebd28d3b393550c0712f435cb6ccaa469d26a34498af1ba7f72a4533dd7abf0735eca6c9a9ba9b7694589b866a0d4f3977f289f54f18e1f3b69cf7b344d7"
       },
       "name": "OSPS-DO-01"
     }
