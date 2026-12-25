@@ -1,0 +1,149 @@
+# Tests for the SLSA source level sets.
+#
+# Each case names the compiled twin, which holds the policy the set
+# references, so nothing is fetched to run it.
+#
+# Fixtures (in ../../testdata/slsa-source): controls-current lists the
+# fourteen controls of the Source track, controls-level3 all but two-party
+# review, controls-legacy only the names the source tool wrote before,
+# controls-none none, and vsa-level3 is a summary with no provenance.
+tests:
+  - name: slsa-source-1-passes-with-every-control
+    policy: slsa-source-1.json
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/controls-current.intoto.json
+
+  - name: slsa-source-1-passes-without-two-party-review
+    policy: slsa-source-1.json
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/controls-level3.intoto.json
+
+  - name: slsa-source-1-fails-with-the-old-names-alone
+    policy: slsa-source-1.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/controls-legacy.intoto.json
+
+  - name: slsa-source-1-fails-with-no-controls
+    policy: slsa-source-1.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/controls-none.intoto.json
+
+  - name: slsa-source-1-fails-without-provenance
+    policy: slsa-source-1.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/vsa-level3.intoto.json
+
+  - name: slsa-source-2-passes-with-every-control
+    policy: slsa-source-2.json
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/controls-current.intoto.json
+
+  - name: slsa-source-2-passes-without-two-party-review
+    policy: slsa-source-2.json
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/controls-level3.intoto.json
+
+  - name: slsa-source-2-fails-with-the-old-names-alone
+    policy: slsa-source-2.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/controls-legacy.intoto.json
+
+  - name: slsa-source-2-fails-with-no-controls
+    policy: slsa-source-2.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/controls-none.intoto.json
+
+  - name: slsa-source-2-fails-without-provenance
+    policy: slsa-source-2.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/vsa-level3.intoto.json
+
+  - name: slsa-source-3-passes-with-every-control
+    policy: slsa-source-3.json
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/controls-current.intoto.json
+
+  - name: slsa-source-3-passes-without-two-party-review
+    policy: slsa-source-3.json
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/controls-level3.intoto.json
+
+  - name: slsa-source-3-fails-with-the-old-names-alone
+    policy: slsa-source-3.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/controls-legacy.intoto.json
+
+  - name: slsa-source-3-fails-with-no-controls
+    policy: slsa-source-3.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/controls-none.intoto.json
+
+  - name: slsa-source-3-fails-without-provenance
+    policy: slsa-source-3.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/vsa-level3.intoto.json
+
+  - name: slsa-source-4-passes-with-every-control
+    policy: slsa-source-4.json
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/controls-current.intoto.json
+
+  - name: slsa-source-4-fails-without-two-party-review
+    policy: slsa-source-4.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/controls-level3.intoto.json
+
+  - name: slsa-source-4-fails-with-the-old-names-alone
+    policy: slsa-source-4.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/controls-legacy.intoto.json
+
+  - name: slsa-source-4-fails-with-no-controls
+    policy: slsa-source-4.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/controls-none.intoto.json
+
+  - name: slsa-source-4-fails-without-provenance
+    policy: slsa-source-4.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../testdata/slsa-source/vsa-level3.intoto.json

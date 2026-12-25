@@ -1,0 +1,319 @@
+{
+  "id": "slsa-source-1",
+  "meta": {
+    "description": "Checks a commit against the requirements of **[SLSA Source Level 1](https://slsa.dev/spec/v1.2/source-requirements): Version controlled**, by reading the source provenance the [SLSA source tool](https://github.com/slsa-framework/source-tool) attests for it.\n\nThe tool lists in the provenance each control of the Source track it found enforced when the commit landed. The set asks for the 5 controls the level requires, one policy each: every one references the same policy, which looks for one control, and names its control. Each is mapped to the control it answers, framework `SLSA`, class `SOURCE`, so its result reads as the control's identifier in the tool and in the Carabiner platform's framework (`SLSA_SOURCE_SCS_CONTINUITY`).\n\nThe set **fails** when a control of the level is missing from the provenance, and when the commit has no source provenance. It trusts what the provenance says: who signed it is for the verifier to pin.",
+    "enforce": "ON",
+    "frameworks": [
+      {
+        "id": "SLSA",
+        "name": "Supply-Chain Levels for Software Artifacts"
+      }
+    ],
+    "origin": {
+      "name": "slsa-source-1.hjson",
+      "digest": {
+        "sha256": "bd53325db253a7864da3db3495055f05fcce09efd029821bdbfd269bb3f97e59",
+        "sha512": "8e31ed9065ae78c2e9c4d07b33fd86b85e51c77ee590e2f0bf20decc1ad62bb8b536447643c6c8a9277f4fb4900e4f9f40455909c064ec05109d91426cf60ee1"
+      }
+    },
+    "name": "SLSA Source Level 1"
+  },
+  "common": {},
+  "policies": [
+    {
+      "id": "slsa-source-org-scs",
+      "meta": {
+        "description": "Checks that the organization keeps the source in a **source control system** able to meet the level, a requirement from Source Level 1 on: [Source control system chosen](https://slsa.dev/spec/v1.2/source-requirements#choose-scs). It passes when the repository's source provenance lists the control `SLSA_SOURCE_ORG_SCS`.",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "ORG_SCS",
+            "framework": "SLSA",
+            "class": "SOURCE"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "SLSA-SRC-CONTROL",
+          "uri": "git+https://github.com/policylabs/policies@ed9f91960dde1fb91205ca9b644b4f4f8dcbf622#slsa-source/control.json",
+          "digest": {
+            "sha256": "f5aace68315f5c9c5e4786b8b63b4f405b19beb1204be876d3e6c273348cb321",
+            "sha512": "8413e68f9ecd8a90f21f7284758d3107c7bcc1bcc564b49a42c637661622ccae552d04f162b56d177f3d2e7c7e810ce00c41ae8ff995beffc1df20259b53f82f"
+          },
+          "downloadLocation": "git+https://github.com/policylabs/policies@ed9f91960dde1fb91205ca9b644b4f4f8dcbf622#slsa-source/control.json"
+        },
+        "name": "Source control system chosen"
+      },
+      "context": {
+        "alias": {
+          "type": "string",
+          "default": "",
+          "description": "Another name the control may be listed under: CONTINUITY_ENFORCED. Empty, the default, for none."
+        },
+        "control": {
+          "value": "SLSA_SOURCE_ORG_SCS"
+        }
+      },
+      "tenets": [
+        {
+          "id": "01",
+          "code": "outputs.controls.exists(c, c == context.control || (context.alias != '' && c == context.alias))",
+          "predicates": {
+            "types": [
+              "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+              "https://github.com/slsa-framework/slsa-source-poc/source-provenance/v1-draft"
+            ]
+          },
+          "outputs": {
+            "controls": {
+              "code": "has(predicates[0].data.controls) ? predicates[0].data.controls.map(c, c.name) : []"
+            }
+          },
+          "error": {
+            "message": "The source provenance does not list the control",
+            "guidance": "Enable the control in the repository and let the SLSA source tool attest the next commit"
+          },
+          "assessment": {
+            "message": "The source provenance lists the control"
+          }
+        }
+      ]
+    },
+    {
+      "id": "slsa-source-scs-repo-id",
+      "meta": {
+        "description": "Checks that the **repository is uniquely identifiable**, a requirement from Source Level 1 on: [Repositories uniquely identifiable](https://slsa.dev/spec/v1.2/source-requirements#repository-ids). It passes when the repository's source provenance lists the control `SLSA_SOURCE_SCS_REPO_ID`.",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "SCS_REPO_ID",
+            "framework": "SLSA",
+            "class": "SOURCE"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "SLSA-SRC-CONTROL",
+          "uri": "git+https://github.com/policylabs/policies@ed9f91960dde1fb91205ca9b644b4f4f8dcbf622#slsa-source/control.json",
+          "digest": {
+            "sha256": "f5aace68315f5c9c5e4786b8b63b4f405b19beb1204be876d3e6c273348cb321",
+            "sha512": "8413e68f9ecd8a90f21f7284758d3107c7bcc1bcc564b49a42c637661622ccae552d04f162b56d177f3d2e7c7e810ce00c41ae8ff995beffc1df20259b53f82f"
+          },
+          "downloadLocation": "git+https://github.com/policylabs/policies@ed9f91960dde1fb91205ca9b644b4f4f8dcbf622#slsa-source/control.json"
+        },
+        "name": "Repositories uniquely identifiable"
+      },
+      "context": {
+        "alias": {
+          "type": "string",
+          "default": "",
+          "description": "Another name the control may be listed under: CONTINUITY_ENFORCED. Empty, the default, for none."
+        },
+        "control": {
+          "value": "SLSA_SOURCE_SCS_REPO_ID"
+        }
+      },
+      "tenets": [
+        {
+          "id": "01",
+          "code": "outputs.controls.exists(c, c == context.control || (context.alias != '' && c == context.alias))",
+          "predicates": {
+            "types": [
+              "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+              "https://github.com/slsa-framework/slsa-source-poc/source-provenance/v1-draft"
+            ]
+          },
+          "outputs": {
+            "controls": {
+              "code": "has(predicates[0].data.controls) ? predicates[0].data.controls.map(c, c.name) : []"
+            }
+          },
+          "error": {
+            "message": "The source provenance does not list the control",
+            "guidance": "Enable the control in the repository and let the SLSA source tool attest the next commit"
+          },
+          "assessment": {
+            "message": "The source provenance lists the control"
+          }
+        }
+      ]
+    },
+    {
+      "id": "slsa-source-scs-revision-id",
+      "meta": {
+        "description": "Checks that **revisions are immutable and uniquely identifiable**, a requirement from Source Level 1 on: [Revisions immutable and identifiable](https://slsa.dev/spec/v1.2/source-requirements#revision-ids). It passes when the repository's source provenance lists the control `SLSA_SOURCE_SCS_REVISION_ID`.",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "SCS_REVISION_ID",
+            "framework": "SLSA",
+            "class": "SOURCE"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "SLSA-SRC-CONTROL",
+          "uri": "git+https://github.com/policylabs/policies@ed9f91960dde1fb91205ca9b644b4f4f8dcbf622#slsa-source/control.json",
+          "digest": {
+            "sha256": "f5aace68315f5c9c5e4786b8b63b4f405b19beb1204be876d3e6c273348cb321",
+            "sha512": "8413e68f9ecd8a90f21f7284758d3107c7bcc1bcc564b49a42c637661622ccae552d04f162b56d177f3d2e7c7e810ce00c41ae8ff995beffc1df20259b53f82f"
+          },
+          "downloadLocation": "git+https://github.com/policylabs/policies@ed9f91960dde1fb91205ca9b644b4f4f8dcbf622#slsa-source/control.json"
+        },
+        "name": "Revisions immutable and identifiable"
+      },
+      "context": {
+        "alias": {
+          "type": "string",
+          "default": "",
+          "description": "Another name the control may be listed under: CONTINUITY_ENFORCED. Empty, the default, for none."
+        },
+        "control": {
+          "value": "SLSA_SOURCE_SCS_REVISION_ID"
+        }
+      },
+      "tenets": [
+        {
+          "id": "01",
+          "code": "outputs.controls.exists(c, c == context.control || (context.alias != '' && c == context.alias))",
+          "predicates": {
+            "types": [
+              "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+              "https://github.com/slsa-framework/slsa-source-poc/source-provenance/v1-draft"
+            ]
+          },
+          "outputs": {
+            "controls": {
+              "code": "has(predicates[0].data.controls) ? predicates[0].data.controls.map(c, c.name) : []"
+            }
+          },
+          "error": {
+            "message": "The source provenance does not list the control",
+            "guidance": "Enable the control in the repository and let the SLSA source tool attest the next commit"
+          },
+          "assessment": {
+            "message": "The source provenance lists the control"
+          }
+        }
+      ]
+    },
+    {
+      "id": "slsa-source-scs-diff-display",
+      "meta": {
+        "description": "Checks that the source control system shows **changes in a form a person can read**, a requirement from Source Level 1 on: [Human readable changes](https://slsa.dev/spec/v1.2/source-requirements#human-readable-diff). It passes when the repository's source provenance lists the control `SLSA_SOURCE_SCS_DIFF_DISPLAY`.",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "SCS_DIFF_DISPLAY",
+            "framework": "SLSA",
+            "class": "SOURCE"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "SLSA-SRC-CONTROL",
+          "uri": "git+https://github.com/policylabs/policies@ed9f91960dde1fb91205ca9b644b4f4f8dcbf622#slsa-source/control.json",
+          "digest": {
+            "sha256": "f5aace68315f5c9c5e4786b8b63b4f405b19beb1204be876d3e6c273348cb321",
+            "sha512": "8413e68f9ecd8a90f21f7284758d3107c7bcc1bcc564b49a42c637661622ccae552d04f162b56d177f3d2e7c7e810ce00c41ae8ff995beffc1df20259b53f82f"
+          },
+          "downloadLocation": "git+https://github.com/policylabs/policies@ed9f91960dde1fb91205ca9b644b4f4f8dcbf622#slsa-source/control.json"
+        },
+        "name": "Human readable changes"
+      },
+      "context": {
+        "alias": {
+          "type": "string",
+          "default": "",
+          "description": "Another name the control may be listed under: CONTINUITY_ENFORCED. Empty, the default, for none."
+        },
+        "control": {
+          "value": "SLSA_SOURCE_SCS_DIFF_DISPLAY"
+        }
+      },
+      "tenets": [
+        {
+          "id": "01",
+          "code": "outputs.controls.exists(c, c == context.control || (context.alias != '' && c == context.alias))",
+          "predicates": {
+            "types": [
+              "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+              "https://github.com/slsa-framework/slsa-source-poc/source-provenance/v1-draft"
+            ]
+          },
+          "outputs": {
+            "controls": {
+              "code": "has(predicates[0].data.controls) ? predicates[0].data.controls.map(c, c.name) : []"
+            }
+          },
+          "error": {
+            "message": "The source provenance does not list the control",
+            "guidance": "Enable the control in the repository and let the SLSA source tool attest the next commit"
+          },
+          "assessment": {
+            "message": "The source provenance lists the control"
+          }
+        }
+      ]
+    },
+    {
+      "id": "slsa-source-scs-vsa",
+      "meta": {
+        "description": "Checks that a **source verification summary attestation** is issued for the revision, a requirement from Source Level 1 on: [Source verification summary attestations](https://slsa.dev/spec/v1.2/source-requirements#source-summary). It passes when the repository's source provenance lists the control `SLSA_SOURCE_SCS_VSA`.",
+        "assertMode": "AND",
+        "controls": [
+          {
+            "id": "SCS_VSA",
+            "framework": "SLSA",
+            "class": "SOURCE"
+          }
+        ],
+        "enforce": "ON",
+        "origin": {
+          "name": "SLSA-SRC-CONTROL",
+          "uri": "git+https://github.com/policylabs/policies@ed9f91960dde1fb91205ca9b644b4f4f8dcbf622#slsa-source/control.json",
+          "digest": {
+            "sha256": "f5aace68315f5c9c5e4786b8b63b4f405b19beb1204be876d3e6c273348cb321",
+            "sha512": "8413e68f9ecd8a90f21f7284758d3107c7bcc1bcc564b49a42c637661622ccae552d04f162b56d177f3d2e7c7e810ce00c41ae8ff995beffc1df20259b53f82f"
+          },
+          "downloadLocation": "git+https://github.com/policylabs/policies@ed9f91960dde1fb91205ca9b644b4f4f8dcbf622#slsa-source/control.json"
+        },
+        "name": "Source verification summary attestations"
+      },
+      "context": {
+        "alias": {
+          "type": "string",
+          "default": "",
+          "description": "Another name the control may be listed under: CONTINUITY_ENFORCED. Empty, the default, for none."
+        },
+        "control": {
+          "value": "SLSA_SOURCE_SCS_VSA"
+        }
+      },
+      "tenets": [
+        {
+          "id": "01",
+          "code": "outputs.controls.exists(c, c == context.control || (context.alias != '' && c == context.alias))",
+          "predicates": {
+            "types": [
+              "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+              "https://github.com/slsa-framework/slsa-source-poc/source-provenance/v1-draft"
+            ]
+          },
+          "outputs": {
+            "controls": {
+              "code": "has(predicates[0].data.controls) ? predicates[0].data.controls.map(c, c.name) : []"
+            }
+          },
+          "error": {
+            "message": "The source provenance does not list the control",
+            "guidance": "Enable the control in the repository and let the SLSA source tool attest the next commit"
+          },
+          "assessment": {
+            "message": "The source provenance lists the control"
+          }
+        }
+      ]
+    }
+  ]
+}
