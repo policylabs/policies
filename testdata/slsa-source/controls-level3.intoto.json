@@ -1,0 +1,70 @@
+{
+    "_type": "https://in-toto.io/Statement/v1",
+    "subject": [
+        {
+            "name": "artifact",
+            "digest": {
+                "sha1": "deadbeef00000000000000000000000000000000"
+            }
+        }
+    ],
+    "predicateType": "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+    "predicate": {
+        "branch": "refs/heads/main",
+        "createdOn": "2026-12-22T06:21:38Z",
+        "prevCommit": "ea58bdad3514a526bcc797d9dd9db60f1558950c",
+        "repoUri": "https://github.com/example/repo",
+        "controls": [
+            {
+                "name": "SLSA_SOURCE_ORG_SCS",
+                "since": "2008-04-10T14:00:00Z"
+            },
+            {
+                "name": "SLSA_SOURCE_ORG_ACCESS_CONTROL",
+                "since": "2008-04-10T14:00:00Z"
+            },
+            {
+                "name": "SLSA_SOURCE_ORG_SAFE_EXPUNGE",
+                "since": "2025-08-14T02:18:55.155Z"
+            },
+            {
+                "name": "SLSA_SOURCE_ORG_CONTINUITY",
+                "since": "2025-08-14T02:18:46.129Z"
+            },
+            {
+                "name": "SLSA_SOURCE_SCS_REPO_ID",
+                "since": "2008-04-10T14:00:00Z"
+            },
+            {
+                "name": "SLSA_SOURCE_SCS_REVISION_ID",
+                "since": "2008-04-10T14:00:00Z"
+            },
+            {
+                "name": "SLSA_SOURCE_SCS_DIFF_DISPLAY",
+                "since": "2008-04-10T14:00:00Z"
+            },
+            {
+                "name": "SLSA_SOURCE_SCS_HISTORY",
+                "since": "2008-04-10T14:00:00Z"
+            },
+            {
+                "name": "SLSA_SOURCE_SCS_CONTINUITY",
+                "since": "2025-08-14T02:18:46.129Z"
+            },
+            {
+                "name": "SLSA_SOURCE_SCS_IDENTITY",
+                "since": "2008-04-10T14:00:00Z"
+            },
+            {
+                "name": "SLSA_SOURCE_SCS_PROTECTED_REFS",
+                "since": "2025-08-14T02:18:55.155Z"
+            },
+            {
+                "name": "SLSA_SOURCE_SCS_PROVENANCE"
+            },
+            {
+                "name": "SLSA_SOURCE_SCS_VSA"
+            }
+        ]
+    }
+}

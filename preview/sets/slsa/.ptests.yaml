@@ -1,0 +1,167 @@
+# Tests for the next version of the SLSA source level sets, which read
+# their policy from the tree ($/). The cases are those of the sets in the
+# main tree (../../../sets/slsa), on the same fixtures.
+#
+# The floor is the first pre-release after v1.5.0 and not v1.6, so that the
+# pseudo-version this repository builds against qualifies and the cases run
+# on HEAD before v1.6 is tagged. Make it v1.6 once it is.
+tests:
+  - name: slsa-source-1-passes-with-every-control
+    policy: slsa-source-1.hjson
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/controls-current.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-1-passes-without-two-party-review
+    policy: slsa-source-1.hjson
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/controls-level3.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-1-fails-with-the-old-names-alone
+    policy: slsa-source-1.hjson
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/controls-legacy.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-1-fails-with-no-controls
+    policy: slsa-source-1.hjson
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/controls-none.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-1-fails-without-provenance
+    policy: slsa-source-1.hjson
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/vsa-level3.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-2-passes-with-every-control
+    policy: slsa-source-2.hjson
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/controls-current.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-2-passes-without-two-party-review
+    policy: slsa-source-2.hjson
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/controls-level3.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-2-fails-with-the-old-names-alone
+    policy: slsa-source-2.hjson
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/controls-legacy.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-2-fails-with-no-controls
+    policy: slsa-source-2.hjson
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/controls-none.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-2-fails-without-provenance
+    policy: slsa-source-2.hjson
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/vsa-level3.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-3-passes-with-every-control
+    policy: slsa-source-3.hjson
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/controls-current.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-3-passes-without-two-party-review
+    policy: slsa-source-3.hjson
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/controls-level3.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-3-fails-with-the-old-names-alone
+    policy: slsa-source-3.hjson
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/controls-legacy.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-3-fails-with-no-controls
+    policy: slsa-source-3.hjson
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/controls-none.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-3-fails-without-provenance
+    policy: slsa-source-3.hjson
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/vsa-level3.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-4-passes-with-every-control
+    policy: slsa-source-4.hjson
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/controls-current.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-4-fails-without-two-party-review
+    policy: slsa-source-4.hjson
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/controls-level3.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-4-fails-with-the-old-names-alone
+    policy: slsa-source-4.hjson
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/controls-legacy.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-4-fails-with-no-controls
+    policy: slsa-source-4.hjson
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/controls-none.intoto.json
+    ampel-version: v1.5.1-0
+
+  - name: slsa-source-4-fails-without-provenance
+    policy: slsa-source-4.hjson
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../../../testdata/slsa-source/vsa-level3.intoto.json
+    ampel-version: v1.5.1-0
