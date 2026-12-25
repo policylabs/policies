@@ -1,0 +1,52 @@
+{
+  "id": "SLSA-SRC-CONTROL",
+  "meta": {
+    "description": "Checks that the repository's [SLSA source provenance](https://slsa.dev/spec/v1.2/source-requirements#source-provenance) **lists a control**: the one named by the context value `control`.\n\nThe SLSA source tool writes in the provenance of a commit each control of the Source track it found enforced when the commit landed, by name (`SLSA_SOURCE_SCS_CONTINUITY`). This policy is the same check for any of them: a policy set references it once for each control it asks for and names the control there.\n\nA control the tool wrote under another name before can be given as `alias` (`CONTINUITY_ENFORCED`), and either name passes.\n\n**Fails** when the provenance lists neither name, and when there is no source provenance of the commit.",
+    "assertMode": "AND",
+    "enforce": "ON",
+    "origin": {
+      "name": "control.hjson",
+      "digest": {
+        "sha256": "fb47a358d0dd3c022f3ec46d8ae5a6e6ad549cea3261e0d04c97a43105b57c7b",
+        "sha512": "36ff2a28b6fd91bf70ddda17b071d8738481e9f2a8a41baa777243281a67f15372b2ae24b1c12373eb937cd6de50ed83bc501878b7239f4eb047ea4525540d00"
+      }
+    },
+    "name": "Source Control Enforced"
+  },
+  "context": {
+    "alias": {
+      "type": "string",
+      "default": "",
+      "description": "Another name the control may be listed under: CONTINUITY_ENFORCED. Empty, the default, for none."
+    },
+    "control": {
+      "type": "string",
+      "required": true,
+      "description": "The name of the control to look for, as the SLSA source tool writes it: SLSA_SOURCE_SCS_CONTINUITY."
+    }
+  },
+  "tenets": [
+    {
+      "id": "01",
+      "code": "outputs.controls.exists(c, c == context.control || (context.alias != '' && c == context.alias))",
+      "predicates": {
+        "types": [
+          "https://github.com/slsa-framework/source-tool/source-provenance/v1",
+          "https://github.com/slsa-framework/slsa-source-poc/source-provenance/v1-draft"
+        ]
+      },
+      "outputs": {
+        "controls": {
+          "code": "has(predicates[0].data.controls) ? predicates[0].data.controls.map(c, c.name) : []"
+        }
+      },
+      "error": {
+        "message": "The source provenance does not list the control",
+        "guidance": "Enable the control in the repository and let the SLSA source tool attest the next commit"
+      },
+      "assessment": {
+        "message": "The source provenance lists the control"
+      }
+    }
+  ]
+}

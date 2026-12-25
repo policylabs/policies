@@ -20,10 +20,6 @@
             {
                 "name": "GH_REQUIRED_CHECK_test",
                 "since": "2025-01-26T02:23:18.106Z"
-            },
-            {
-                "name": "SLSA_SOURCE_SCS_PROVENANCE",
-                "since": "2025-01-26T02:23:18.106Z"
             }
         ]
     }
