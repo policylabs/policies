@@ -12,3 +12,137 @@ tests:
     subject: "sha1:deadbeef00000000000000000000000000000000"
     attestations:
       - ../testdata/slsa-source/non-github-org.intoto.json
+
+  - name: continuity-passes-with-the-current-control-name
+    policy: continuity.json
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../testdata/slsa-source/controls-current.intoto.json
+
+  - name: continuity-passes-with-the-old-control-name
+    policy: continuity.json
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../testdata/slsa-source/controls-legacy.intoto.json
+
+  - name: continuity-fails-when-the-control-is-not-listed
+    policy: continuity.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../testdata/slsa-source/controls-other.intoto.json
+
+  - name: continuity-fails-when-the-provenance-lists-no-controls
+    policy: continuity.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../testdata/slsa-source/controls-none.intoto.json
+
+  - name: review-passes-with-the-current-control-name
+    policy: review.json
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../testdata/slsa-source/controls-current.intoto.json
+
+  - name: review-passes-with-the-old-control-name
+    policy: review.json
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../testdata/slsa-source/controls-legacy.intoto.json
+
+  - name: review-fails-when-the-control-is-not-listed
+    policy: review.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../testdata/slsa-source/controls-other.intoto.json
+
+  - name: review-fails-when-the-provenance-lists-no-controls
+    policy: review.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../testdata/slsa-source/controls-none.intoto.json
+
+  - name: continuity-fails-without-provenance
+    policy: continuity.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../testdata/slsa-source/vsa-level3.intoto.json
+
+  - name: review-fails-without-provenance
+    policy: review.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../testdata/slsa-source/vsa-level3.intoto.json
+
+  - name: control-passes-when-the-control-is-listed
+    policy: control.json
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../testdata/slsa-source/controls-current.intoto.json
+    context:
+      - name: control
+        value: "SLSA_SOURCE_SCS_PROTECTED_REFS"
+
+  - name: control-passes-on-the-alias
+    policy: control.json
+    expect: PASS
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../testdata/slsa-source/controls-legacy.intoto.json
+    context:
+      - name: control
+        value: "SLSA_SOURCE_SCS_PROTECTED_REFS"
+      - name: alias
+        value: "TAG_HYGIENE"
+
+  - name: control-fails-on-the-old-name-without-an-alias
+    policy: control.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../testdata/slsa-source/controls-legacy.intoto.json
+    context:
+      - name: control
+        value: "SLSA_SOURCE_SCS_PROTECTED_REFS"
+
+  - name: control-fails-when-the-control-is-not-listed
+    policy: control.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../testdata/slsa-source/controls-other.intoto.json
+    context:
+      - name: control
+        value: "SLSA_SOURCE_SCS_PROTECTED_REFS"
+      - name: alias
+        value: "TAG_HYGIENE"
+
+  - name: control-fails-when-the-provenance-lists-no-controls
+    policy: control.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../testdata/slsa-source/controls-none.intoto.json
+    context:
+      - name: control
+        value: "SLSA_SOURCE_SCS_PROTECTED_REFS"
+
+  - name: control-fails-without-provenance
+    policy: control.json
+    expect: FAIL
+    subject: "sha1:deadbeef00000000000000000000000000000000"
+    attestations:
+      - ../testdata/slsa-source/vsa-level3.intoto.json
+    context:
+      - name: control
+        value: "SLSA_SOURCE_SCS_PROTECTED_REFS"

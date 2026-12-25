@@ -1,6 +1,10 @@
 # Code Review Required
 
-Checks the repository's SLSA source provenance for the property recording that changes require code review.
+Checks that **changes require review by a second person**, by reading the repository's [SLSA source provenance](https://slsa.dev/spec/v1.2/source-requirements#two-party-review).
+
+The policy passes when the provenance of the commit lists the control `SLSA_SOURCE_SCS_TWO_PARTY_REVIEW`, the name the SLSA source tool gives it, or `REVIEW_ENFORCED`, the name it wrote before.
+
+It fails when the provenance lists neither, and when there is no source provenance of the commit.
 
 ## Overview
 
@@ -35,11 +39,13 @@ flowchart TD
 
 **Evaluation:**
 ```cel
-outputs.controls.one(c, c == 'REVIEW_ENFORCED')
+outputs.controls.exists(c, c == 'SLSA_SOURCE_SCS_TWO_PARTY_REVIEW' || c == 'REVIEW_ENFORCED')
 ```
 
 **Outputs:**
-- `controls`: `predicates[0].data.controls.map(c, c.name)`
+- `controls`: `has(predicates[0].data.controls) ? predicates[0].data.controls.map(c, c.name)...`
 
 **On pass:** Repository enforces code review
+
+**On fail:** The source provenance does not record that changes require review
 

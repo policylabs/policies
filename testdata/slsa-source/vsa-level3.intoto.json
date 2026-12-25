@@ -1,0 +1,33 @@
+{
+    "_type": "https://in-toto.io/Statement/v1",
+    "subject": [
+        {
+            "name": "artifact",
+            "digest": {
+                "sha1": "deadbeef00000000000000000000000000000000",
+                "gitCommit": "deadbeef00000000000000000000000000000000"
+            },
+            "annotations": {
+                "sourceRefs": [
+                    "refs/heads/main"
+                ]
+            }
+        }
+    ],
+    "predicateType": "https://slsa.dev/verification_summary/v1",
+    "predicate": {
+        "verifier": {
+            "id": "https://github.com/slsa-framework/source-tool"
+        },
+        "timeVerified": "2026-12-22T06:21:39Z",
+        "resourceUri": "git+https://github.com/example/repo",
+        "policy": {
+            "uri": "https://github.com/example/repo/policy"
+        },
+        "verificationResult": "PASSED",
+        "verifiedLevels": [
+            "SLSA_SOURCE_LEVEL_3",
+            "TAG_HYGIENE"
+        ]
+    }
+}

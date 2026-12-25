@@ -1,14 +1,14 @@
 {
   "id": "SLSA-SRC-CONTINUITY",
   "meta": {
-    "description": "Checks the repository's SLSA source provenance for the `CONTINUITY_ENFORCED` property, which records that branch protection has been continuously enforced.",
+    "description": "Checks that **branch protection has been enforced continuously**, by reading the repository's [SLSA source provenance](https://slsa.dev/spec/v1.2/source-requirements#continuity).\n\nThe policy passes when the provenance of the commit lists the control `SLSA_SOURCE_SCS_CONTINUITY`, the name the SLSA source tool gives it, or `CONTINUITY_ENFORCED`, the name it wrote before.\n\nIt fails when the provenance lists neither, and when there is no source provenance of the commit.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "continuity.hjson",
       "digest": {
-        "sha256": "486876ee0b554d4a5d423ebf50090f7d460fc3d46b5da813aeacd5a05f44b6ba",
-        "sha512": "81d011a80a1e1adc80b1886d285a1f6de4959b19a1793c5b445f15e29f16d3f6fe5a61703cc7b49443e0e5575d30d238570e971d5891f5c18b8e9f4002db4209"
+        "sha256": "abd57680a0ad0570a01e1b7de928548729394ce7c47d34fec3c890736da0b9e8",
+        "sha512": "cc61075441e3a14d5139ba551c2a29c7b601b23b5485246cabf1aa928d6fb60e34d86466ffbaf7185de530c12904b0e663240df8865585ebc18ed63d0950c721"
       }
     },
     "name": "Continuity Enforced"
@@ -16,7 +16,7 @@
   "tenets": [
     {
       "id": "01",
-      "code": "outputs.controls.one(c, c == 'CONTINUITY_ENFORCED')",
+      "code": "outputs.controls.exists(c, c == 'SLSA_SOURCE_SCS_CONTINUITY' || c == 'CONTINUITY_ENFORCED')",
       "predicates": {
         "types": [
           "https://github.com/slsa-framework/source-tool/source-provenance/v1",
@@ -25,8 +25,11 @@
       },
       "outputs": {
         "controls": {
-          "code": "predicates[0].data.controls.map(c, c.name)"
+          "code": "has(predicates[0].data.controls) ? predicates[0].data.controls.map(c, c.name) : []"
         }
+      },
+      "error": {
+        "message": "The source provenance does not record continuous enforcement of branch protection"
       },
       "assessment": {
         "message": "Repository has continous enforcement of branch protection"

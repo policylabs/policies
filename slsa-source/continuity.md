@@ -1,6 +1,10 @@
 # Continuity Enforced
 
-Checks the repository's SLSA source provenance for the `CONTINUITY_ENFORCED` property, which records that branch protection has been continuously enforced.
+Checks that **branch protection has been enforced continuously**, by reading the repository's [SLSA source provenance](https://slsa.dev/spec/v1.2/source-requirements#continuity).
+
+The policy passes when the provenance of the commit lists the control `SLSA_SOURCE_SCS_CONTINUITY`, the name the SLSA source tool gives it, or `CONTINUITY_ENFORCED`, the name it wrote before.
+
+It fails when the provenance lists neither, and when there is no source provenance of the commit.
 
 ## Overview
 
@@ -35,11 +39,13 @@ flowchart TD
 
 **Evaluation:**
 ```cel
-outputs.controls.one(c, c == 'CONTINUITY_ENFORCED')
+outputs.controls.exists(c, c == 'SLSA_SOURCE_SCS_CONTINUITY' || c == 'CONTINUITY_ENFORCED')
 ```
 
 **Outputs:**
-- `controls`: `predicates[0].data.controls.map(c, c.name)`
+- `controls`: `has(predicates[0].data.controls) ? predicates[0].data.controls.map(c, c.name)...`
 
 **On pass:** Repository has continous enforcement of branch protection
+
+**On fail:** The source provenance does not record continuous enforcement of branch protection
 

@@ -1,0 +1,52 @@
+{
+    id: "SLSA-SRC-CONTROL"
+    meta: {
+        name: "Source Control Enforced"
+        description:
+            '''
+            Checks that the repository's [SLSA source provenance](https://slsa.dev/spec/v1.2/source-requirements#source-provenance) **lists a control**: the one named by the context value `control`.
+
+            The SLSA source tool writes in the provenance of a commit each control of the Source track it found enforced when the commit landed, by name (`SLSA_SOURCE_SCS_CONTINUITY`). This policy is the same check for any of them: a policy set references it once for each control it asks for and names the control there.
+
+            A control the tool wrote under another name before can be given as `alias` (`CONTINUITY_ENFORCED`), and either name passes.
+
+            **Fails** when the provenance lists neither name, and when there is no source provenance of the commit.
+            '''
+    }
+    context: {
+        control: {
+            required: true
+            type: "string"
+            description: "The name of the control to look for, as the SLSA source tool writes it: SLSA_SOURCE_SCS_CONTINUITY."
+        }
+        alias: {
+            type: "string"
+            default: ""
+            description: "Another name the control may be listed under: CONTINUITY_ENFORCED. Empty, the default, for none."
+        }
+    }
+    tenets: [
+        {
+            id: "01"
+            predicates: {
+                types: [
+                    "https://github.com/slsa-framework/source-tool/source-provenance/v1"
+                    "https://github.com/slsa-framework/slsa-source-poc/source-provenance/v1-draft"
+                ]
+            }
+            outputs: {
+                controls: {
+                    code: "has(predicates[0].data.controls) ? predicates[0].data.controls.map(c, c.name) : []"
+                }
+            }
+            code: "outputs.controls.exists(c, c == context.control || (context.alias != '' && c == context.alias))"
+            assessment: {
+                message: "The source provenance lists the control"
+            }
+            error: {
+                message: "The source provenance does not list the control"
+                guidance: "Enable the control in the repository and let the SLSA source tool attest the next commit"
+            }
+        }
+    ]
+}
