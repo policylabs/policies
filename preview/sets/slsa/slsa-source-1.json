@@ -1,0 +1,144 @@
+{
+  "id": "slsa-source-1",
+  "meta": {
+    "description": "Checks a commit against the requirements of **[SLSA Source Level 1](https://slsa.dev/spec/v1.2/source-requirements): Version controlled**, by reading the source provenance the [SLSA source tool](https://github.com/slsa-framework/source-tool) attests for it.\n\nThe tool lists in the provenance each control of the Source track it found enforced when the commit landed. The set asks for the 5 controls the level requires, one policy each: every one references the same policy, which looks for one control, and names its control. Each is mapped to the control it answers, framework `SLSA`, class `SOURCE`, so its result reads as the control's identifier in the tool and in the Carabiner platform's framework (`SLSA_SOURCE_SCS_CONTINUITY`).\n\nThis is the next version of the set: it reads its policy from the tree it is in, where the one in the main tree embeds it as it was at a commit.\n\nThe set **fails** when a control of the level is missing from the provenance, and when the commit has no source provenance. It trusts what the provenance says: who signed it is for the verifier to pin.",
+    "enforce": "ON",
+    "frameworks": [
+      {
+        "id": "SLSA",
+        "name": "Supply-Chain Levels for Software Artifacts"
+      }
+    ],
+    "minAmpelVersion": "v1.6",
+    "name": "SLSA Source Level 1",
+    "origin": {
+      "digest": {
+        "sha256": "6c00e8a9de7aeabb4a9bcfd42780534ee05cc1738058459d2f979fa930f6535e",
+        "sha512": "78bf28d52ae03a577269b67048c2553b037ac2de4686dc2ca8e2e025e3081206b3889f19e6a5a43d70051dba0ff441dde663213c735d84ecacf603a19aa3feb6"
+      },
+      "name": "slsa-source-1"
+    }
+  },
+  "policies": [
+    {
+      "context": {
+        "control": {
+          "value": "SLSA_SOURCE_ORG_SCS"
+        }
+      },
+      "id": "slsa-source-org-scs",
+      "meta": {
+        "controls": [
+          {
+            "class": "SOURCE",
+            "framework": "SLSA",
+            "id": "ORG_SCS"
+          }
+        ],
+        "description": "Checks that the organization keeps the source in a **source control system** able to meet the level, a requirement from Source Level 1 on: [Source control system chosen](https://slsa.dev/spec/v1.2/source-requirements#choose-scs). It passes when the repository's source provenance lists the control `SLSA_SOURCE_ORG_SCS`.",
+        "name": "Source control system chosen"
+      },
+      "source": {
+        "location": {
+          "uri": "$/slsa-source/control.json"
+        }
+      }
+    },
+    {
+      "context": {
+        "control": {
+          "value": "SLSA_SOURCE_SCS_REPO_ID"
+        }
+      },
+      "id": "slsa-source-scs-repo-id",
+      "meta": {
+        "controls": [
+          {
+            "class": "SOURCE",
+            "framework": "SLSA",
+            "id": "SCS_REPO_ID"
+          }
+        ],
+        "description": "Checks that the **repository is uniquely identifiable**, a requirement from Source Level 1 on: [Repositories uniquely identifiable](https://slsa.dev/spec/v1.2/source-requirements#repository-ids). It passes when the repository's source provenance lists the control `SLSA_SOURCE_SCS_REPO_ID`.",
+        "name": "Repositories uniquely identifiable"
+      },
+      "source": {
+        "location": {
+          "uri": "$/slsa-source/control.json"
+        }
+      }
+    },
+    {
+      "context": {
+        "control": {
+          "value": "SLSA_SOURCE_SCS_REVISION_ID"
+        }
+      },
+      "id": "slsa-source-scs-revision-id",
+      "meta": {
+        "controls": [
+          {
+            "class": "SOURCE",
+            "framework": "SLSA",
+            "id": "SCS_REVISION_ID"
+          }
+        ],
+        "description": "Checks that **revisions are immutable and uniquely identifiable**, a requirement from Source Level 1 on: [Revisions immutable and identifiable](https://slsa.dev/spec/v1.2/source-requirements#revision-ids). It passes when the repository's source provenance lists the control `SLSA_SOURCE_SCS_REVISION_ID`.",
+        "name": "Revisions immutable and identifiable"
+      },
+      "source": {
+        "location": {
+          "uri": "$/slsa-source/control.json"
+        }
+      }
+    },
+    {
+      "context": {
+        "control": {
+          "value": "SLSA_SOURCE_SCS_DIFF_DISPLAY"
+        }
+      },
+      "id": "slsa-source-scs-diff-display",
+      "meta": {
+        "controls": [
+          {
+            "class": "SOURCE",
+            "framework": "SLSA",
+            "id": "SCS_DIFF_DISPLAY"
+          }
+        ],
+        "description": "Checks that the source control system shows **changes in a form a person can read**, a requirement from Source Level 1 on: [Human readable changes](https://slsa.dev/spec/v1.2/source-requirements#human-readable-diff). It passes when the repository's source provenance lists the control `SLSA_SOURCE_SCS_DIFF_DISPLAY`.",
+        "name": "Human readable changes"
+      },
+      "source": {
+        "location": {
+          "uri": "$/slsa-source/control.json"
+        }
+      }
+    },
+    {
+      "context": {
+        "control": {
+          "value": "SLSA_SOURCE_SCS_VSA"
+        }
+      },
+      "id": "slsa-source-scs-vsa",
+      "meta": {
+        "controls": [
+          {
+            "class": "SOURCE",
+            "framework": "SLSA",
+            "id": "SCS_VSA"
+          }
+        ],
+        "description": "Checks that a **source verification summary attestation** is issued for the revision, a requirement from Source Level 1 on: [Source verification summary attestations](https://slsa.dev/spec/v1.2/source-requirements#source-summary). It passes when the repository's source provenance lists the control `SLSA_SOURCE_SCS_VSA`.",
+        "name": "Source verification summary attestations"
+      },
+      "source": {
+        "location": {
+          "uri": "$/slsa-source/control.json"
+        }
+      }
+    }
+  ]
+}
