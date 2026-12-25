@@ -1,14 +1,14 @@
 {
   "id": "SLSA-SRC-REVIEW",
   "meta": {
-    "description": "Checks the repository's SLSA source provenance for the property recording that changes require code review.",
+    "description": "Checks that **changes require review by a second person**, by reading the repository's [SLSA source provenance](https://slsa.dev/spec/v1.2/source-requirements#two-party-review).\n\nThe policy passes when the provenance of the commit lists the control `SLSA_SOURCE_SCS_TWO_PARTY_REVIEW`, the name the SLSA source tool gives it, or `REVIEW_ENFORCED`, the name it wrote before.\n\nIt fails when the provenance lists neither, and when there is no source provenance of the commit.",
     "assertMode": "AND",
     "enforce": "ON",
     "origin": {
       "name": "review.hjson",
       "digest": {
-        "sha256": "acaa08c50b4e1404d4a106d4ac2ddd510f2ecf99ed8e37dda48cd45615ba02a4",
-        "sha512": "0b22e89ea65ef4ab244eae37531fbad083106e46885832fd2f2a8b68b2cc89e89bc52daf65be3fac68274a60676d86ecff943f59aac79dd5fc34a3b905458d4c"
+        "sha256": "41afa58a7a94a236c99dad987daec6b6e3a49f1cf8c5462e7128b0e5c3d6236b",
+        "sha512": "db4afa625a9d1f174a47f8b479ac4e60f77f38705ff80eb5d17dee6fc6cff3ccfa821608af248c6421651cb43db88803851b0ecfaeee597f0d8bbc0b29453ea6"
       }
     },
     "name": "Code Review Required"
@@ -16,7 +16,7 @@
   "tenets": [
     {
       "id": "01",
-      "code": "outputs.controls.one(c, c == 'REVIEW_ENFORCED')",
+      "code": "outputs.controls.exists(c, c == 'SLSA_SOURCE_SCS_TWO_PARTY_REVIEW' || c == 'REVIEW_ENFORCED')",
       "predicates": {
         "types": [
           "https://github.com/slsa-framework/source-tool/source-provenance/v1",
@@ -25,8 +25,11 @@
       },
       "outputs": {
         "controls": {
-          "code": "predicates[0].data.controls.map(c, c.name)"
+          "code": "has(predicates[0].data.controls) ? predicates[0].data.controls.map(c, c.name) : []"
         }
+      },
+      "error": {
+        "message": "The source provenance does not record that changes require review"
       },
       "assessment": {
         "message": "Repository enforces code review"
